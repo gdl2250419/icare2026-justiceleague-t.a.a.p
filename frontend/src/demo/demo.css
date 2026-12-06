@@ -1,0 +1,26 @@
+.demo-overlay { position: fixed; inset: auto 0 0 0; z-index: 60; pointer-events: none; display: grid; justify-items: end; gap: 10px; padding: 0 20px 20px; }
+@media (max-width: 900px) { .demo-overlay { justify-items: center; } }
+.demo-card {
+  pointer-events: auto; width: min(520px, 100%);
+  background: var(--brand); color: #fff; border-radius: var(--radius-lg); padding: 18px 24px; box-shadow: var(--shadow-lg);
+  animation: demo-in 400ms ease;
+}
+.demo-card .eyebrow { color: #9fe3d8; }
+.demo-card__meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: #c9d6e6; font-variant-numeric: tabular-nums; }
+.demo-card h2 { margin: 6px 0; font-size: 1.3rem; }
+.demo-card p { font-size: 0.98rem; color: #e7eef7; line-height: 1.45; }
+@keyframes demo-in { from { opacity: 0; transform: translateY(8px); } }
+
+.demo-controls { pointer-events: auto; display: flex; align-items: center; gap: 14px; background: rgba(15, 27, 45, 0.92); border-radius: 999px; padding: 6px 10px; box-shadow: var(--shadow-lg); }
+.demo-btn { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 0; background: transparent; color: #fff; cursor: pointer; }
+.demo-btn:hover { background: rgba(255, 255, 255, 0.1); }
+.demo-btn[disabled] { opacity: 0.35; cursor: default; }
+.demo-btn--main { width: 60px; height: 60px; }
+.demo-ring { position: absolute; inset: 0; }
+.demo-exit { border: 0; background: transparent; color: #c9d6e6; font: 600 0.85rem var(--font); cursor: pointer; min-height: 44px; padding: 0 12px; }
+.demo-exit kbd { font: inherit; font-size: 0.72rem; border: 1px solid #56627a; border-radius: 4px; padding: 1px 5px; margin-left: 4px; }
+
+/* spotlight on the element being discussed */
+.demo-spot { scroll-margin-top: 84px; outline: 4px solid var(--focus); outline-offset: 6px; border-radius: var(--radius-lg); transition: outline-color 300ms; }
+/* leave room so the caption never covers content at the bottom */
+body:has(.demo-overlay) main { padding-bottom: 260px; }
