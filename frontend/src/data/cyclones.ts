@@ -17,6 +17,10 @@ export interface TrackPoint {
   lon: number;
   /** approximate 10-min sustained wind, km/h */
   wind: number;
+  /** damaging-wind radius, km (IBTrACS / JTWC 50-kt radius, or the illustrative rule); absent = use windRadiusKm */
+  r?: number;
+  /** central pressure, hPa */
+  pres?: number | null;
 }
 
 export interface AnalogCyclone {

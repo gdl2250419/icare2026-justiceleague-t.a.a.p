@@ -12,3 +12,11 @@ export const inkOn = (cls: number) => (cls >= 3 ? '#ffffff' : '#0f1b2d');
 
 export const linear = (d0: number, d1: number, r0: number, r1: number) => (v: number) =>
   r0 + ((v - d0) / (d1 - d0 || 1)) * (r1 - r0);
+
+/**
+ * Poverty ramp, red (poorest) to green (least poor), by national quintile of provincial poverty.
+ * Red/green is hard for some colour-blind viewers, so this ramp also changes lightness
+ * (dark red → pale yellow → dark green) and is always shown with the % value printed beside it.
+ */
+export const POVERTY = ['#1a9850', '#91cf60', '#fee08b', '#fc8d59', '#d73027']; // least poor → poorest
+export const povertyColor = (pPovertyPercentile: number) => POVERTY[classOf(pPovertyPercentile)];

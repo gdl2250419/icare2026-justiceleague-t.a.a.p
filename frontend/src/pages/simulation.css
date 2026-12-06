@@ -49,3 +49,6 @@
 .impact-list a { font-weight: 700; color: var(--ink); }
 .impact-list span { color: var(--ink-2); font-size: 0.78rem; }
 .impact-list em { font-style: normal; font-size: 0.7rem; font-weight: 700; color: #5b2a86; text-transform: uppercase; letter-spacing: 0.06em; }
+.sim-terrain-note { position: absolute; bottom: 52px; right: 70px; background: rgba(255,255,255,.92); border-radius: 8px; padding: 4px 10px; font-size: 0.75rem; color: var(--ink-2); }
+/* keep the follow/legend boxes clear of each other */
+.sim-viewport .region-legend { top: 64px; }

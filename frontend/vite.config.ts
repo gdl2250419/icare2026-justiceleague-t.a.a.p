@@ -6,8 +6,8 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   build: {
-    chunkSizeWarningLimit: 900,
-    rollupOptions: { output: { manualChunks: { three: ['three'] } } },
+    chunkSizeWarningLimit: 6000, // the Cesium chunk is large; it loads only for the landing map
+    rollupOptions: { output: { manualChunks: { three: ['three'], cesium: ['cesium'] } } },
   },
   server: { port: 5173 },
   preview: { port: 4173 },

@@ -207,3 +207,34 @@ tbody tr:hover { background: var(--surface-2); }
   .nav a { min-height: 48px; }
   .nav__sep { margin: 12px 6px; }
 }
+
+/* ---------- map chrome (shared by 2D and 3D maps) ---------- */
+.map-nav { position: absolute; right: 12px; bottom: 56px; display: grid; background: var(--surface); border-radius: 10px; box-shadow: var(--shadow-lg); overflow: hidden; z-index: 3; }
+.map-nav button { width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.map-nav button + button { border-top: 1px solid var(--line); }
+.map-nav button:hover { background: var(--surface-2); }
+.map-nav--dark { background: rgba(14, 30, 92, 0.85); }
+.map-nav--dark button { color: #fff; }
+.map-nav--dark button + button { border-top-color: rgba(255, 255, 255, 0.15); }
+.map-nav--dark button:hover { background: rgba(255, 255, 255, 0.1); }
+.map-hint { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+.map-hint--dark { color: #c8d3fb; }
+
+.region-legend { position: absolute; top: 12px; right: 12px; z-index: 3; display: grid; gap: 4px; background: rgba(255, 255, 255, 0.95); border-radius: 10px; padding: 8px 12px; box-shadow: var(--shadow-lg); font-size: 0.78rem; min-width: 210px; pointer-events: none; }
+.region-legend--dark { background: rgba(14, 30, 92, 0.9); color: #fff; }
+.region-legend__ramp { display: flex; border-radius: 3px; overflow: hidden; }
+.region-legend__ramp i { flex: 1; height: 10px; }
+.region-legend__ends { display: flex; justify-content: space-between; font-weight: 600; }
+.region-legend small { color: var(--muted); font-size: 0.68rem; }
+.region-legend--dark small { color: #c8d3fb; }
+
+/* labels drawn on the 3D map for the active region */
+.map-label { background: rgba(15, 27, 45, 0.9); color: #fff; font: 600 12px/1.2 var(--font); padding: 3px 8px; border-radius: 6px; white-space: nowrap; transform: translateY(-10px); display: flex; align-items: center; gap: 6px; }
+.map-label i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid #fff; }
+.map-label b { font-weight: 800; }
+
+/* pinned province card on the 2D map (Proximity: the action sits on the map, next to what it acts on) */
+.map-pick { position: absolute; left: 12px; bottom: 40px; z-index: 3; display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: 12px; box-shadow: var(--shadow-lg); padding: 10px 10px 10px 14px; max-width: calc(100% - 80px); }
+.map-pick b { display: block; font-size: 1rem; }
+.map-pick span { font-size: 0.8rem; color: var(--muted); }
+.map-pick__close { width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: var(--surface-2); color: var(--ink); font-size: 1.2rem; cursor: pointer; }

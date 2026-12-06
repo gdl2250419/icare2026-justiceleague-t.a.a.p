@@ -70,7 +70,7 @@ export default function Summary() {
 
         {/* Map + limits */}
         <section className="card" style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
-          <MapView provinces={provinces} metric="priority" height={300} />
+          <MapView provinces={provinces} metric="priority" height={300} interactive={false} />
           <RampLegend kind="risk" title="Overlap" low="Low" high="High" />
           <div className="note note--warn" style={{ fontSize: '0.78rem' }}>
             <strong>Limits.</strong> Correlation is not causation. *Exposure uses 9 approximate analog tracks. Population is derived from PSA poverty counts. Some poverty estimates have CV &gt; 20%. NCR is not covered.

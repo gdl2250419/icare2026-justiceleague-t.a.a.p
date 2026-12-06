@@ -35,7 +35,10 @@ export function interpolateTrack(track: TrackPoint[], t: number): TrackPoint {
     const a = track[i], b = track[i + 1];
     if (t >= a.t && t <= b.t) {
       const f = (t - a.t) / (b.t - a.t);
-      return { t, lat: a.lat + (b.lat - a.lat) * f, lon: a.lon + (b.lon - a.lon) * f, wind: a.wind + (b.wind - a.wind) * f };
+      const p: TrackPoint = { t, lat: a.lat + (b.lat - a.lat) * f, lon: a.lon + (b.lon - a.lon) * f, wind: a.wind + (b.wind - a.wind) * f };
+      if (a.r != null && b.r != null) p.r = a.r + (b.r - a.r) * f;
+      if (a.pres != null && b.pres != null) p.pres = a.pres + (b.pres - a.pres) * f;
+      return p;
     }
   }
   return last;

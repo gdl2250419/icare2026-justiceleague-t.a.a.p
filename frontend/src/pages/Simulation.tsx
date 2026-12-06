@@ -13,6 +13,7 @@ import { CycloneScene, webglAvailable, type Layers, type Quality } from '../sim/
 import { Cyclone2D } from '../sim/Cyclone2D';
 import { impactsAt, scenarioTrack } from '../sim/track';
 import { ErrorState, IllustrativeBadge, Loading, Segmented, Takeaway } from '../components/ui';
+import { GestureHint, MapNav, RegionPovertyLegend } from '../components/MapChrome';
 import { href } from '../state/router';
 import './simulation.css';
 
@@ -36,6 +37,8 @@ export default function Simulation() {
   const [notice, setNotice] = useState<string | null>(mode === '2d' ? '3D is not available in this browser, so the 2D view is shown.' : null);
   const [layers, setLayers] = useState<Layers>({ cone: true, wind: true, rain: true, surge: true, markers: true });
   const [follow, setFollow] = useState(true);
+  const [region, setRegion] = useState<string | null>(null);
+  const [terrain, setTerrain] = useState<'loading' | 'terrain' | 'flat'>('loading');
   /** Set when the presenter picks "High" by hand: the automatic downgrade then stays off. */
   const forcedHigh = useRef(false);
 
@@ -57,6 +60,10 @@ export default function Simulation() {
       return;
     }
     if (!forcedHigh.current) scene.onQualityDrop = () => { setQuality('low'); setNotice('Switched to performance mode to keep the animation smooth.'); };
+    scene.onHover = () => setRegion(scene.activeRegion);
+    scene.onSelect = () => setRegion(scene.activeRegion);
+    scene.onTerrain = setTerrain;
+    scene.onUserMove = () => setFollow(false);
     scene.onContextLost = () => { setMode('2d'); setNotice('The graphics context was lost, so the 2D view is shown.'); };
     sceneRef.current = scene;
     return () => { scene.dispose(); sceneRef.current = null; };
@@ -155,6 +162,9 @@ export default function Simulation() {
             {mode === '3d'
               ? <div ref={host} className="sim-canvas" />
               : <Cyclone2D track={track} analog={analog?.track} t={t} provinces={provinces} hitIds={hitIds} showCone={layers.cone} />}
+            {mode === '3d' && <MapNav onZoomIn={() => sceneRef.current?.zoomBy(0.7)} onZoomOut={() => sceneRef.current?.zoomBy(1.4)} onReset={() => { sceneRef.current?.resetView(); setFollow(true); }} />}
+            {mode === '3d' && <RegionPovertyLegend region={region} />}
+            {mode === '3d' && terrain === 'loading' && <div className="sim-terrain-note" role="status">Loading terrain…</div>}
             <div className="sim-hud" aria-live="off">
               <div><span>Time</span><strong>T+{Math.floor(t)} h</strong></div>
               <div><span>Position</span><strong>{now.lat.toFixed(1)}°N {now.lon.toFixed(1)}°E</strong></div>
@@ -186,7 +196,8 @@ export default function Simulation() {
             <Segmented label="Playback speed" value={String(speed) as '1' | '2' | '4'} onChange={(v) => setSpeed(+v as 1 | 2 | 4)}
               options={SPEEDS.map((s) => ({ value: String(s) as '1' | '2' | '4', label: `${s}×` }))} />
           </div>
-          <p className="card__sub" style={{ marginTop: 6 }}>*Wind values are approximate, taken from the analog storm. Space = play/pause. Drag to rotate, scroll to zoom.</p>
+          {mode === '3d' ? <GestureHint three /> : null}
+          <p className="card__sub" style={{ marginTop: 2 }}>*Wind values are approximate, taken from the analog storm. Space = play/pause.{terrain === 'terrain' && mode === '3d' ? ' Terrain: AWS Terrain Tiles (SRTM/GMTED/ETOPO1), height exaggerated ×22.' : ''}{terrain === 'flat' && mode === '3d' ? ' Terrain could not load, so the coastline is shown flat.' : ''}</p>
         </section>
 
         <aside className="sim-side">

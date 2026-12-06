@@ -70,6 +70,8 @@ Recommended additions: `source`, `sourceUrl`, `windAveragingMinutes`, `affectedP
 
 Hypothetical forecast scenarios for the simulation. Today each scenario is a shifted analog track. A real forecast feed would return its own track and cone.
 
+Used by the Simulation page **and** by the landing map's "Cyclone simulation" mode (`Landing.tsx` → `sim/stormLayer.ts`), which reads the same `label`, `basedOn` and `shift` fields and screens provinces with `sim/track.ts` `impactsAt` / `closestPass`. No new endpoint is needed. The typhoon search in that mode (`data/stormCatalog.ts`) also lists the analogs from section 2 as "Past typhoons" and matches on `name`, `localName`, `year`, `month` and `landfall`, so a real best-track feed should keep those fields.
+
 ```jsonc
 [
   {
@@ -91,5 +93,28 @@ Optional for a live forecast: `track` (same shape as analog tracks), `cone` (Geo
 | --- | --- |
 | `GET /api/provinces/{id}/lgus` | City/municipality breakdown of LDRRMF and poverty (SAE) for drill-down |
 | `GET /api/hazard/exposure?province={id}` | Real hazard exposure (storm-surge, flood and wind return-period maps) to replace the illustrative index |
-| `GET /api/boundaries/provinces` | Simplified PSGC province polygons (TopoJSON), to turn the symbol map into a choropleth |
+| `GET /api/boundaries/provinces` | Simplified PSGC province polygons (TopoJSON). Would turn the symbol map into a choropleth and replace the nearest-centre approximation used to tint regions on the 3D terrain (`MapScene.assignOwners`) |
 | `GET /api/meta` | Dataset versions and build timestamps, shown in Method & limits |
+
+## 4b. Typhoon archive (bundled today; candidate endpoints)
+
+The landing map's Cyclone simulation reads `src/data/generated/storms.json` (built by `tools/build-storms.mjs` from IBTrACS, loaded lazily as its own 1.3 MB chunk). A back end could serve the same shape from `GET /api/cyclones/archive`, and live advisories from `GET /api/cyclones/active` (same storm shape, `status: "incoming"`, forecast points instead of best-track points).
+
+```jsonc
+{
+  "newestRecord": "2026-11-11 12:00:00",
+  "storms": [{
+    "id": "2013306N07162",             // IBTrACS SID
+    "intl": "Haiyan", "local": "Yolanda", "localSrc": "app", // "pagasa-bulletin" | "app" | null
+    "year": 2013, "start": "2013-11-02", "end": "2013-11-11", "t0": "2013-11-02T06:00:00.000Z",
+    "peakWind": 232, "peakCat": "STY", "minPres": 895, // 10-min km/h, PAGASA scale
+    "landfall": true, "provinces": ["<province id>"], "status": "past", // or "incoming"
+    "provisional": false, "windEst": false, "radiusEst": false,
+    "pts": [[0, 66, 1616, 24, 1010, 0]] // [hours since t0, lat×10, lon×10, wind km/h|null, pressure hPa|null, damaging radius km]
+  }]
+}
+```
+
+## 5. Static assets (no endpoint needed)
+
+The 3D maps read elevation from `public/terrain/7/{x}/{y}.png` (35 Terrarium tiles, about 2.7 MB, bundled for offline use; see `public/terrain/SOURCE.md`). The Cesium runtime files are copied to `public/cesium` at build time. A back end does not need to serve any of these. If they fail to load (for example when the build is opened via `file://`), the maps fall back to a flat coastline.

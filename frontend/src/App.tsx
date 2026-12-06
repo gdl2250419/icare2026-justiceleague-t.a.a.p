@@ -3,6 +3,7 @@ import { DataProvider, useData } from './state/DataContext';
 import { href, useRoute, type Route } from './state/router';
 import { Loading } from './components/ui';
 import { DemoMode } from './demo/DemoMode';
+import Landing from './pages/Landing';
 import Overview from './pages/Overview';
 import Explorer from './pages/Explorer';
 import AreaDetail from './pages/AreaDetail';
@@ -42,16 +43,26 @@ function Shell() {
   }, []);
 
   useEffect(() => {
-    const titles: Record<Route['page'], string> = { overview: 'Overview', explorer: 'Correlations', area: 'Area profile', priorities: 'Priorities', simulation: 'Cyclone simulation', summary: 'Executive summary', method: 'Method & limits' };
+    const titles: Record<Route['page'], string> = { home: 'Welcome', overview: 'Overview', explorer: 'Correlations', area: 'Area profile', priorities: 'Priorities', simulation: 'Cyclone simulation', summary: 'Executive summary', method: 'Method & limits' };
     document.title = `${titles[route.page]} · Risk Overlap Explorer`;
   }, [route.page]);
+
+  // The landing page is a full-screen map with its own minimal chrome (no dashboard header).
+  if (route.page === 'home') {
+    return (
+      <>
+        <Landing onDemo={() => setDemo(true)} />
+        {demo && <DemoMode onExit={() => setDemo(false)} />}
+      </>
+    );
+  }
 
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
       <header className="app-header no-print">
         <div className="app-header__inner">
-          <a className="brand" href={href({ page: 'overview' })} aria-label="Risk Overlap Explorer home">
+          <a className="brand" href={href({ page: 'home' })} aria-label="Risk Overlap Explorer home">
             <span className="brand__mark" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 18 18"><circle cx="6" cy="9" r="4.5" fill="none" stroke="#fff" strokeWidth="1.6" /><circle cx="12" cy="9" r="4.5" fill="none" stroke="#7fd3c8" strokeWidth="1.6" /></svg>
             </span>
