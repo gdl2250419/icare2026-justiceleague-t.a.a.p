@@ -1,0 +1,298 @@
+{
+  "schema_version": "0.1.0",
+  "phase": 0,
+  "coverage_threshold_pct": 75,
+  "decision": "stop",
+  "factors_with_no_derivable_indicator": [
+    "E"
+  ],
+  "factor_outlook": [
+    {
+      "factor_id": "A",
+      "scenario": "clean_only",
+      "indicators_possible": [
+        "A1",
+        "A2",
+        "A4"
+      ],
+      "best_coverage_pct": 75,
+      "can_reach_threshold": true,
+      "landlocked_regions": [
+        "CAR"
+      ],
+      "landlocked_coverage_pct": 66.7,
+      "landlocked_can_reach_threshold": false
+    },
+    {
+      "factor_id": "A",
+      "scenario": "with_510",
+      "indicators_possible": [
+        "A1",
+        "A2",
+        "A3",
+        "A4"
+      ],
+      "best_coverage_pct": 100,
+      "can_reach_threshold": true,
+      "landlocked_regions": [
+        "CAR"
+      ],
+      "landlocked_coverage_pct": 100.0,
+      "landlocked_can_reach_threshold": true
+    },
+    {
+      "factor_id": "B",
+      "scenario": "clean_only",
+      "indicators_possible": [],
+      "best_coverage_pct": 0,
+      "can_reach_threshold": false
+    },
+    {
+      "factor_id": "B",
+      "scenario": "with_510",
+      "indicators_possible": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "best_coverage_pct": 100,
+      "can_reach_threshold": true
+    },
+    {
+      "factor_id": "C",
+      "scenario": "clean_only",
+      "indicators_possible": [
+        "C1"
+      ],
+      "best_coverage_pct": 35,
+      "can_reach_threshold": false
+    },
+    {
+      "factor_id": "C",
+      "scenario": "with_510",
+      "indicators_possible": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "best_coverage_pct": 100,
+      "can_reach_threshold": true
+    },
+    {
+      "factor_id": "D",
+      "scenario": "clean_only",
+      "indicators_possible": [
+        "D1",
+        "D2"
+      ],
+      "best_coverage_pct": 60,
+      "can_reach_threshold": false
+    },
+    {
+      "factor_id": "D",
+      "scenario": "with_510",
+      "indicators_possible": [
+        "D1",
+        "D2"
+      ],
+      "best_coverage_pct": 60,
+      "can_reach_threshold": false
+    },
+    {
+      "factor_id": "E",
+      "scenario": "clean_only",
+      "indicators_possible": [],
+      "best_coverage_pct": 0,
+      "can_reach_threshold": false
+    },
+    {
+      "factor_id": "E",
+      "scenario": "with_510",
+      "indicators_possible": [],
+      "best_coverage_pct": 0,
+      "can_reach_threshold": false
+    }
+  ],
+  "indicators": [
+    {
+      "indicator_id": "A1",
+      "factor_id": "A",
+      "name": "Historical typhoon frequency",
+      "weight": 20,
+      "status_clean_only": "derivable",
+      "status_with_510": "derivable",
+      "dataset": "data/clean/storm_region_event.parquet",
+      "reason": "Distinct storms per region (one row per storm and region). Filter to seasons 2006-2025. Boundary crossing and a 100 km buffer are both stored."
+    },
+    {
+      "indicator_id": "A2",
+      "factor_id": "A",
+      "name": "Maximum wind intensity",
+      "weight": 30,
+      "status_clean_only": "derivable",
+      "status_with_510": "derivable",
+      "dataset": "data/clean/storm_region_event.parquet",
+      "reason": "Event peak within 100 km of the region, in knots (USA_WIND x 0.93, 10-minute equivalent). Wind at the storm centre, not felt on land."
+    },
+    {
+      "indicator_id": "A3",
+      "factor_id": "A",
+      "name": "Extreme rainfall exposure",
+      "weight": 25,
+      "status_clean_only": "unavailable",
+      "status_with_510": "partially_derivable",
+      "dataset": "data/raw/redcross510/doi-10.17026-ss-ltzmw8/base_inc_data.csv",
+      "reason": "Clean data has no rainfall; the UP NOAH 100-year flood map is a modelled flood area, not rainfall. 510 has event rainfall per municipality, but only for selected storms of 2006-2020 and not for Negros."
+    },
+    {
+      "indicator_id": "A4",
+      "factor_id": "A",
+      "name": "Storm surge exposure",
+      "weight": 25,
+      "status_clean_only": "derivable",
+      "status_with_510": "derivable",
+      "dataset": "data/clean/hazard_region.parquet",
+      "reason": "Share of mapped land in medium or high surge zones (Storm Surge Advisory 4). CAR is landlocked, so not applicable there."
+    },
+    {
+      "indicator_id": "B1",
+      "factor_id": "B",
+      "name": "Population exposed",
+      "weight": 50,
+      "status_clean_only": "unavailable",
+      "status_with_510": "partially_derivable",
+      "dataset": "data/raw/redcross510/doi-10.17026-ss-ltzmw8/base_inc_data.csv",
+      "reason": "No dataset maps where people live against hazard zones. 510 gives the share of buildings in surge zones, so persons would be an estimate that assumes people are spread like buildings. Surge only, not flood or wind. Its census population is blank for most of NCR and many cities."
+    },
+    {
+      "indicator_id": "B2",
+      "factor_id": "B",
+      "name": "Percentage of population exposed",
+      "weight": 30,
+      "status_clean_only": "unavailable",
+      "status_with_510": "partially_derivable",
+      "dataset": "data/raw/redcross510/doi-10.17026-ss-ltzmw8/base_inc_data.csv",
+      "reason": "Needs B1. Same limits."
+    },
+    {
+      "indicator_id": "B3",
+      "factor_id": "B",
+      "name": "Exposed households",
+      "weight": 20,
+      "status_clean_only": "unavailable",
+      "status_with_510": "partially_derivable",
+      "dataset": "data/raw/redcross510/doi-10.17026-ss-ltzmw8/base_inc_data.csv",
+      "reason": "510 housing units x share of buildings in surge zones. Housing units, not households. NCR housing counts are placeholders in many districts."
+    },
+    {
+      "indicator_id": "C1",
+      "factor_id": "C",
+      "name": "Poverty incidence",
+      "weight": 35,
+      "status_clean_only": "derivable",
+      "status_with_510": "derivable",
+      "dataset": "data/PSA/Poverty/Poverty_Thresholds_Incidence/subnational_poverty_incidence_2018_2023.parquet",
+      "reason": "PSA 2023, all 18 regions. Regional population incidence (pop_pov_pct) is rounded to whole numbers; family incidence has one decimal."
+    },
+    {
+      "indicator_id": "C2",
+      "factor_id": "C",
+      "name": "Vulnerable housing conditions",
+      "weight": 35,
+      "status_clean_only": "unavailable",
+      "status_with_510": "partially_derivable",
+      "dataset": "data/raw/redcross510/doi-10.17026-ss-ltzmw8/base_inc_data.csv",
+      "reason": "510 has housing units by roof and wall material per municipality. Census year is not stated in its README. No usable data for NIR (Siquijor only)."
+    },
+    {
+      "indicator_id": "C3",
+      "factor_id": "C",
+      "name": "Vulnerable household concentration",
+      "weight": 30,
+      "status_clean_only": "unavailable",
+      "status_with_510": "partially_derivable",
+      "dataset": "data/raw/redcross510/doi-10.17026-ss-ltzmw8/base_inc_data.csv",
+      "reason": "510 has Pantawid (4Ps) beneficiary share, which overlaps with C1 because 4Ps targets the poor, and an undefined 'vulnerable groups' field. Year not stated. No usable data for NIR."
+    },
+    {
+      "indicator_id": "D1",
+      "factor_id": "D",
+      "name": "Historical affected population",
+      "weight": 30,
+      "status_clean_only": "partially_derivable",
+      "status_with_510": "partially_derivable",
+      "dataset": "data/clean/dromic_region_event.parquet",
+      "reason": "11 terminal reports, 2020-2024. Odette, Egay and Kristine are missing, so Visayas and Mindanao are understated. The HDX table in data/raw adds 2014-2020 storms."
+    },
+    {
+      "indicator_id": "D2",
+      "factor_id": "D",
+      "name": "Damaged houses",
+      "weight": 30,
+      "status_clean_only": "partially_derivable",
+      "status_with_510": "partially_derivable",
+      "dataset": "data/clean/dromic_region_event.parquet",
+      "reason": "Same reports and gaps as D1. Totally and partially damaged are kept apart."
+    },
+    {
+      "indicator_id": "D3",
+      "factor_id": "D",
+      "name": "Infrastructure damage",
+      "weight": 25,
+      "status_clean_only": "unavailable",
+      "status_with_510": "unavailable",
+      "dataset": "",
+      "reason": "No dataset records infrastructure damage. DPWH repair contracts and NDRRMF releases are spending, not damage."
+    },
+    {
+      "indicator_id": "D4",
+      "factor_id": "D",
+      "name": "Historical disaster losses",
+      "weight": 15,
+      "status_clean_only": "unavailable",
+      "status_with_510": "unavailable",
+      "dataset": "",
+      "reason": "No dataset records agricultural or economic losses by disaster."
+    },
+    {
+      "indicator_id": "E1",
+      "factor_id": "E",
+      "name": "Evacuation capacity deficiency",
+      "weight": 35,
+      "status_clean_only": "unavailable",
+      "status_with_510": "unavailable",
+      "dataset": "",
+      "reason": "No evacuation capacity data. DPWH contracts mentioning 'evacuation' give project counts, not persons sheltered, and mix phases and repairs of the same building. No BARMM contracts."
+    },
+    {
+      "indicator_id": "E2",
+      "factor_id": "E",
+      "name": "Emergency response capacity deficiency",
+      "weight": 30,
+      "status_clean_only": "unavailable",
+      "status_with_510": "unavailable",
+      "dataset": "",
+      "reason": "No responder, rescue team or equipment data. Public health worker and hospital bed counts measure routine health care, and have no NIR row."
+    },
+    {
+      "indicator_id": "E3",
+      "factor_id": "E",
+      "name": "Early warning coverage deficiency",
+      "weight": 20,
+      "status_clean_only": "unavailable",
+      "status_with_510": "unavailable",
+      "dataset": "",
+      "reason": "No warning coverage data."
+    },
+    {
+      "indicator_id": "E4",
+      "factor_id": "E",
+      "name": "Preparedness resource deficiency",
+      "weight": 15,
+      "status_clean_only": "unavailable",
+      "status_with_510": "unavailable",
+      "dataset": "",
+      "reason": "The only preparedness resource data is LDRRMF and GAA money, which the spec excludes."
+    }
+  ]
+}
