@@ -3,13 +3,12 @@ import json
 import threading
 import urllib.error
 import urllib.request
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 import jsonschema
 import pytest
 
-from api.server import MODEL_FILES, Handler, model_folder, ui_folder
+from api.server import MODEL_FILES, Handler, Server, model_folder, ui_folder
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = {**{p.name.removesuffix(".schema.json"): p for p in (model_folder() / "schemas").glob("*.schema.json")},
@@ -18,7 +17,7 @@ SCHEMAS = {**{p.name.removesuffix(".schema.json"): p for p in (model_folder() / 
 
 @pytest.fixture(scope="module")
 def base():
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server = Server(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_address[1]}"
     server.shutdown()
@@ -83,3 +82,12 @@ def test_missing_output_is_reported_not_invented(base, tmp_path, monkeypatch):
     status, _, body = get(f"{base}/api/priority")
     assert status == 404 and json.loads(body)["error"] == "not_built"
     assert json.loads(get(f"{base}/api/health")[2])["status"] == "incomplete"
+
+
+def test_many_parallel_requests_are_all_answered(base):
+    # a page loads 7-9 endpoints at once; none may be refused (the default backlog of 5 was too small)
+    from concurrent.futures import ThreadPoolExecutor
+    paths = [f"{base}/api/{n}" for n in [*MODEL_FILES, "regions", "storms", "health"]] * 3
+    with ThreadPoolExecutor(max_workers=len(paths)) as pool:
+        statuses = [s for s, _, _ in pool.map(get, paths)]
+    assert statuses == [200] * len(paths)

@@ -57,7 +57,7 @@ The data contract is the set of JSON Schemas, as described in [frontend/API_CONT
 
 **No backend logic or output changed.** Files added (additive only):
 
-- `api/__init__.py` and `api/server.py`: the read-only API.
+- `api/__init__.py` and `api/server.py`: the read-only API (listen backlog raised to 64 so a page's parallel requests are never refused).
 - `api/schemas/*.schema.json`: schemas for the files the backend writes without one.
 - `tests/test_api.py`: pytest for the API (byte-for-byte responses, 404 kinds, ETag, schema validation, `not_built`).
 - `package.json` (root): one-command scripts.
@@ -71,4 +71,5 @@ The data contract is the set of JSON Schemas, as described in [frontend/API_CONT
 | `npm run smoke` (every page server-rendered from API data; swapped backend output reorders the page) | pass |
 | Mock sweep (`mock`, `fake`, `dummy`, `lorem`, `Math.random`, JSON imports in `src/`) | clean |
 | Browser walkthrough: map, region card, cyclone mode, all pages, API stopped → error, failed refresh → stale | pass |
-| `python -m pytest`, real `python -m api.server` | **not yet run**: Python was not installed on the integration machine. The front-end checks ran against a Node stand-in that served the same files the same way |
+| `python -m pytest` (124 backend + API tests, incl. 20 parallel requests) | pass |
+| Real `python -m api.server` + smoke test; API pointed (`ICARE_OUTPUTS`) at a copy with two regions' results swapped → UI order follows | pass |

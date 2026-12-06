@@ -144,13 +144,19 @@ class Handler(BaseHTTPRequestHandler):
         print(f"  {self.command} {self.path} -> {args[1] if len(args) > 1 else ''}")
 
 
+class Server(ThreadingHTTPServer):
+    """A page asks for 7-9 files at once; the default listen backlog of 5 makes Windows refuse the rest."""
+    request_queue_size = 64
+    daemon_threads = True
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--host", default=os.environ.get("ICARE_API_HOST", "127.0.0.1"))
     ap.add_argument("--port", type=int, default=int(os.environ.get("ICARE_API_PORT", "8000")))
     args = ap.parse_args()
     print(f"ICARE API on http://{args.host}:{args.port}/api  (model files: {model_folder()}, UI data: {ui_folder()})")
-    ThreadingHTTPServer((args.host, args.port), Handler).serve_forever()
+    Server((args.host, args.port), Handler).serve_forever()
 
 
 if __name__ == "__main__":
