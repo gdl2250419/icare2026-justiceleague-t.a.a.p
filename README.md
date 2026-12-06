@@ -5,6 +5,59 @@ Welcome to the official open data repository for the **ICARE 2026 Policy Hackath
 
 ---
 
+## 🌀 Typhoon Priority Explorer: run the app
+
+Our entry has three parts:
+
+- a Python pipeline that ranks the 18 Philippine regions for typhoon preparedness ([docs/TYPHOON_RISK_MODEL.md](docs/TYPHOON_RISK_MODEL.md));
+- a small read-only API over its output files;
+- a React dashboard that shows only what the backend produced.
+
+```text
+etl/, risk/  ──python -m etl.run_all / risk.run──▶  outputs/typhoon_risk/v3.0.0/*.json, data/ui/*
+api/server.py  (Python stdlib, :8000)  ── serves those files byte for byte as /api/* ──▶  frontend/ (Vite :5173)
+```
+
+**Setup (once).** You need Python 3.12+ and Node 20+.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1          # macOS/Linux: source .venv/bin/activate
+python -m pip install -r requirements.txt
+npm --prefix frontend install
+```
+
+**Build the data.** Skip this step if `outputs/` and `data/ui/` are already present.
+
+```powershell
+python -m etl.run_all
+python -m risk.run
+```
+
+**Run both servers with one command:**
+
+```powershell
+npm run dev                            # API on http://127.0.0.1:8000, app on http://localhost:5173
+```
+
+The two servers can also run separately: `npm run api` and `npm run web`. To check everything, run `npm test`. It runs pytest, the contract check against every backend file, and the end-to-end smoke test.
+
+| Environment variable | Default | Purpose |
+| --- | --- | --- |
+| `ICARE_API_PORT` / `ICARE_API_HOST` | `8000` / `127.0.0.1` | API address (the Vite proxy follows `ICARE_API_PORT`) |
+| `ICARE_OUTPUTS` | `outputs/typhoon_risk/v<model_version>` | point the API at another model run |
+| `ICARE_UI_DATA` | `data/ui` | storm and region files |
+| `ICARE_PYTHON` | `.venv` Python, else `python` | Python used by `npm run dev` |
+| `VITE_API_BASE` | same origin | backend URL for a front-end build served elsewhere |
+
+Further reading:
+
+- Data contract and endpoints: [frontend/API_CONTRACT.md](frontend/API_CONTRACT.md).
+- Integration decisions: [docs/INTEGRATION.md](docs/INTEGRATION.md).
+- Front-end details: [frontend/README.md](frontend/README.md).
+
+---
+
 ## 📊 Included Datasets
 
 ### Dataset 1: LGU Fiscal, Disaster, and Education Data (BLGF)

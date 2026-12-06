@@ -1,120 +1,60 @@
-# API contract: Risk Overlap Explorer
+# API contract: Typhoon Priority Explorer
 
-The front end runs fully offline on bundled data derived from the ICARE datasets. To connect a back end, set `VITE_API_BASE` (for example `VITE_API_BASE=https://api.example.org npm run build`). Every call goes through `src/data/api.ts`. If a request fails or takes longer than 4 seconds, the app silently falls back to the bundled data, so a live demo cannot break because of the network.
+The front end reads **only** these endpoints. They are served by `api/server.py` (Python standard library), which returns the backend's own output files **byte for byte**: it never recomputes, rounds, renames or fills in a value. The backend is the source of truth for every field's name, type and meaning.
 
-Conventions:
+## One contract, three places that check it
 
-- JSON, UTF-8, `GET` only, no authentication needed for public aggregates.
-- Money is in **nominal PHP** (not thousands). Percentages are **0–100**. Population is in **thousands** (`…K`).
-- `null` means missing or suppressed. Never send `0` for a missing value.
-- Province `id` is a lowercase, hyphenated, normalized name (`camarines-sur`, `tawi-tawi`). It must be stable.
+1. **JSON Schemas** are the contract.
+   - `outputs/typhoon_risk/v<model>/schemas/*.schema.json` are written by the backend itself (`risk/outputs.py`).
+   - `api/schemas/*.schema.json` cover files the backend writes without a schema: storms, regions and health. They also give typed `data` blocks for methodology and validation, where the backend's own schema only says `object`.
+2. `npm run contract` (in `frontend/`) generates `src/api/contract.gen.ts` from those schemas. The UI imports types only from there.
+3. Three checks run against the real backend files:
+   - `npm run contract:check` validates every file, including all storm files;
+   - `tests/test_api.py` (pytest) validates every API response;
+   - `npm run smoke` renders every page from them.
 
----
+When the backend changes a schema, regenerate the types. `tsc` will then flag every place in the UI that needs to follow.
 
-## 1. `GET /api/provinces`
+## Endpoints (all `GET`, JSON, UTF-8)
 
-One record per province (NCR excluded, HUCs excluded from LDRRMF sums). The front end derives exposure, percentiles and the priority score itself, so the decision rules stay visible and adjustable in the UI.
+| Path | Backend file | Schema | Rows |
+| --- | --- | --- | --- |
+| `/api/health` | built by the server | `api/schemas/health` | model version, computed-at, which files exist |
+| `/api/priority` | `outputs/typhoon_risk/v<model>/regional_priority.json` | `regional_priority` | 18 regions: `priority_score`, `priority_rank`, `priority_class`, completeness, method sensitivity |
+| `/api/factors` | `…/factor_results.json` | `factor_results` | factor scores A Hazard, B Exposure, C Vulnerability, D Past damage, per region |
+| `/api/indicators` | `…/indicator_results.json` | `indicator_results` | raw value, normalised score and source per indicator and region |
+| `/api/funding` | `…/funding_comparison.json` | `funding_comparison` | LGU disaster funds per family, by fiscal year, with flags (not part of the score) |
+| `/api/methodology` | `…/methodology.json` | `api/schemas/methodology` | formula, weights, class thresholds, limitations, left-out items |
+| `/api/validation` | `…/validation_report.json` | `api/schemas/validation_report` | checks, sensitivity by region, correlations |
+| `/api/regions` | `data/ui/regions.geojson` | `api/schemas/regions` | 18 region MultiPolygons (`region_psgc`, `region_short`, `region_name`) |
+| `/api/storms` | `data/ui/storms_index.json` | `api/schemas/storms_index` | 945 storms (1980–2025) that entered the PAR, PAR outline, categories |
+| `/api/storms/<sid>` | `data/ui/storms/<sid>.json` | `api/schemas/storm` | one track: time, position, wind, category, wind rings, regions passed within 100 km |
 
-```jsonc
-{
-  "generatedAt": "2026-12-07T02:10:00.000Z",
-  "sources": ["PSA Official Poverty Statistics 2018/2021/2023 …", "BLGF LDRRMF by LGU 2018–2025 …"],
-  "notes": { "popEstK": "Derived: poor population ÷ poverty incidence. Approximate." },
-  "provinces": [
-    {
-      "id": "camarines-sur",
-      "name": "Camarines Sur",
-      "region": "Region V",                 // NCR | CAR | Region I…XIII | Region IV-A | MIMAROPA | NIR | BARMM
-      "lat": 13.641, "lon": 123.264,        // representative point (WGS84)
-      "coordsSource": "dpwh-median",        // "dpwh-median" | "fallback" | "none"
-      "popEstK": 2141.8,                    // thousands of people
-      "poverty": [                          // PSA FIES waves
-        { "year": 2023, "pct": 29, "ciLow": 25, "ciHigh": 34, "cv": 7, "poorPopK": 621.12, "popEstK": 2141.8 }
-      ],
-      "ldrrmf": [                           // BLGF, sum of all LGUs in the province
-        { "year": 2023, "appPhp": 686851258, "expPhp": 186141785, "qrfExpPhp": 19802470, "lgus": 38 }
-      ],
-      "ldrrmfPerCapita2023": 321,           // PHP per person
-      "ldrrmfUtil2023": 0.271,              // expenditure ÷ appropriation (0–1+)
-      "floodCtrlPhp2016_2026": 32394865496, // DPWH flood-control contract value
-      "floodCtrlPerCapita": 15125
-    }
-  ]
-}
-```
+Model files share an envelope: `{ schema_version, model_version, calculation_timestamp, …, data: [...] }`. Regions join across endpoints on the 10-digit **`region_psgc`**. `<sid>` is an IBTrACS storm id, `^[0-9]{7}[NS][0-9]{5}$`.
 
-**Back end still needs to:** replace the derived province points (median DPWH contract location) with real centroids from a PSGC boundary file, and add NCR (city-level poverty).
+### Errors
 
-## 2. `GET /api/cyclones/analogs`
+| Status | Body | Meaning | UI |
+| --- | --- | --- | --- |
+| 404 | `{"error":"not_built","path":…,"hint":…}` | the backend has not produced that file yet (run `python -m etl.run_all` / `python -m risk.run`) | "No data" panel with the hint |
+| 404 | `{"error":"not_found","path":…}` | unknown path or storm id | "Not found" panel |
+| network / timeout | n/a | API not running | "Cannot reach the backend API" with Retry |
 
-Historical tropical cyclones used as analogs **and** as the basis of the exposure index. **This data is currently hand-approximated in the front end and marked "Illustrative" everywhere.** It is the most important gap for the back end to close (source: IBTrACS v4 or PAGASA best-track; impacts from NDRRMC final reports).
+### Caching
 
-```jsonc
-[
-  {
-    "id": "haiyan-2013",
-    "name": "Haiyan", "localName": "Yolanda", "year": 2013, "month": "Nov",
-    "peakWindKmh": 235,                     // 10-min sustained (state the averaging period!)
-    "landfall": "Guiuan (E. Samar), …",
-    "deathsReported": 6300,
-    "impactNote": "Storm surge in Leyte Gulf …",
-    "track": [ { "t": 0, "lat": 7.5, "lon": 134.5, "wind": 230 } ],   // t = hours since first fix
-    "illustrative": false                   // set false once sourced from IBTrACS/PAGASA
-  }
-]
-```
+Each file gets a strong `ETag`, plus `Cache-Control: no-cache`. The client caches each path in memory and revalidates it with `If-None-Match` when the window regains focus or the network comes back. A rebuilt backend therefore shows up without a reload.
 
-Recommended additions: `source`, `sourceUrl`, `windAveragingMinutes`, `affectedPersons`, `damagePhp`, and per-province impact rows (`/api/cyclones/{id}/impacts`).
+If a refresh fails, the UI keeps the last data and shows a **stale** banner with Retry. It never shows invented values.
 
-## 3. `GET /api/cyclones/scenarios`
+## Settings
 
-Hypothetical forecast scenarios for the simulation. Today each scenario is a shifted analog track. A real forecast feed would return its own track and cone.
-
-Used by the Simulation page **and** by the landing map's "Cyclone simulation" mode (`Landing.tsx` → `sim/stormLayer.ts`), which reads the same `label`, `basedOn` and `shift` fields and screens provinces with `sim/track.ts` `impactsAt` / `closestPass`. No new endpoint is needed. The typhoon search in that mode (`data/stormCatalog.ts`) also lists the analogs from section 2 as "Past typhoons" and matches on `name`, `localName`, `year`, `month` and `landfall`, so a real best-track feed should keep those fields.
-
-```jsonc
-[
-  {
-    "id": "ev-approach",
-    "label": "Eastern Visayas approach",
-    "description": "A hypothetical super typhoon …",
-    "basedOn": "haiyan-2013",
-    "shift": [0.15, 0],                     // [dLat, dLon] degrees applied to the analog
-    "analogIds": ["haiyan-2013", "rai-2021", "bopha-2012"]
-  }
-]
-```
-
-Optional for a live forecast: `track` (same shape as analog tracks), `cone` (GeoJSON Polygon), `issuedAt`, `source`. If `track` is present, the front end should use it instead of `basedOn` + `shift` (a small change in `src/sim/track.ts`).
-
-## 4. Endpoints worth adding next (not yet called by the UI)
-
-| Endpoint | Purpose |
-| --- | --- |
-| `GET /api/provinces/{id}/lgus` | City/municipality breakdown of LDRRMF and poverty (SAE) for drill-down |
-| `GET /api/hazard/exposure?province={id}` | Real hazard exposure (storm-surge, flood and wind return-period maps) to replace the illustrative index |
-| `GET /api/boundaries/provinces` | Simplified PSGC province polygons (TopoJSON). Would turn the symbol map into a choropleth and replace the nearest-centre approximation used to tint regions on the 3D terrain (`MapScene.assignOwners`) |
-| `GET /api/meta` | Dataset versions and build timestamps, shown in Method & limits |
-
-## 4b. Typhoon archive (bundled today; candidate endpoints)
-
-The landing map's Cyclone simulation reads `src/data/generated/storms.json` (built by `tools/build-storms.mjs` from IBTrACS, loaded lazily as its own 1.3 MB chunk). A back end could serve the same shape from `GET /api/cyclones/archive`, and live advisories from `GET /api/cyclones/active` (same storm shape, `status: "incoming"`, forecast points instead of best-track points).
-
-```jsonc
-{
-  "newestRecord": "2026-11-11 12:00:00",
-  "storms": [{
-    "id": "2013306N07162",             // IBTrACS SID
-    "intl": "Haiyan", "local": "Yolanda", "localSrc": "app", // "pagasa-bulletin" | "app" | null
-    "year": 2013, "start": "2013-11-02", "end": "2013-11-11", "t0": "2013-11-02T06:00:00.000Z",
-    "peakWind": 232, "peakCat": "STY", "minPres": 895, // 10-min km/h, PAGASA scale
-    "landfall": true, "provinces": ["<province id>"], "status": "past", // or "incoming"
-    "provisional": false, "windEst": false, "radiusEst": false,
-    "pts": [[0, 66, 1616, 24, 1010, 0]] // [hours since t0, lat×10, lon×10, wind km/h|null, pressure hPa|null, damaging radius km]
-  }]
-}
-```
-
-## 5. Static assets (no endpoint needed)
-
-The 3D maps read elevation from `public/terrain/7/{x}/{y}.png` (35 Terrarium tiles, about 2.7 MB, bundled for offline use; see `public/terrain/SOURCE.md`). The Cesium runtime files are copied to `public/cesium` at build time. A back end does not need to serve any of these. If they fail to load (for example when the build is opened via `file://`), the maps fall back to a flat coastline.
+| Variable | Where | Default | Purpose |
+| --- | --- | --- | --- |
+| `ICARE_API_HOST` / `ICARE_API_PORT` | API | `127.0.0.1` / `8000` | listen address |
+| `ICARE_CORS_ORIGIN` | API | `*` | `Access-Control-Allow-Origin` (read-only data) |
+| `ICARE_OUTPUTS` | API | from `risk/config.json` | model output folder (e.g. to test another model run) |
+| `ICARE_UI_DATA` | API | `data/ui` | storm and region files |
+| `VITE_API_PROXY` | Vite dev/preview | `http://127.0.0.1:8000` | where `/api` is proxied |
+| `VITE_API_BASE` | build | empty (same origin) | backend URL for a build served elsewhere |
+| `ICARE_PYTHON` | `npm run dev` | `.venv` Python, else `python` | Python used to start the API |
+| `ICARE_API_URL` | smoke test | starts its own API | test against an API already running |
