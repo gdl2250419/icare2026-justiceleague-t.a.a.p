@@ -8,7 +8,7 @@
  * Python: $ICARE_PYTHON if set, else .venv's python if the repo has one, else `python`.
  * Ctrl+C stops both. If either stops, the other is stopped too.
  */
-import { spawn } from 'child_process';
+import { spawn, spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -36,6 +36,20 @@ function stop(code) {
 }
 process.on('SIGINT', () => stop(0));
 process.on('SIGTERM', () => stop(0));
+
+// Preflight: on Windows, `python` may be the Microsoft Store stub, which prints "Python was not found"
+// and exits. Say so plainly instead of starting a front end that can only show "backend unavailable".
+const probe = spawnSync(python, ['-c', 'import sys; print(sys.version_info[:2] >= (3, 12))'], { encoding: 'utf8' });
+if (probe.error || probe.status !== 0 || !probe.stdout.includes('True')) {
+  console.error([
+    `[api] No usable Python 3.12+ found (tried: ${python}).`,
+    '      Install Python 3.12 or newer (python.org, or: winget install Python.Python.3.12), then from the repo root:',
+    '        python -m venv .venv',
+    '        .venv\\Scripts\\python -m pip install -r requirements.txt',
+    '      Or point ICARE_PYTHON at an existing python.exe. Then run npm run dev again.',
+  ].join('\n'));
+  process.exit(1);
+}
 
 run('api', python, ['-m', 'api.server', '--port', port], ROOT);
 run('web', 'npm', ['run', 'dev'], path.join(ROOT, 'frontend'));

@@ -40,6 +40,8 @@ python -m risk.run
 npm run dev                            # API on http://127.0.0.1:8000, app on http://localhost:5173
 ```
 
+If PowerShell says *"npm.ps1 cannot be loaded because running scripts is disabled"*, type `npm.cmd` instead of `npm` (for example `npm.cmd run dev`). The alternative is to allow local scripts for your user with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
 The two servers can also run separately: `npm run api` and `npm run web`. To check everything, run `npm test`. It runs pytest, the contract check against every backend file, and the end-to-end smoke test.
 
 | Environment variable | Default | Purpose |
