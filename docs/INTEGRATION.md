@@ -71,5 +71,5 @@ The data contract is the set of JSON Schemas, as described in [frontend/API_CONT
 | `npm run smoke` (every page server-rendered from API data; swapped backend output reorders the page) | pass |
 | Mock sweep (`mock`, `fake`, `dummy`, `lorem`, `Math.random`, JSON imports in `src/`) | clean |
 | Browser walkthrough: map, region card, cyclone mode, all pages, API stopped → error, failed refresh → stale | pass |
-| `python -m pytest` (124 backend + API tests, incl. 20 parallel requests) | pass |
+| `python -m pytest` (124 backend + API tests, incl. 27 parallel requests) | pass |
 | Real `python -m api.server` + smoke test; API pointed (`ICARE_OUTPUTS`) at a copy with two regions' results swapped → UI order follows | pass |
