@@ -1,0 +1,51 @@
+.sim-head { display: flex; justify-content: space-between; align-items: end; gap: var(--s4); flex-wrap: wrap; margin-bottom: var(--s4); }
+.sim-head h1 { margin-top: 6px; }
+.sim-disclaimer { display: flex; gap: 10px; align-items: center; background: var(--warn-bg); color: var(--warn-ink); border-radius: var(--radius); padding: 10px 14px; font-size: 0.85rem; max-width: 560px; }
+
+.sim-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s5); margin-top: var(--s5); }
+@media (max-width: 1100px) { .sim-layout { grid-template-columns: 1fr; } }
+.sim-stage { padding: var(--s3); align-self: start; }
+.sim-viewport { position: relative; height: min(66vh, 640px); min-height: 380px; border-radius: 12px; overflow: hidden; background: #e8eff6; }
+.sim-canvas { position: absolute; inset: 0; cursor: grab; }
+.sim-canvas:active { cursor: grabbing; }
+
+.sim-hud { position: absolute; top: 12px; left: 12px; display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none; }
+.sim-hud div { background: rgba(255, 255, 255, 0.92); border-radius: 10px; padding: 6px 12px; box-shadow: var(--shadow); display: grid; }
+.sim-hud span { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+.sim-hud strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+
+.sim-legend { position: absolute; bottom: 10px; left: 12px; display: flex; flex-wrap: wrap; gap: 6px 14px; background: rgba(255, 255, 255, 0.92); border-radius: 10px; padding: 6px 12px; font-size: 0.75rem; color: var(--ink-2); pointer-events: none; }
+.sim-legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.sim-notice { position: absolute; top: 12px; right: 12px; background: var(--ink); color: #fff; border-radius: 10px; padding: 4px 4px 4px 12px; font-size: 0.8rem; display: flex; align-items: center; gap: 4px; max-width: 60%; }
+.sim-notice .btn { color: #fff; min-height: 32px; padding: 0 10px; }
+
+.sim-label { background: rgba(15, 27, 45, 0.88); color: #fff; font: 600 12px/1.2 var(--font); padding: 3px 8px; border-radius: 6px; white-space: nowrap; transform: translateY(-8px); }
+
+.sim-timeline { display: flex; align-items: center; gap: var(--s4); padding: var(--s3) var(--s2) 0; flex-wrap: wrap; }
+.sim-play { width: 56px; height: 56px; flex: none; }
+.sim-ticks { position: relative; height: 16px; font-size: 0.68rem; color: var(--muted); }
+.sim-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.sim-ticks span:last-child { transform: translateX(-100%); }
+.sim-timeline input[type='range'] { height: 28px; }
+
+.sim-side { display: grid; gap: var(--s4); align-content: start; }
+.sim-h { font-size: 1.05rem; margin-bottom: 8px; }
+.sim-layers { border: 0; padding: 0; margin: 14px 0 0; display: grid; gap: 2px; }
+.sim-layers legend { font-size: 0.82rem; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
+.sim-layers label { display: flex; align-items: center; gap: 10px; min-height: 34px; font-size: 0.88rem; cursor: pointer; }
+.sim-layers input { width: 18px; height: 18px; accent-color: var(--brand); }
+
+.analog-list { display: grid; gap: 6px; }
+.analog { display: grid; grid-template-columns: 20px 1fr; gap: 10px; padding: 8px 10px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; font-size: 0.88rem; }
+.analog:hover { background: var(--surface-2); }
+.analog:has(input:checked) { border-color: var(--accent); background: #eef8f6; }
+.analog input { margin-top: 3px; accent-color: var(--accent); width: 16px; height: 16px; }
+.analog > span { display: grid; gap: 2px; }
+.analog__meta { font-size: 0.76rem; color: var(--muted); }
+
+.impact-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.impact-list li { display: grid; gap: 1px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); font-size: 0.85rem; border-left: 4px solid transparent; }
+.impact-list li.is-now { border-left-color: #5b2a86; background: #f4eefa; }
+.impact-list a { font-weight: 700; color: var(--ink); }
+.impact-list span { color: var(--ink-2); font-size: 0.78rem; }
+.impact-list em { font-style: normal; font-size: 0.7rem; font-weight: 700; color: #5b2a86; text-transform: uppercase; letter-spacing: 0.06em; }
