@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "validation_report",
+  "description": "GET /api/validation = validation_report.json (risk/run.py). Fields the UI reads",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "calculation_timestamp": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "correlations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pair": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "n": {
+                "type": "integer"
+              },
+              "spearman": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "pearson": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "flagged": {
+                "type": "boolean"
+              },
+              "overlap": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "pair",
+              "n",
+              "spearman",
+              "flagged"
+            ]
+          }
+        },
+        "overlapping_pairs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pair": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "overlap": {
+                "type": "string"
+              },
+              "largest_score_change_if_merged": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "pair",
+              "overlap",
+              "largest_score_change_if_merged"
+            ]
+          }
+        },
+        "sensitivity": {
+          "type": "object",
+          "properties": {
+            "rule": {
+              "type": "string"
+            },
+            "by_region": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "region_psgc": {
+                    "type": "string",
+                    "pattern": "^[0-9]{10}$"
+                  },
+                  "variants_tested": {
+                    "type": "integer"
+                  },
+                  "variants_with_class_change": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "share_of_variants_with_class_change_pct": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "largest_rank_shift": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "method_sensitive": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "region_psgc",
+                  "variants_tested",
+                  "variants_with_class_change",
+                  "share_of_variants_with_class_change_pct",
+                  "largest_rank_shift",
+                  "method_sensitive"
+                ]
+              }
+            }
+          },
+          "required": [
+            "rule",
+            "by_region"
+          ]
+        },
+        "unavailable_indicators": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "independent_verification": {
+          "type": "object",
+          "properties": {
+            "regions_checked": {
+              "type": "integer"
+            },
+            "largest_score_difference": {
+              "type": "number"
+            },
+            "problems": {
+              "type": "array",
+              "items": {}
+            },
+            "passed": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "regions_checked",
+            "largest_score_difference",
+            "problems",
+            "passed"
+          ]
+        }
+      },
+      "required": [
+        "correlations",
+        "sensitivity",
+        "unavailable_indicators",
+        "limitations",
+        "independent_verification"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "model_version",
+    "calculation_timestamp",
+    "data"
+  ]
+}
