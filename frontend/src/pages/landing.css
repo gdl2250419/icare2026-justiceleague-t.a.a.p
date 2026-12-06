@@ -239,7 +239,7 @@
   @keyframes region-up { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
   .region-card__head h2 { font-size: 1.35rem; }
   .region-stat__value { font-size: 1.1rem; }
-  .globe-tip { display: none; } /* no hover on touch */
+  /* the hover pill is hidden only on touch screens (below), not on narrow windows with a mouse */
 }
 @media (prefers-reduced-motion: reduce) { .region-card { animation: none; } }
 
@@ -435,7 +435,6 @@
 .landing .globe-tip b { font-weight: 800; font-variant-numeric: tabular-nums; }
 .landing .globe-tip em { font-style: normal; font-size: 11px; font-weight: 700; color: #2b1a00; background: #ffb020; padding: 1px 7px; border-radius: 999px; }
 .landing .globe-tip.is-storm { border-color: #ffb020; }
-@media (max-width: 720px) { .landing .globe-tip { display: none; } } /* no hover on touch */
 
 /* ---------- full storm archive in the search panel ---------- */
 .storm-search__pop { width: min(500px, calc(100vw - 32px)); }
@@ -505,3 +504,6 @@
 /* the credit is one short line bottom-right, under the controls; full sources are in About */
 .landing__credit { white-space: nowrap; max-width: none; bottom: 10px; padding: 5px 10px; font-size: 0.7rem; }
 @media (max-width: 1100px) { .landing__credit { display: none; } }
+
+/* touch screens have no hover: the pill would stick after a tap, so the region card names the region instead */
+@media (hover: none) { .globe-tip { display: none; } }

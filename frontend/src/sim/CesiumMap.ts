@@ -8,7 +8,8 @@
  *   basemap asset), exaggerated ×16 so relief reads at national scale. Shaded relief and contours
  *   are painted per tile at the zoom the camera needs (topoTiles.ts). The backend's region
  *   outlines double as the land mask that hides sea artefacts in the coarse elevation data.
- * - Labels are HTML (crisp, in the app's typeface) and decluttered so they never overlap.
+ * - Labels are HTML (crisp, in the app's typeface), shown only for the hovered, selected or storm-reached
+ *   regions, and decluttered so they never overlap.
  *
  * Jakob's Law: Google-Maps-style gestures. Left-drag moves, scroll zooms, right-drag (or
  * Ctrl/Shift+drag) tilts. Fitts's Law: the whole region area is the hover/click target.
@@ -225,17 +226,13 @@ export class CesiumMap {
     this.labelLayer.classList.toggle('is-hovering', !!tipRect);
     const want = new Set<string>();
     const tmp = new Cartesian2();
-    // Miller's Law / progressive disclosure: zoomed out, only the top-ranked regions are named (fewer on
-    // a phone); zooming in reveals the rest. The active and storm-reached regions always count.
-    const h = this.widget.camera.positionCartographic.height;
+    // Progressive disclosure: at rest the map shows only the map. A region is named only when it is
+    // hovered (the hover pill), selected, or reached by the storm being replayed.
     const small = vw < 720;
-    const cap = h > 1_600_000 ? (small ? 3 : 5) : h > 900_000 ? (small ? 6 : 9) : Infinity;
-    let shown = 0;
     const GAP = small ? 6 : 10; // breathing room between pills
     for (const r of order) {
       if (r.psgc === this.hoverRegion) continue; // the hover pill already names it
-      const must = r.psgc === active || this.stormHits.has(r.psgc);
-      if (!must && shown >= cap) continue;
+      if (r.psgc !== active && !this.stormHits.has(r.psgc)) continue;
       const l = this.labels.get(r.psgc);
       if (!l) continue;
       if (Cartesian3.dot(Cartesian3.subtract(cam, l.pos, new Cartesian3()), l.pos) < 0) continue;
@@ -248,7 +245,6 @@ export class CesiumMap {
       if (!spot) continue;
       placed.push([spot[0], spot[1], l.w, l.h]);
       want.add(r.psgc);
-      shown++;
       l.el.style.transform = `translate3d(${Math.round(spot[0])}px, ${Math.round(spot[1])}px, 0)`;
       l.el.classList.toggle('is-focus', r.psgc === active);
       l.el.classList.toggle('is-storm', this.stormHits.has(r.psgc));
