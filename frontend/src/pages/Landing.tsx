@@ -219,30 +219,35 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
         </section>
       )}
 
-      {phase === 'explore' && !selected && !stormOn && ready && (
-        <section className="explore-card" aria-label="Explore">
-          <p>Colour = the backend's priority class. Hover a region for its score; click it to zoom in and see why it ranks where it does.</p>
+      {/* One key for the map (Common Region): the class colours with their counts, plus a one-line hint
+          while nothing is open. Replaces a separate legend card and a separate instructions card. */}
+      {ready && phase === 'explore' && !stormOn && !selected && (
+        <section className="map-key" aria-label="Map legend">
+          <ul className="map-key__classes">
+            {counts.map(([c, n]) => (
+              <li key={c}><i style={{ background: CLASS_STYLE[c].color }} aria-hidden="true" />{CLASS_STYLE[c].short}<b>{n}</b></li>
+            ))}
+          </ul>
+          <p className="map-key__hint">
+            {state.stale ? 'Backend not answering · last data shown' : 'Click a region to see why it ranks there'}
+          </p>
         </section>
       )}
 
-      {mapState === 'terrain' && (
-        <button type="button" className="landing__topo" aria-pressed={contours} onClick={() => setContours((v) => !v)}>
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 11c2-3 4-3 6-1s4 2 6-1M2 7c2-3 4-3 6-1s4 2 6-1" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-          Contours {contours ? 'on' : 'off'}
-        </button>
-      )}
       <div className="landing__cesium-credit" ref={credit} />
-      {mapReady && <MapNav dark onZoomIn={() => mapRef.current?.zoomBy(0.7)} onZoomOut={() => mapRef.current?.zoomBy(1.4)} onReset={() => mapRef.current?.resetView()} />}
-      {ready && phase === 'explore' && (
-        <div className="region-legend region-legend--dark" role="note" aria-label="Map legend">
-          <strong>Priority class</strong>
-          <span className="class-legend">{counts.map(([c, n]) => <span key={c}><i style={{ background: CLASS_STYLE[c].color }} />{CLASS_STYLE[c].short} <small>({n})</small></span>)}</span>
-          <small>Backend model {m.header?.model} · computed {fmtDate(m.header?.at)}{state.stale ? ' · backend not answering, last data shown' : ''}</small>
-        </div>
+      {mapReady && (
+        <MapNav dark onZoomIn={() => mapRef.current?.zoomBy(0.7)} onZoomOut={() => mapRef.current?.zoomBy(1.4)} onReset={() => mapRef.current?.resetView()}>
+          {mapState === 'terrain' && (
+            <button type="button" className={contours ? 'is-on' : undefined} aria-pressed={contours} onClick={() => setContours((v) => !v)}
+              aria-label="Elevation contours" title={contours ? 'Hide elevation contours' : 'Show elevation contours'}>
+              <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 11c2-3 4-3 6-1s4 2 6-1M2 7c2-3 4-3 6-1s4 2 6-1" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+            </button>
+          )}
+        </MapNav>
       )}
 
       <p className="landing__credit">
-        Regions and results: backend API (model {m.header?.model ?? '…'}) · Boundaries: OCHA COD-AB (PSA/NAMRIA) · Elevation: AWS Terrain Tiles (×16 relief, contours every 200 m)
+        Data: backend model {m.header?.model ?? '…'} · OCHA COD-AB · AWS Terrain Tiles
         {mapState === 'loading' || mapState === 'ready' ? ' · loading terrain…' : ''}
         {stormOn && storm ? ' · Storm: NOAA IBTrACS v04r01 via backend' : ''}
       </p>
@@ -276,6 +281,7 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
                 <p className="drawer__caveat">Every number in this app is read from the backend API. Where the backend has no value, the app shows none.</p>
               </>
             ) : <p>The model's description has not loaded from the backend.</p>}
+            <p className="drawer__sources">Sources: regions and results from the backend API (model {m.header?.model ?? '…'}). Boundaries: OCHA COD-AB (PSA/NAMRIA). Elevation: AWS Terrain Tiles (relief ×16, contours every 200 m). Storm tracks: NOAA IBTrACS v04r01 via the backend.</p>
             <a className="drawer__cta" href={href({ page: 'priorities' })}>Open the ranking</a>
             <a className="drawer__secondary" href={href({ page: 'method' })}>Method, checks and limits</a>
           </div>

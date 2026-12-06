@@ -39,24 +39,9 @@
 .landing__quiet:hover { color: #fff; }
 
 /* tour card */
-.tour-card, .explore-card { position: absolute; left: 28px; bottom: 56px; z-index: 4; width: min(460px, calc(100vw - 56px)); background: rgba(14, 30, 92, 0.88); backdrop-filter: blur(6px); border-radius: 18px; padding: 22px 24px 18px; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3); }
-.tour-card__eyebrow { margin: 0; text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.78rem; font-weight: 700; color: #c8d3fb; }
-.tour-card__title { margin: 6px 0 8px; font-size: clamp(1.7rem, 2.6vw, 2.3rem); line-height: 1.1; font-weight: 800; color: #fff; }
-.tour-card__fact { margin: 0 0 14px; font-size: 1.02rem; line-height: 1.45; color: #e3e9ff; }
-.tour-card__more { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: #fff; color: #1f3594; font: 700 0.92rem var(--font); cursor: pointer; }
-.tour-card__more:hover { background: #e6ebff; }
-.tour-card__controls { display: flex; align-items: center; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.15); }
-.tour-btn { position: relative; width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.12); color: #fff; display: grid; place-items: center; cursor: pointer; }
-.tour-btn:hover { background: rgba(255, 255, 255, 0.22); }
-.tour-btn--ring { background: transparent; }
-.tour-ring { position: absolute; inset: 0; }
-.tour-card__count { font-variant-numeric: tabular-nums; font-weight: 700; margin-left: 6px; color: #c8d3fb; }
-.tour-card__exit { margin-left: auto; background: none; border: 0; color: #c8d3fb; font: 600 0.88rem var(--font); cursor: pointer; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
-.explore-card p { margin: 0 0 14px; color: #e3e9ff; line-height: 1.45; }
 
 /* map chrome on the blue map */
 .landing .map-nav { right: 24px; bottom: 120px; }
-.landing .region-legend { top: 86px; right: 24px; }
 .landing__credit { position: absolute; right: 24px; bottom: 14px; margin: 0; z-index: 3; font-size: 0.72rem; color: #c8d3fb; text-align: right; max-width: 60vw; }
 .landing__illus { color: #ffd166; }
 
@@ -86,9 +71,7 @@
   .landing__top { padding: 12px 14px; }
   .landing__brand span:last-child { display: none; }
   .landing__link { padding: 0 10px; font-size: 0.82rem; }
-  .tour-card, .explore-card { left: 12px; right: 12px; width: auto; bottom: 40px; padding: 16px; }
   .landing .map-nav { bottom: auto; top: 140px; right: 12px; }
-  .landing .region-legend { top: 140px; right: 68px; left: 12px; min-width: 0; }
   .landing__links { gap: 2px; }
   .landing__credit { left: 12px; right: 12px; max-width: none; bottom: 8px; text-align: left; }
 }
@@ -99,14 +82,10 @@
 }
 
 /* Cesium: topography toggle and credits */
-.landing__topo { position: absolute; right: 24px; bottom: 300px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: rgba(14, 30, 92, 0.85); color: #fff; font: 600 0.82rem var(--font); cursor: pointer; }
-.landing__topo[aria-pressed='false'] { color: #c8d3fb; }
-.landing__topo:hover { background: rgba(14, 30, 92, 1); }
 .landing__cesium-credit { position: absolute; left: 28px; bottom: 12px; z-index: 2; font-size: 0.65rem; opacity: 0.75; }
 .landing__cesium-credit .cesium-credit-logoContainer img { height: 16px; }
 .landing__cesium-credit, .landing__cesium-credit a { color: #c8d3fb; }
 .landing .cesium-widget, .landing .cesium-widget canvas { width: 100%; height: 100%; display: block; }
-@media (max-width: 720px) { .landing__topo { bottom: auto; top: 296px; right: 12px; } .landing__cesium-credit { bottom: 44px; } }
 
 /* ============================================================================
  * Frosted "muted glass" surfaces (Aesthetic-Usability Effect).
@@ -123,7 +102,7 @@
   --glass-blur: blur(22px) saturate(115%);
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
 }
-.tour-card, .explore-card, .landing .map-nav--dark, .landing .region-legend--dark, .landing__topo, .landing__links, .landing__credit, .landing__mark {
+.map-key, .landing .map-nav--dark, .landing__links, .landing__credit, .landing__mark {
   background: var(--glass-sheen), var(--glass-tint);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
@@ -132,24 +111,13 @@
   isolation: isolate;
 }
 /* fine grain, under the content: makes the blur read as frosted glass rather than a flat fill */
-.tour-card::before, .explore-card::before, .landing .region-legend--dark::before {
+.map-key::before {
   content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
   background-image: var(--grain); opacity: 0.07; mix-blend-mode: overlay;
 }
-.tour-card, .explore-card { border-radius: 22px; background: var(--glass-sheen), var(--glass-tint-strong); padding: 22px 24px 16px; }
-.tour-card__eyebrow { color: #d5ddfa; letter-spacing: 0.16em; font-size: 0.74rem; }
-.tour-card__title { letter-spacing: -0.015em; font-weight: 780; text-wrap: balance; }
-.tour-card__fact { color: #e6ebfb; text-wrap: pretty; }
-.tour-card__more { background: rgba(255, 255, 255, 0.94); box-shadow: 0 6px 18px -6px rgba(4, 10, 40, 0.5); }
-.tour-card__controls { border-top-color: rgba(255, 255, 255, 0.12); }
-.tour-btn { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.12); }
-.tour-btn--ring { border: 0; }
 
 .landing .map-nav--dark { border-radius: 14px; }
 .landing .map-nav--dark button + button { border-top-color: rgba(255, 255, 255, 0.1); }
-.landing .region-legend--dark { border-radius: 16px; padding: 10px 14px; background: var(--glass-sheen), var(--glass-tint-strong); }
-.landing__topo { border-radius: 999px; }
-.landing__topo:hover { background: var(--glass-sheen), var(--glass-tint-strong); }
 
 /* header: links sit in one glass capsule; the solid button stays the single primary action */
 .landing__top { background: linear-gradient(rgba(22, 36, 104, 0.55), transparent); }
@@ -188,17 +156,7 @@
 
 /* ---------- mobile: the tour card becomes a compact bottom sheet ---------- */
 @media (max-width: 720px) {
-  .tour-card, .explore-card { left: 8px; right: 8px; bottom: 8px; padding: 14px 16px 10px; border-radius: 20px; }
-  .tour-card__eyebrow { font-size: 0.68rem; }
-  .tour-card__title { font-size: 1.45rem; margin: 4px 0 6px; }
-  .tour-card__fact { font-size: 0.9rem; margin-bottom: 10px; }
-  .tour-card__more { min-height: 40px; font-size: 0.86rem; padding: 0 14px; }
-  .tour-card__controls { margin-top: 10px; padding-top: 10px; }
-  .tour-btn { width: 44px; height: 44px; }
-  .landing .region-legend--dark { top: 76px; left: 8px; right: 64px; padding: 8px 12px; font-size: 0.72rem; }
-  .landing .region-legend--dark small { display: none; }
   .landing .map-nav { top: 76px; right: 8px; }
-  .landing__topo { top: 220px; right: 8px; padding: 0 12px; }
   .landing__credit, .landing__cesium-credit { display: none; } /* sources stay in "About the platform" */
   .landing__links { padding: 3px; }
   .landing__link { min-height: 38px; }
@@ -275,15 +233,12 @@
 .globe-tip strong { font-size: 13.5px; font-weight: 750; }
 .globe-tip span { color: #cdd6f7; }
 
-/* contours toggle sits right above the zoom controls (one corner for all map controls) */
-.landing__topo { bottom: 266px; }
 
 @media (max-width: 720px) {
   .region-card { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 62%; padding: 16px 16px 12px; border-radius: 20px; animation-name: region-up; }
   @keyframes region-up { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
   .region-card__head h2 { font-size: 1.35rem; }
   .region-stat__value { font-size: 1.1rem; }
-  .landing__topo { bottom: auto; }
   .globe-tip { display: none; } /* no hover on touch */
 }
 @media (prefers-reduced-motion: reduce) { .region-card { animation: none; } }
@@ -513,3 +468,40 @@
 .landing__nomap a, .landing__nomap button { color: #fff; }
 /* the intro owns the screen: map labels wait until the user starts exploring */
 .landing:has(.landing__intro) .globe-labels { opacity: 0; }
+
+/* ---------- map key + controls: one key bottom-left, one control stack right (Common Region) ---------- */
+.map-key {
+  position: absolute; left: 24px; bottom: 40px; z-index: 4; margin: 0;
+  display: grid; gap: 4px; padding: 10px 16px 9px; border-radius: 16px; max-width: calc(100vw - 120px);
+  background: var(--glass-sheen), var(--glass-tint-strong); color: #fff;
+  animation: key-in 0.25s ease-out;
+}
+@keyframes key-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.map-key__classes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font: 600 0.84rem/1.4 var(--font); }
+.map-key__classes li { display: inline-flex; align-items: center; gap: 7px; }
+.map-key__classes i { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85); }
+.map-key__classes b { font-weight: 500; color: #b9c5ef; font-variant-numeric: tabular-nums; }
+.map-key__hint { margin: 0; font-size: 0.76rem; color: #c3cdf2; }
+.landing .map-nav { right: 24px; bottom: 48px; top: auto; }
+.landing .map-nav button.is-on { color: #7fd3c8; }
+.landing .map-nav button[aria-pressed='false'] { color: #9aa8d8; }
+.landing__cesium-credit { bottom: 10px; }
+
+/* labels: quieter pills so the coloured regions carry the message; the focused region stays bold */
+.globe-label { padding: 3px 9px 3px 7px; font-size: 12px; font-weight: 600; background: rgba(14, 22, 62, 0.62); border-color: rgba(255, 255, 255, 0.12); box-shadow: 0 4px 12px -6px rgba(4, 10, 40, 0.55); }
+.globe-label b { font-weight: 700; color: #c9d3f6; }
+.globe-label.is-focus b { color: inherit; }
+
+@media (max-width: 720px) {
+  .map-key { left: 8px; right: 8px; bottom: 8px; max-width: none; padding: 9px 14px 8px; border-radius: 14px; }
+  .map-key__classes { gap: 2px 10px; font-size: 0.74rem; }
+  .map-key__classes li { gap: 5px; }
+  .map-key__hint { font-size: 0.72rem; }
+  .landing .map-nav { top: 76px; bottom: auto; right: 8px; }
+  .globe-label { font-size: 11px; padding: 2px 8px 2px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .map-key { animation: none; } }
+
+/* the credit is one short line bottom-right, under the controls; full sources are in About */
+.landing__credit { white-space: nowrap; max-width: none; bottom: 10px; padding: 5px 10px; font-size: 0.7rem; }
+@media (max-width: 1100px) { .landing__credit { display: none; } }

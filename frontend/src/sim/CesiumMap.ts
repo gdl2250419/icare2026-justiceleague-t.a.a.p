@@ -225,8 +225,17 @@ export class CesiumMap {
     this.labelLayer.classList.toggle('is-hovering', !!tipRect);
     const want = new Set<string>();
     const tmp = new Cartesian2();
+    // Miller's Law / progressive disclosure: zoomed out, only the top-ranked regions are named (fewer on
+    // a phone); zooming in reveals the rest. The active and storm-reached regions always count.
+    const h = this.widget.camera.positionCartographic.height;
+    const small = vw < 720;
+    const cap = h > 1_600_000 ? (small ? 3 : 5) : h > 900_000 ? (small ? 6 : 9) : Infinity;
+    let shown = 0;
+    const GAP = small ? 6 : 10; // breathing room between pills
     for (const r of order) {
       if (r.psgc === this.hoverRegion) continue; // the hover pill already names it
+      const must = r.psgc === active || this.stormHits.has(r.psgc);
+      if (!must && shown >= cap) continue;
       const l = this.labels.get(r.psgc);
       if (!l) continue;
       if (Cartesian3.dot(Cartesian3.subtract(cam, l.pos, new Cartesian3()), l.pos) < 0) continue;
@@ -235,10 +244,11 @@ export class CesiumMap {
       if (!l.el.isConnected) { this.labelLayer.appendChild(l.el); l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }
       const tries: [number, number][] = [[s.x - l.w / 2, s.y - l.h / 2], [s.x - l.w / 2, s.y - l.h - 10], [s.x - l.w / 2, s.y + 10]];
       for (const t of tries) { t[0] = Math.max(4, Math.min(vw - l.w - 4, t[0])); t[1] = Math.max(4, Math.min(vh - l.h - 4, t[1])); }
-      const spot = tries.find(([x, y]) => !placed.some(([px, py, pw, ph]) => x < px + pw + 4 && x + l.w + 4 > px && y < py + ph + 2 && y + l.h + 2 > py));
+      const spot = tries.find(([x, y]) => !placed.some(([px, py, pw, ph]) => x < px + pw + GAP && x + l.w + GAP > px && y < py + ph + GAP && y + l.h + GAP > py));
       if (!spot) continue;
       placed.push([spot[0], spot[1], l.w, l.h]);
       want.add(r.psgc);
+      shown++;
       l.el.style.transform = `translate3d(${Math.round(spot[0])}px, ${Math.round(spot[1])}px, 0)`;
       l.el.classList.toggle('is-focus', r.psgc === active);
       l.el.classList.toggle('is-storm', this.stormHits.has(r.psgc));
