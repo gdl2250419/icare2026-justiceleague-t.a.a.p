@@ -238,3 +238,23 @@ tbody tr:hover { background: var(--surface-2); }
 .map-pick b { display: block; font-size: 1rem; }
 .map-pick span { font-size: 0.8rem; color: var(--muted); }
 .map-pick__close { width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: var(--surface-2); color: var(--ink); font-size: 1.2rem; cursor: pointer; }
+
+/* backend score bar: 0–100 with the model's class thresholds as ticks */
+.scorebar { position: relative; display: inline-block; width: 100%; min-width: 90px; height: 12px; border-radius: 6px; background: var(--surface-2); overflow: hidden; vertical-align: middle; }
+.scorebar b { position: absolute; inset: 0 auto 0 0; border-radius: 6px; }
+.scorebar i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgba(15, 27, 45, 0.55); }
+.flag { display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 600; color: var(--warn-ink); background: var(--warn-bg); border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+.muted { color: var(--muted); }
+.small { font-size: 0.8rem; }
+.warnings { margin: 6px 0 0; padding-left: 1.1em; font-size: 0.8rem; color: var(--warn-ink); }
+.bars { display: grid; gap: 6px; }
+.bars__row { display: grid; grid-template-columns: minmax(110px, 0.9fr) minmax(0, 2fr) 64px; gap: 10px; align-items: center; font-size: 0.86rem; }
+.bars__row .num { text-align: right; font-variant-numeric: tabular-nums; }
+.rank { display: inline-grid; place-items: center; min-width: 34px; height: 30px; border-radius: 8px; font-weight: 800; }
+.storm-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px 16px; }
+.storm-list a { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; min-height: 44px; padding: 4px 6px; border-radius: 8px; text-decoration: none; color: var(--ink); }
+.storm-list a:hover { background: var(--surface-2); }
+.storm-list a > :not(.storm-list__cat) { grid-column: 2; }
+.storm-list__cat { grid-row: 1 / span 2; display: inline-grid; place-items: center; min-width: 40px; height: 26px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; color: #0f1b2d; }
+table.corr td, table.corr th { padding: 4px 6px; text-align: center; font-size: 0.78rem; }
+details > summary { cursor: pointer; color: var(--brand-2); font-weight: 600; min-height: 32px; }

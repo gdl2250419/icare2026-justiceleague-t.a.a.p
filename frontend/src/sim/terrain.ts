@@ -4,22 +4,12 @@
  *
  * The tiles are stitched on a canvas in the browser (no decoder dependency). If loading fails
  * (for example when the app is opened from file://, where canvas reads are blocked), the caller
- * falls back to the flat extruded coastline, so the 3D view never breaks.
+ * shows the map without relief, so the 3D view never breaks.
  */
-import * as THREE from 'three';
 
 const Z = 7, N = 2 ** Z;
 const X0 = 105, X1 = 109, Y0 = 56, Y1 = 62;
 const COLS = X1 - X0 + 1, ROWS = Y1 - Y0 + 1;
-
-/** Scene mapping, shared with every 3D view: 1 unit = 1° latitude. */
-export const LON0 = 122, LAT0 = 12.5, COSL = Math.cos((LAT0 * Math.PI) / 180);
-export const toXZ = (lon: number, lat: number) => new THREE.Vector3((lon - LON0) * COSL, 0, -(lat - LAT0));
-export const fromXZ = (x: number, z: number) => ({ lon: x / COSL + LON0, lat: -z + LAT0 });
-
-/** Vertical exaggeration: real relief at 1° scale would be invisible. Mt Apo (2,954 m) rises to about 0.6 units. */
-export const EXAGGERATION = 22;
-export const heightToY = (m: number) => (m <= 0 ? -0.05 : 0.006 + (m / 111_000) * EXAGGERATION);
 
 export interface Heightfield {
   /** Bilinear: fast, used for meshes. */
@@ -116,46 +106,4 @@ function bilinear(elev: Float32Array, W: number, H: number, lon: number, lat: nu
   const i = y0 * W + x0;
   const a = elev[i], b = elev[i + 1], c = elev[i + W], d = elev[i + W + 1];
   return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty;
-}
-
-export type MapTheme = 'light' | 'blue';
-
-/** Hypsometric ramps: [elevation m, colour]. */
-const RAMPS: Record<MapTheme, [number, string][]> = {
-  light: [[0, '#eef0e4'], [150, '#e1e3cf'], [600, '#cfc6a8'], [1300, '#b7a584'], [2200, '#d9d3c8'], [3000, '#f4f2ee']],
-  blue: [[0, '#4a68da'], [200, '#5574e0'], [700, '#6a87e6'], [1400, '#7690e6'], [2200, '#a3b5f0'], [3000, '#d3dcfa']],
-};
-
-/** Builds the relief mesh over the archipelago. Resolution follows the quality setting. */
-export function buildTerrainMesh(hf: Heightfield, theme: MapTheme, quality: 'high' | 'low'): THREE.Mesh {
-  const lonMin = 116.4, lonMax = 127.0, latMin = 4.4, latMax = 21.3;
-  const segX = quality === 'high' ? 300 : 150, segZ = quality === 'high' ? 480 : 240;
-  const a = toXZ(lonMin, latMax), b = toXZ(lonMax, latMin);
-  const geo = new THREE.PlaneGeometry(b.x - a.x, b.z - a.z, segX, segZ);
-  geo.rotateX(-Math.PI / 2);
-  geo.translate((a.x + b.x) / 2, 0, (a.z + b.z) / 2);
-  const pos = geo.getAttribute('position') as THREE.BufferAttribute;
-  const colors = new Float32Array(pos.count * 3);
-  const ramp = RAMPS[theme].map(([m, c]) => [m, new THREE.Color(c)] as const);
-  const tmp = new THREE.Color();
-  for (let i = 0; i < pos.count; i++) {
-    const { lon, lat } = fromXZ(pos.getX(i), pos.getZ(i));
-    const m = hf.sample(lon, lat);
-    pos.setY(i, heightToY(m));
-    rampColor(ramp, Math.max(0, m), tmp);
-    colors.set([tmp.r, tmp.g, tmp.b], i * 3);
-  }
-  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }));
-  mesh.name = 'terrain';
-  return mesh;
-}
-
-function rampColor(ramp: readonly (readonly [number, THREE.Color])[], m: number, out: THREE.Color) {
-  for (let i = 0; i < ramp.length - 1; i++) {
-    const [m0, c0] = ramp[i], [m1, c1] = ramp[i + 1];
-    if (m <= m1) return out.copy(c0).lerp(c1, (m - m0) / (m1 - m0));
-  }
-  return out.copy(ramp[ramp.length - 1][1]);
 }

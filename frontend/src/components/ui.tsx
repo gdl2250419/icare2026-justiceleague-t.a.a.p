@@ -1,16 +1,8 @@
 /** Small shared UI pieces. Similarity: every page uses these, so the same idea always looks the same. */
 import type { ReactNode } from 'react';
-import { RISK, BUDGET } from '../lib/scales';
-
-/** Marks anything synthetic, external, or approximated. Required wherever such data is shown. */
-export function IllustrativeBadge({ label = 'Illustrative data', title }: { label?: string; title?: string }) {
-  return (
-    <span className="badge badge--illus" title={title ?? 'Synthetic, external or approximated data. Not from the official ICARE datasets.'}>
-      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 11 10H1z" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M6 5v2.2M6 8.4v.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
-      {label}
-    </span>
-  );
-}
+import type { ApiError } from '../api/client';
+import { CLASS_STYLE } from '../api/model';
+import type { PriorityClass } from '../api/contract.gen';
 
 export function SourceBadge({ children }: { children: ReactNode }) {
   return <span className="badge badge--data">{children}</span>;
@@ -37,37 +29,63 @@ export function PageHead({ eyebrow, title, intro }: { eyebrow: string; title: st
   );
 }
 
-/* ---------- loading / empty / error states ---------- */
-export function Loading({ label = 'Loading data…', height = 260 }: { label?: string; height?: number }) {
+/* ---------- loading / empty / error / stale ---------- */
+export function Loading({ label = 'Loading data from the backend…', height = 260 }: { label?: string; height?: number }) {
   return (
     <div role="status" aria-live="polite" className="skeleton" style={{ height }}>
       <span className="sr-only">{label}</span>
     </div>
   );
 }
-export function Empty({ children = 'No areas match the current filters.' }: { children?: ReactNode }) {
+export function Empty({ children = 'No data returned by the backend.' }: { children?: ReactNode }) {
   return <div className="state" role="status"><p>{children}</p></div>;
 }
-export function ErrorState({ message, onRetry }: { message?: string; onRetry?: () => void }) {
+
+/**
+ * Loading, error and stale states for anything that comes from the backend, in one place
+ * (Similarity: every view reports the backend's state the same way). Children render only when
+ * the data is there; nothing is ever filled in.
+ */
+export function BackendState({ status, error, stale, staleError, onRetry, height = 260, children }: {
+  status: 'idle' | 'loading' | 'ready' | 'error'; error?: ApiError; stale?: boolean; staleError?: ApiError;
+  onRetry?: () => void; height?: number; children: () => ReactNode;
+}) {
+  if (status === 'error') {
+    return (
+      <div className="state" role="alert">
+        <p><strong>{error?.kind === 'not_built' ? 'The backend has not produced this data yet.' : 'No data: the backend did not answer.'}</strong></p>
+        {error && <p style={{ fontSize: '0.8rem', maxWidth: '60ch' }}>{error.message}</p>}
+        {onRetry && <button className="btn" onClick={onRetry}>Try again</button>}
+      </div>
+    );
+  }
+  if (status !== 'ready') return <Loading height={height} />;
   return (
-    <div className="state" role="alert">
-      <p><strong>Something went wrong loading this view.</strong></p>
-      {message && <p style={{ fontSize: '0.8rem' }}>{message}</p>}
-      {onRetry && <button className="btn" onClick={onRetry}>Try again</button>}
-    </div>
+    <>
+      {stale && (
+        <p className="note note--warn" role="status" style={{ marginBottom: 'var(--s3)' }}>
+          Showing the last data received. Refreshing from the backend failed{staleError ? `: ${staleError.message}` : '.'}
+          {onRetry && <> <button className="btn btn--ghost" style={{ minHeight: 32, padding: '2px 10px' }} onClick={onRetry}>Retry</button></>}
+        </p>
+      )}
+      {children()}
+    </>
   );
 }
 
-/* ---------- legends ---------- */
-export function RampLegend({ kind, low, high, title }: { kind: 'risk' | 'budget'; low: string; high: string; title: string }) {
-  const ramp = kind === 'risk' ? RISK : BUDGET;
+/** The backend's priority class, in its own words. */
+export function ClassBadge({ value, short = false }: { value: PriorityClass; short?: boolean }) {
+  const s = CLASS_STYLE[value];
+  return <span className="badge" style={{ background: s.color, color: s.ink }}>{short ? s.short : value}</span>;
+}
+
+/** Horizontal 0–100 bar with the backend's class thresholds marked as ticks. */
+export function ScoreBar({ score, thresholds, color, label }: { score: number | null; thresholds: number[]; color: string; label: string }) {
   return (
-    <div className="legend" aria-label={`${title} legend: ${low} to ${high}`}>
-      <strong style={{ color: 'var(--ink)' }}>{title}</strong>
-      <span>{low}</span>
-      <span className="legend__ramp" aria-hidden="true">{ramp.map((c) => <span key={c} style={{ background: c }} />)}</span>
-      <span>{high}</span>
-    </div>
+    <span className="scorebar" role="img" aria-label={score == null ? `${label}: no score` : `${label}: ${score.toFixed(1)} of 100`}>
+      {score != null && <b style={{ width: `${score}%`, background: color }} />}
+      {thresholds.filter((t) => t > 0).map((t) => <i key={t} style={{ left: `${t}%` }} />)}
+    </span>
   );
 }
 

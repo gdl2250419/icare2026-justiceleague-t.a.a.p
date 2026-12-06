@@ -499,3 +499,17 @@
   .storm-search__tags button { min-height: 30px; padding: 0 10px; font-size: 0.74rem; }
 }
 .storm-bar__time { width: 56px; white-space: nowrap; }
+
+/* backend priority-class legend and region card factors */
+.class-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 4px; font-size: 0.82rem; }
+.class-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.class-legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+.region-card__factors { list-style: none; margin: 12px 0 4px; padding: 0; display: grid; gap: 6px; font-size: 0.85rem; }
+.region-card__factors li { display: grid; grid-template-columns: minmax(150px, 1.2fr) 1fr 42px; gap: 10px; align-items: center; }
+.region-card__factors strong { text-align: right; font-variant-numeric: tabular-nums; }
+.region-card__factors .region-card__bar b { background: #7fd3c8; }
+.landing .globe-label.is-storm { box-shadow: 0 0 0 2px #ff9f1a; }
+.storm-bar__time--wide { width: auto !important; min-width: 120px; font-size: 0.78rem; }
+.landing__nomap a, .landing__nomap button { color: #fff; }
+/* the intro owns the screen: map labels wait until the user starts exploring */
+.landing:has(.landing__intro) .globe-labels { opacity: 0; }

@@ -1,38 +1,33 @@
 /**
- * CesiumJS map for the landing page: a real 3D globe with offline topography.
+ * CesiumJS map for the landing page: a 3D globe with offline topography and the backend's
+ * 18 regions coloured by their priority class.
  *
- * Everything runs offline. No Cesium ion token, no streamed imagery:
- * - Terrain: CustomHeightmapTerrainProvider fed from the bundled elevation tiles (terrain.ts),
- *   with vertical exaggeration so the relief reads at national scale.
- * - Topography: shaded relief, anti-aliased coastline and contour lines (200 m, index every
- *   1,000 m), painted per tile at the zoom the camera needs (topoTiles.ts), so it stays sharp.
- * - Region poverty lens: hovering or clicking anywhere on land picks the nearest province
- *   (province centres; the repo has no official boundaries) and tints its whole region red→green.
- * - Labels are HTML, not WebGL text: crisp at any pixel density, in the app's typeface, and
- *   decluttered so they never overlap.
- * - Rendering at the device's pixel ratio (capped at 2) with FXAA, so edges are not soft.
+ * - Data: region outlines from /api/regions, classes and scores from /api/priority. The map draws
+ *   them; it never scores or classes anything itself.
+ * - Terrain: CustomHeightmapTerrainProvider fed from the bundled elevation tiles (terrain.ts, a
+ *   basemap asset), exaggerated ×16 so relief reads at national scale. Shaded relief and contours
+ *   are painted per tile at the zoom the camera needs (topoTiles.ts). The backend's region
+ *   outlines double as the land mask that hides sea artefacts in the coarse elevation data.
+ * - Labels are HTML (crisp, in the app's typeface) and decluttered so they never overlap.
  *
- * Jakob's Law: the camera is set up like Google Maps / Google Earth. Left-drag moves the map,
- * scroll zooms toward the cursor, right-drag (or Ctrl/Shift+drag) tilts and turns.
- *
- * Exposes the same small API as MapScene (flyTo, setFocusRing, setLockedRegion, zoomBy,
- * resetView, dispose and the on* callbacks), so the landing page can fall back to the three.js
- * map if Cesium cannot start.
+ * Jakob's Law: Google-Maps-style gestures. Left-drag moves, scroll zooms, right-drag (or
+ * Ctrl/Shift+drag) tilts. Fitts's Law: the whole region area is the hover/click target.
+ * Von Restorff: the hovered or selected region is drawn at full strength with a white outline
+ * while the rest of the map steps back.
  */
 import './cesiumBase';
 import {
-  BoundingSphere, CameraEventType, Cartesian2, Cartesian3, Cartographic, CesiumWidget, Color, ConstantProperty,
-  CustomHeightmapTerrainProvider, Entity, HeadingPitchRange, HeightReference, ImageryLayer, KeyboardEventModifier,
-  Math as CMath, NearFarScalar, PolylineDashMaterialProperty, ScreenSpaceEventHandler, ScreenSpaceEventType, SceneTransforms,
+  BoundingSphere, CameraEventType, Cartesian2, Cartesian3, Cartographic, CesiumWidget, Color,
+  CustomHeightmapTerrainProvider, HeadingPitchRange, ImageryLayer, KeyboardEventModifier,
+  Math as CMath, ScreenSpaceEventHandler, ScreenSpaceEventType, SceneTransforms,
 } from 'cesium';
 import 'cesium/Build/Cesium/Widgets/widgets.css';
-import type { Feature, MultiPolygon } from 'geojson';
-import type { Province } from '../data/model';
-import { povertyColor } from '../lib/scales';
+import type { RegionsResponse, StormResponse } from '../api/contract.gen';
+import { CLASS_STYLE, fmtScore, type RegionView } from '../api/model';
 import { loadHeightfield, type Heightfield } from './terrain';
-import { DEEP_SEA, DEG_M, FieldSource, paintContours, paintedImagery, paintRelief, regionPainter } from './topoTiles';
+import { DEEP_SEA, DEG_M, FieldSource, highlightPainter, paintContours, paintedImagery, paintRelief, priorityPainter } from './topoTiles';
+import { buildRegionGrid, type RegionGrid } from './regionGrid';
 import { StormLayer } from './stormLayer';
-import type { TrackPoint } from '../data/cyclones';
 
 /** Extent of the bundled elevation tiles (z7, x 105–109, y 56–62), slightly inset. */
 const DATA = { west: 115.4, east: 129.3, south: 2.9, north: 22.4 };
@@ -41,47 +36,45 @@ export const EXAGGERATION = 16;
 
 export class CesiumMap {
   private widget: CesiumWidget;
-  private provinces: Province[];
+  private regions: RegionView[];
+  private grid: RegionGrid;
+  private view = new Map<string, RegionView>();
   private hf: Heightfield | null = null;
   private fields: FieldSource | null = null;
-  private outline: Feature<MultiPolygon>;
   private reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   private handler: ScreenSpaceEventHandler;
-  private pins = new Map<string, Entity>();
-  private focus?: Entity;
-  private focusId: string | null = null;
   private contours?: ImageryLayer;
   private relief?: ImageryLayer;
+  private priority?: ImageryLayer;
   private tip: HTMLDivElement;
   private savedView: { position: Cartesian3; direction: Cartesian3; up: Cartesian3 } | null = null;
-  private regionLayers = new Map<string, ImageryLayer>();
-  private shownRegionLayer: ImageryLayer | null = null;
+  private highlights = new Map<string, ImageryLayer>();
+  private shownHighlight: ImageryLayer | null = null;
   private hoverRegion: string | null = null;
-  /** Province under the pointer: its callout is placed first, and its own pill is hidden. */
-  private hoverProvince: Province | null = null;
-  private tipW = 0;
-  private tipH = 0;
   private lockedRegion: string | null = null;
   private pendingMove: Cartesian2 | null = null;
+  private hoverPos: Cartesian2 | null = null;
+  private tipW = 0;
+  private tipH = 0;
   private labelLayer: HTMLDivElement;
   private labels = new Map<string, { el: HTMLDivElement; pos: Cartesian3; w: number; h: number }>();
   private removePostRender: () => void;
   private raf = 0;
   private disposed = false;
   private storm: StormLayer;
-  /** Provinces inside the damaging-wind ring right now, and the few whose names are shown. */
+  /** Regions the storm has come within 100 km of so far (backend: storm.regions[].first_within_100km). */
   private stormHits = new Set<string>();
-  private stormLabels: string[] = [];
 
-  onHover?: (p: Province | null) => void;
-  onSelect?: (p: Province | null) => void;
+  onHover?: (psgc: string | null) => void;
+  onSelect?: (psgc: string | null) => void;
   onContextLost?: () => void;
   onUserMove?: () => void;
   onTerrain?: (state: 'terrain' | 'flat') => void;
 
-  constructor(host: HTMLElement, outline: Feature<MultiPolygon>, provinces: Province[], creditContainer?: HTMLElement) {
-    this.provinces = provinces;
-    this.outline = outline;
+  constructor(host: HTMLElement, geo: RegionsResponse, regions: RegionView[], creditContainer?: HTMLElement) {
+    this.regions = regions;
+    for (const r of regions) this.view.set(r.psgc, r);
+    this.grid = buildRegionGrid(geo, DATA);
     const capable = (navigator.hardwareConcurrency ?? 8) > 4;
     this.widget = new CesiumWidget(host, {
       baseLayer: false, // no streamed imagery: we paint our own topography
@@ -89,16 +82,15 @@ export class CesiumMap {
       skyAtmosphere: false,
       creditContainer,
       msaaSamples: capable ? 4 : 1,
-      // sharp on high-DPI screens; weaker laptops keep the browser's recommended (cheaper) resolution
       useBrowserRecommendedResolution: !capable,
     });
     if (capable) this.widget.resolutionScale = Math.min(1, 2 / (window.devicePixelRatio || 1));
     const scene = this.widget.scene;
-    scene.backgroundColor = Color.fromCssColorString(DEEP_SEA);
-    scene.globe.baseColor = Color.fromCssColorString(DEEP_SEA);
+    scene.backgroundColor = SEA_COLOR;
+    scene.globe.baseColor = SEA_COLOR;
     scene.globe.showGroundAtmosphere = false;
     scene.globe.enableLighting = false;
-    scene.globe.maximumScreenSpaceError = 1.5; // finer terrain and imagery tiles
+    scene.globe.maximumScreenSpaceError = 1.5;
     scene.fog.enabled = false;
     if (scene.sun) scene.sun.show = false;
     if (scene.moon) scene.moon.show = false;
@@ -108,7 +100,7 @@ export class CesiumMap {
 
     // Jakob's Law: Google-Maps-style gestures
     const ctl = scene.screenSpaceCameraController;
-    ctl.rotateEventTypes = CameraEventType.LEFT_DRAG; // in 3D, "rotate" drags the globe = pans the map
+    ctl.rotateEventTypes = CameraEventType.LEFT_DRAG;
     ctl.zoomEventTypes = [CameraEventType.WHEEL, CameraEventType.PINCH];
     ctl.tiltEventTypes = [
       CameraEventType.RIGHT_DRAG, CameraEventType.MIDDLE_DRAG, CameraEventType.PINCH,
@@ -120,9 +112,8 @@ export class CesiumMap {
 
     const canvas = this.widget.canvas;
     canvas.tabIndex = 0;
-    canvas.setAttribute('aria-label', 'Interactive 3D globe. Drag to move, right-drag to tilt, scroll to zoom, arrow keys to move.');
+    canvas.setAttribute('aria-label', 'Interactive 3D map of the 18 regions coloured by priority class. Drag to move, right-drag to tilt, scroll to zoom, arrow keys to move. The same data is in the Priorities table.');
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.onContextLost?.(); });
-    // grabbing the map always wins over an automatic flight
     const userMove = () => { this.widget.camera.cancelFlight(); this.onUserMove?.(); };
     canvas.addEventListener('pointerdown', userMove);
     canvas.addEventListener('wheel', userMove, { passive: true });
@@ -134,19 +125,19 @@ export class CesiumMap {
       this.pendingMove = Cartesian2.clone(m.endPosition);
     }, ScreenSpaceEventType.MOUSE_MOVE);
     this.handler.setInputAction((c: { position: Cartesian2 }) => this.click(c.position), ScreenSpaceEventType.LEFT_CLICK);
-    canvas.addEventListener('pointerleave', () => { this.pendingMove = null; this.setHover(null); });
+    canvas.addEventListener('pointerleave', () => { this.pendingMove = null; this.setHover(null, null); });
 
     this.labelLayer = document.createElement('div');
     this.labelLayer.className = 'globe-labels';
     this.tip = document.createElement('div');
     this.tip.className = 'globe-tip';
     this.labelLayer.appendChild(this.tip);
-    this.labelLayer.setAttribute('aria-hidden', 'true'); // the same facts are in the legend, tour card and drawer
+    this.labelLayer.setAttribute('aria-hidden', 'true'); // the same facts are in the region card and the Priorities table
     host.appendChild(this.labelLayer);
     this.storm = new StormLayer(this.widget, this.labelLayer, this.reducedMotion);
     this.removePostRender = scene.postRender.addEventListener(() => { this.storm.place(); this.placeLabels(); });
 
-    this.buildPins();
+    this.buildLabels();
     this.resetView(true);
     this.tick();
     this.loadTopography();
@@ -158,10 +149,7 @@ export class CesiumMap {
     try {
       const raw = await loadHeightfield();
       if (this.disposed) return;
-      // The coarse elevation tiles have striping artefacts at sea that read as low land.
-      // A land mask from the Natural Earth coastline (dilated ~4 km so small islands survive) removes them.
-      const isLand = landMask(this.outline);
-      this.fields = new FieldSource(raw, isLand, DATA);
+      this.fields = new FieldSource(raw, this.grid.isLand, DATA);
       const fields = this.fields;
       const hf: Heightfield = { sample: (lon, lat) => fields.height(lon, lat) };
       this.hf = hf;
@@ -178,7 +166,7 @@ export class CesiumMap {
             const lat = n - ((n - s) * i) / (N - 1);
             for (let j = 0; j < N; j++) {
               const lon = w + ((e - w) * j) / (N - 1);
-              out[i * N + j] = inside(lon, lat) ? Math.max(0, hf.sample(lon, lat)) : 0; // flat sea surface
+              out[i * N + j] = inside(lon, lat) ? Math.max(0, hf.sample(lon, lat)) : 0;
             }
           }
           return out;
@@ -186,12 +174,15 @@ export class CesiumMap {
       });
       this.relief = new ImageryLayer(paintedImagery(fields, paintRelief, DATA));
       this.widget.imageryLayers.add(this.relief);
+      const colors = this.grid.ids.map((id) => CLASS_STYLE[this.view.get(id)?.priority.priority_classification ?? 'Unclassified'].color);
+      this.priority = new ImageryLayer(paintedImagery(fields, priorityPainter(this.grid, colors), DATA));
+      this.widget.imageryLayers.add(this.priority);
       this.contours = new ImageryLayer(paintedImagery(fields, paintContours, DATA));
       this.widget.imageryLayers.add(this.contours);
-      for (const p of this.provinces) {
-        if (p.lat == null || p.lon == null) continue;
-        const l = this.labels.get(p.id);
-        if (l) l.pos = Cartesian3.fromDegrees(p.lon, p.lat, Math.max(0, hf.sample(p.lon, p.lat)) * EXAGGERATION);
+      for (const [id, l] of this.labels) {
+        const k = this.grid.ids.indexOf(id);
+        const [lon, lat] = this.grid.label[k];
+        l.pos = Cartesian3.fromDegrees(lon, lat, Math.max(0, hf.sample(lon, lat)) * EXAGGERATION);
       }
       this.onTerrain?.('terrain');
       this.applyRegion();
@@ -202,83 +193,64 @@ export class CesiumMap {
   }
 
   setContours(on: boolean) { if (this.contours) this.contours.show = on; }
-  get contoursOn() { return this.contours?.show ?? true; }
 
-  /* ---------------- pins + HTML labels ---------------- */
-  private buildPins() {
-    for (const p of this.provinces) {
-      if (p.lat == null || p.lon == null) continue;
-      const e = this.widget.entities.add({
-        id: `p-${p.id}`,
-        position: Cartesian3.fromDegrees(p.lon, p.lat),
-        point: {
-          pixelSize: 7, color: Color.WHITE, outlineColor: Color.fromCssColorString('#1f3590'), outlineWidth: 1.5,
-          heightReference: HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY,
-          scaleByDistance: new NearFarScalar(2e5, 1.5, 6e6, 0.75),
-        },
-      });
-      (e as unknown as { province: Province }).province = p;
-      this.pins.set(p.id, e);
-
+  /* ---------------- HTML labels: one per region ---------------- */
+  private buildLabels() {
+    this.grid.ids.forEach((id, k) => {
+      const r = this.view.get(id);
+      if (!r) return;
       const el = document.createElement('div');
       el.className = 'globe-label';
-      el.innerHTML = `<i style="background:${povertyColor(p.pPoverty)}"></i><span></span>${p.poverty2023 != null ? `<b>${p.poverty2023.toFixed(0)}%</b>` : ''}`;
-      el.querySelector('span')!.textContent = p.name;
-      this.labels.set(p.id, { el, pos: Cartesian3.fromDegrees(p.lon, p.lat), w: 0, h: 0 });
-    }
+      el.innerHTML = '<i></i><span></span><b></b>';
+      (el.querySelector('i') as HTMLElement).style.background = CLASS_STYLE[r.priority.priority_classification].color;
+      el.querySelector('span')!.textContent = r.priority.region_short;
+      el.querySelector('b')!.textContent = fmtScore(r.priority.priority_score);
+      const [lon, lat] = this.grid.label[k];
+      this.labels.set(id, { el, pos: Cartesian3.fromDegrees(lon, lat), w: 0, h: 0 });
+    });
   }
 
-  /** Runs after every Cesium frame: positions the region's labels and hides any that would overlap. */
+  /** Runs after every Cesium frame: positions labels and hides any that would overlap. */
   private placeLabels = () => {
-    const region = this.activeRegion;
     const scene = this.widget.scene, cam = this.widget.camera.positionWC;
-    const ids = this.provinces.filter((p) => this.labels.has(p.id) && ((region && p.region === region) || this.stormLabels.includes(p.id)));
-    // focus first (tour), then the poorest: the label that matters most wins a collision
-    ids.sort((a, b) => (a.id === this.focusId ? -1 : b.id === this.focusId ? 1 : (b.poverty2023 ?? 0) - (a.poverty2023 ?? 0)));
-    // the storm tag is placed first, so province names never cover it
-    const placed: [number, number, number, number][] = this.storm?.tagRect ? [this.storm.tagRect] : [];
+    const active = this.activeRegion;
+    // the region that matters most wins a collision: active, then storm-reached, then by rank
+    const order = [...this.regions].sort((a, b) =>
+      Number(b.psgc === active) - Number(a.psgc === active) || Number(this.stormHits.has(b.psgc)) - Number(this.stormHits.has(a.psgc))
+      || (a.priority.priority_rank ?? 99) - (b.priority.priority_rank ?? 99));
+    const placed: [number, number, number, number][] = this.storm.tagRect ? [this.storm.tagRect] : [];
     const vw = this.labelLayer.clientWidth, vh = this.labelLayer.clientHeight;
-    const tmp = new Cartesian2();
-    // the hover callout goes next: anchored to the pin, inside the viewport; labels it would cover are hidden
-    const hp = this.hoverProvince;
-    const tipRect = hp ? this.placeTip(hp, vw, vh) : null;
+    const tipRect = this.hoverRegion ? this.placeTip(vw, vh) : null;
     if (tipRect) placed.push(tipRect);
     this.labelLayer.classList.toggle('is-hovering', !!tipRect);
     const want = new Set<string>();
-    for (const p of ids) {
-      if (p.id === hp?.id) continue; // the callout already names it
-      const l = this.labels.get(p.id)!;
-      // hidden behind the globe?
-      const toCam = Cartesian3.subtract(cam, l.pos, new Cartesian3());
-      if (Cartesian3.dot(toCam, l.pos) < 0) continue;
+    const tmp = new Cartesian2();
+    for (const r of order) {
+      if (r.psgc === this.hoverRegion) continue; // the hover pill already names it
+      const l = this.labels.get(r.psgc);
+      if (!l) continue;
+      if (Cartesian3.dot(Cartesian3.subtract(cam, l.pos, new Cartesian3()), l.pos) < 0) continue;
       const s = SceneTransforms.worldToWindowCoordinates(scene, l.pos, tmp);
       if (!s) continue;
       if (!l.el.isConnected) { this.labelLayer.appendChild(l.el); l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }
-      const tries: [number, number][] = [[s.x - l.w / 2, s.y - l.h - 12], [s.x - l.w / 2, s.y + 12], [s.x + 12, s.y - l.h / 2], [s.x - l.w - 12, s.y - l.h / 2]];
-      // keep labels fully on screen
+      const tries: [number, number][] = [[s.x - l.w / 2, s.y - l.h / 2], [s.x - l.w / 2, s.y - l.h - 10], [s.x - l.w / 2, s.y + 10]];
       for (const t of tries) { t[0] = Math.max(4, Math.min(vw - l.w - 4, t[0])); t[1] = Math.max(4, Math.min(vh - l.h - 4, t[1])); }
       const spot = tries.find(([x, y]) => !placed.some(([px, py, pw, ph]) => x < px + pw + 4 && x + l.w + 4 > px && y < py + ph + 2 && y + l.h + 2 > py));
       if (!spot) continue;
       placed.push([spot[0], spot[1], l.w, l.h]);
-      want.add(p.id);
+      want.add(r.psgc);
       l.el.style.transform = `translate3d(${Math.round(spot[0])}px, ${Math.round(spot[1])}px, 0)`;
-      l.el.classList.toggle('is-focus', p.id === this.focusId);
+      l.el.classList.toggle('is-focus', r.psgc === active);
+      l.el.classList.toggle('is-storm', this.stormHits.has(r.psgc));
     }
     for (const [id, l] of this.labels) if (!want.has(id) && l.el.isConnected) l.el.remove();
   };
 
-  /**
-   * Puts the hover callout above the province's pin (or below it when there is no room), clamped
-   * so it never leaves the viewport. Returns its rectangle, padded, for the label declutter.
-   */
-  private placeTip(p: Province, vw: number, vh: number): [number, number, number, number] | null {
-    const l = this.labels.get(p.id);
-    if (!l) return null;
-    const cam = this.widget.camera.positionWC;
-    if (Cartesian3.dot(Cartesian3.subtract(cam, l.pos, new Cartesian3()), l.pos) < 0) return null;
-    const s = SceneTransforms.worldToWindowCoordinates(this.widget.scene, l.pos, new Cartesian2());
+  /** The hover pill follows the pointer, kept inside the viewport. Returns its rectangle for the declutter. */
+  private placeTip(vw: number, vh: number): [number, number, number, number] | null {
+    const s = this.hoverPos;
     if (!s) return null;
-    const w = this.tipW, h = this.tipH, gap = 12;
+    const w = this.tipW, h = this.tipH, gap = 16;
     const below = s.y - h - gap < 8;
     const x = Math.max(8, Math.min(vw - w - 8, s.x - w / 2));
     const y = below ? Math.min(vh - h - 8, s.y + gap) : s.y - h - gap;
@@ -286,155 +258,105 @@ export class CesiumMap {
     return [x - 4, y - 4, w + 8, h + 8];
   }
 
-  /* ---------------- region poverty lens ---------------- */
-  setLockedRegion(region: string | null) { this.lockedRegion = region; this.applyRegion(); }
+  /* ---------------- region highlight ---------------- */
+  setLockedRegion(psgc: string | null) { this.lockedRegion = psgc; this.applyRegion(); }
   get activeRegion() { return this.hoverRegion ?? this.lockedRegion; }
 
   private applyRegion() {
     const region = this.activeRegion;
-    for (const p of this.provinces) {
-      const e = this.pins.get(p.id);
-      if (!e?.point) continue;
-      const inRegion = region != null && p.region === region;
-      // pins stay white with a dark ring inside the region, so they read on top of the red→green tint
-      const hit = this.stormHits.has(p.id);
-      // Von Restorff: provinces in the storm's wind field get an amber ring, whatever else is on
-      e.point.color = new ConstantProperty(Color.WHITE.withAlpha(region && !inRegion && !hit ? 0.35 : 1));
-      e.point.outlineColor = new ConstantProperty(Color.fromCssColorString(hit ? '#ff9f1a' : inRegion ? '#0f1b2d' : '#1f3590'));
-      e.point.outlineWidth = new ConstantProperty(hit ? 3.5 : inRegion ? 2.5 : 1.5);
-      e.point.pixelSize = new ConstantProperty(hit ? 12 : inRegion ? 10 : 7);
-    }
-    // Von Restorff: the rest of the map steps back (instant, no repaint) so the active region stands out
-    if (this.relief) { this.relief.brightness = region ? DIM.brightness : 1; this.relief.saturation = region ? DIM.saturation : 1; }
-    // the sea outside the painted tiles is the globe's base colour: dim it with the same maths, or the
-    // painted area shows as a dark rectangle against the brighter sea around it
+    // Von Restorff: the rest of the map steps back so the active region stands out
+    for (const l of [this.relief, this.priority]) if (l) { l.brightness = region ? DIM.brightness : 1; l.saturation = region ? DIM.saturation : 1; }
     const sea = region ? DIM_SEA : SEA_COLOR;
     this.widget.scene.globe.baseColor = sea;
     this.widget.scene.backgroundColor = sea;
-    if (this.shownRegionLayer) { this.shownRegionLayer.show = false; this.shownRegionLayer = null; }
-    if (region && this.fields) {
-      let layer = this.regionLayers.get(region);
+    if (this.shownHighlight) { this.shownHighlight.show = false; this.shownHighlight = null; }
+    const k = region ? this.grid.ids.indexOf(region) : -1;
+    if (region && k >= 0 && this.fields) {
+      let layer = this.highlights.get(region);
       if (!layer) {
-        const { paint, bounds } = regionPainter(this.provinces, region);
+        const color = CLASS_STYLE[this.view.get(region)?.priority.priority_classification ?? 'Unclassified'].color;
+        const { paint, bounds } = highlightPainter(this.grid, k, color);
         layer = new ImageryLayer(paintedImagery(this.fields, paint, bounds));
         this.widget.imageryLayers.add(layer);
-        this.regionLayers.set(region, layer);
+        this.highlights.set(region, layer);
       }
-      if (this.contours) this.widget.imageryLayers.raiseToTop(this.contours); // contours stay above the tint
+      if (this.contours) this.widget.imageryLayers.raiseToTop(this.contours);
       layer.show = true;
-      this.shownRegionLayer = layer;
+      this.shownHighlight = layer;
     }
     this.placeLabels();
   }
 
-  /** Province under a screen position: a pin if one is hit, otherwise the nearest province to that land point. */
-  private provinceAt(pos: Cartesian2): Province | null {
-    const picked = this.widget.scene.pick(pos) as { id?: Entity } | undefined;
-    const viaPin = (picked?.id as unknown as { province?: Province } | undefined)?.province;
-    if (viaPin) return viaPin;
-    // Fitts's Law: pins are small on screen, so anything within 22 px of a pin counts as a hit
-    const near = this.pinNear(pos, 22);
-    if (near) return near;
-    if (!this.hf) return null;
+  /** Region under a screen position, from the backend's outlines. */
+  private regionAt(pos: Cartesian2): string | null {
     const ray = this.widget.camera.getPickRay(pos);
     const hit = ray && this.widget.scene.globe.pick(ray, this.widget.scene);
     if (!hit) return null;
     const c = Cartographic.fromCartesian(hit);
-    const lon = CMath.toDegrees(c.longitude), lat = CMath.toDegrees(c.latitude);
-    if (!inside(lon, lat) || this.hf.sample(lon, lat) <= 0) return null;
-    const cos0 = Math.cos(CMath.toRadians(12.5));
-    let best = 1.0, bp: Province | null = null;
-    for (const p of this.provinces) {
-      if (p.lat == null || p.lon == null) continue;
-      const d = ((p.lon - lon) * cos0) ** 2 + (p.lat - lat) ** 2;
-      if (d < best) { best = d; bp = p; }
-    }
-    return bp;
+    const k = this.grid.at(CMath.toDegrees(c.longitude), CMath.toDegrees(c.latitude));
+    return k >= 0 ? this.grid.ids[k] : null;
   }
 
-  private pinNear(pos: Cartesian2, radius: number): Province | null {
-    let best = radius * radius, bp: Province | null = null;
-    const tmp = new Cartesian2(), cam = this.widget.camera.positionWC;
-    for (const p of this.provinces) {
-      const l = this.labels.get(p.id);
-      if (!l) continue;
-      if (Cartesian3.dot(Cartesian3.subtract(cam, l.pos, new Cartesian3()), l.pos) < 0) continue;
-      const s = SceneTransforms.worldToWindowCoordinates(this.widget.scene, l.pos, tmp);
-      if (!s) continue;
-      const d = (s.x - pos.x) ** 2 + (s.y - pos.y) ** 2;
-      if (d < best) { best = d; bp = p; }
+  private setHover(psgc: string | null, pos: Cartesian2 | null) {
+    const changed = psgc !== this.hoverRegion;
+    this.hoverPos = pos;
+    if (changed) {
+      this.hoverRegion = psgc;
+      const r = psgc ? this.view.get(psgc) : null;
+      if (r) {
+        // Hick's / Miller's Law: one pill with the region, its class and its score; the rest waits for the click
+        const hit = this.stormHits.has(r.psgc);
+        this.tip.innerHTML = `<i></i><span></span><b></b>${hit ? '<em>storm within 100 km</em>' : ''}`;
+        (this.tip.querySelector('i') as HTMLElement).style.background = CLASS_STYLE[r.priority.priority_classification].color;
+        this.tip.querySelector('span')!.textContent = `${r.priority.region_short} · ${CLASS_STYLE[r.priority.priority_classification].short}`;
+        this.tip.querySelector('b')!.textContent = fmtScore(r.priority.priority_score);
+        this.tip.classList.toggle('is-storm', hit);
+        this.tipW = this.tip.offsetWidth; this.tipH = this.tip.offsetHeight;
+      }
+      this.applyRegion();
+      this.onHover?.(psgc);
     }
-    return bp;
-  }
-
-  private setHover(p: Province | null) {
-    const region = p?.region ?? null;
-    if (region !== this.hoverRegion) { this.hoverRegion = region; this.applyRegion(); }
-    this.widget.canvas.style.cursor = p ? 'pointer' : 'grab';
-    const changed = p?.id !== this.hoverProvince?.id;
-    this.hoverProvince = p;
-    if (p && changed) {
-      // Hick's / Miller's Law: one frosted pill, two data points (name, poverty) and a storm flag when it applies.
-      // The region name is already in the legend, and the full numbers wait for the click (Region card).
-      const hit = this.stormHits.has(p.id);
-      this.tip.innerHTML = `<i></i><span></span><b></b>${hit ? '<em>in wind field</em>' : ''}`;
-      (this.tip.querySelector('i') as HTMLElement).style.background = povertyColor(p.pPoverty);
-      this.tip.querySelector('span')!.textContent = p.name;
-      this.tip.querySelector('b')!.textContent = p.poverty2023 != null ? `${p.poverty2023.toFixed(1)}%` : 'n/a';
-      this.tip.classList.toggle('is-storm', hit);
-      this.tipW = this.tip.offsetWidth; this.tipH = this.tip.offsetHeight;
-    }
-    this.tip.classList.toggle('is-on', !!p);
-    if (changed) this.placeLabels();
-    this.onHover?.(p);
+    this.tip.classList.toggle('is-on', !!psgc);
+    this.widget.canvas.style.cursor = psgc ? 'pointer' : 'grab';
+    if (!changed) this.placeLabels();
   }
 
   private click(pos: Cartesian2) {
-    const p = this.provinceAt(pos);
-    this.lockedRegion = p ? (this.lockedRegion === p.region && !this.hoverRegion ? null : p.region) : null;
+    const r = this.regionAt(pos);
+    this.lockedRegion = r;
     this.applyRegion();
-    this.onSelect?.(p);
+    this.onSelect?.(r);
   }
 
   private tick = () => {
     if (this.disposed) return;
-    // contours fade in as you zoom in: at national scale they would only read as speckle
     if (this.contours) this.contours.alpha = Math.max(0, Math.min(1, (1_500_000 - this.widget.camera.positionCartographic.height) / 900_000));
-    if (this.pendingMove) { const m = this.pendingMove; this.pendingMove = null; this.setHover(this.provinceAt(m)); }
+    if (this.pendingMove) { const m = this.pendingMove; this.pendingMove = null; this.setHover(this.regionAt(m), m); }
     this.raf = requestAnimationFrame(this.tick);
   };
 
-  /* ---------------- cyclone simulation ---------------- */
-  /** Shows a (synthetic) storm track, or removes it with null. */
-  setStorm(track: TrackPoint[] | null, band: 'cone' | 'swath' = 'cone') {
-    this.storm.set(track, band);
-    if (!track) this.setStormHits([], []);
+  /* ---------------- cyclone ---------------- */
+  setStorm(storm: StormResponse | null, par: number[][]) {
+    this.storm.set(storm, par);
+    if (!storm) this.setStormHits([]);
   }
   setStormTime(t: number) { this.storm.setTime(t); }
-  /** ids = provinces in the wind field now; labelIds = the few to name on the map. */
-  setStormHits(ids: string[], labelIds: string[]) {
-    const same = ids.length === this.stormHits.size && ids.every((id) => this.stormHits.has(id)) && labelIds.join() === this.stormLabels.join();
-    if (same) return;
+  setStormHits(ids: string[]) {
+    if (ids.length === this.stormHits.size && ids.every((id) => this.stormHits.has(id))) return;
     this.stormHits = new Set(ids);
-    this.stormLabels = labelIds;
-    this.applyRegion();
+    this.placeLabels();
   }
-  /** Frames the whole Philippine Area of Responsibility, tilted so the relief and storm layer separate. */
-  frameStorm(seconds = 1.6) {
+  /** Frames the storm's bounding box (backend bbox), tilted so relief and storm layer separate. */
+  frameStorm(bbox: number[], seconds = 1.6) {
     this.savedView = null;
-    this.flyToSphere(124.5, 12.6, 0, 3_400_000, -58, seconds);
+    const [w, s, e, n] = bbox;
+    const lon = Math.max(116, Math.min(132, (w + e) / 2)), lat = Math.max(6, Math.min(22, (s + n) / 2));
+    const span = Math.min(30, Math.max(12, e - w, n - s));
+    this.flyToSphere(lon, lat, 0, span * DEG_M * 1.6, -58, seconds);
   }
 
-  /* ---------------- camera API (same shape as MapScene) ---------------- */
-  resetView(instant = false) {
-    this.flyToSphere(122, 12.2, 0, 2_500_000, -50, instant ? 0 : 1.4);
-  }
-
-  /** distance is in degrees of latitude, as in MapScene (1 unit = 1°). */
-  flyTo(lon: number, lat: number, distance = 4.5, seconds = 2.2) {
-    const h = this.hf ? Math.max(0, this.hf.sample(lon, lat)) * EXAGGERATION : 0;
-    this.flyToSphere(lon, lat, h, distance * DEG_M, -42, seconds); // oblique, so the relief shows depth
-  }
+  /* ---------------- camera ---------------- */
+  resetView(instant = false) { this.flyToSphere(122, 12.2, 0, 2_500_000, -50, instant ? 0 : 1.4); }
 
   private flyToSphere(lon: number, lat: number, h: number, range: number, pitchDeg: number, seconds: number) {
     const sphere = new BoundingSphere(Cartesian3.fromDegrees(lon, lat, h), 1);
@@ -446,22 +368,20 @@ export class CesiumMap {
    * Frames a whole region. leftInset / bottomInset = size (px) covered by a panel on the left
    * (desktop card) or at the bottom (phone sheet), so the region is centred in what is still visible.
    */
-  focusRegion(region: string, leftInset = 0, seconds = 1.6, bottomInset = 0) {
-    const ps = this.provinces.filter((p) => p.region === region && p.lat != null && p.lon != null);
-    if (!ps.length) return;
+  focusRegion(psgc: string, leftInset = 0, seconds = 1.6, bottomInset = 0) {
+    const k = this.grid.ids.indexOf(psgc);
+    if (k < 0) return;
+    const b = this.grid.bounds[k];
     const cam = this.widget.camera;
     if (!this.savedView) this.savedView = { position: cam.position.clone(), direction: cam.direction.clone(), up: cam.up.clone() };
-    const lons = ps.map((p) => p.lon!), lats = ps.map((p) => p.lat!);
-    const lon = (Math.min(...lons) + Math.max(...lons)) / 2, lat = (Math.min(...lats) + Math.max(...lats)) / 2;
-    const spanM = Math.max((Math.max(...lons) - Math.min(...lons)) * Math.cos(CMath.toRadians(lat)), Math.max(...lats) - Math.min(...lats), 0.6) * DEG_M;
+    const lon = (b.west + b.east) / 2, lat = (b.south + b.north) / 2;
+    const spanM = Math.max((b.east - b.west) * Math.cos(CMath.toRadians(lat)), b.north - b.south, 0.6) * DEG_M;
     const w = this.widget.canvas.clientWidth || 1, free = Math.max(0.4, (w - leftInset) / w);
     const hgt = this.widget.canvas.clientHeight || 1, freeV = Math.max(0.3, (hgt - bottomInset) / hgt);
-    const range = (spanM * 1.35 + 120_000) / Math.min(free, freeV);
-    // shift the target south so the region sits in the middle of the space above a bottom sheet
-    const visibleH = (2 * range * Math.tan(0.4)) / Math.SQRT1_2; // ground height in view at pitch −45°
+    const range = (spanM * 1.1 + 120_000) / Math.min(free, freeV);
+    const visibleH = (2 * range * Math.tan(0.4)) / Math.SQRT1_2;
     const shiftLat = ((bottomInset / hgt / 2) * visibleH) / DEG_M;
-    // shift the target west so the region sits in the middle of the uncovered area
-    const visibleW = 2 * range * Math.tan(0.5); // ≈ horizontal footprint at this range
+    const visibleW = 2 * range * Math.tan(0.5);
     const shiftDeg = ((leftInset / w / 2) * visibleW) / (DEG_M * Math.cos(CMath.toRadians(lat)));
     const h = this.hf ? Math.max(0, this.hf.sample(lon, lat)) * EXAGGERATION : 0;
     this.flyToSphere(lon - shiftDeg, lat - shiftLat, h, range, -45, seconds);
@@ -479,21 +399,6 @@ export class CesiumMap {
     const cam = this.widget.camera;
     const h = cam.positionCartographic.height;
     if (factor < 1) cam.zoomIn(h * (1 - factor)); else cam.zoomOut(h * (factor - 1));
-  }
-
-  setFocusRing(lon: number | null, lat?: number) {
-    if (this.focus) { this.widget.entities.remove(this.focus); this.focus = undefined; }
-    this.focusId = null;
-    if (lon == null || lat == null) return;
-    this.focusId = this.provinces.find((p) => p.lon === lon && p.lat === lat)?.id ?? null;
-    const R = 0.32, pts: number[] = [];
-    for (let i = 0; i <= 64; i++) {
-      const a = (i / 64) * Math.PI * 2;
-      pts.push(lon + (R * Math.cos(a)) / Math.cos(CMath.toRadians(lat)), lat + R * Math.sin(a));
-    }
-    this.focus = this.widget.entities.add({
-      polyline: { positions: Cartesian3.fromDegreesArray(pts), width: 2.5, clampToGround: true, material: new PolylineDashMaterialProperty({ color: Color.WHITE, dashLength: 14 }) },
-    });
   }
 
   private onKey = (e: KeyboardEvent) => {
@@ -521,7 +426,7 @@ export class CesiumMap {
 /** How much the rest of the map steps back while a region is active (Von Restorff). */
 const DIM = { brightness: 0.62, saturation: 0.55 };
 const SEA_COLOR = Color.fromCssColorString(DEEP_SEA);
-/** DEEP_SEA after Cesium's imagery brightness then saturation (luminance mix), as applied to the relief layer. */
+/** DEEP_SEA after Cesium's imagery brightness then saturation, as applied to the relief layer, so no dark rectangle shows. */
 const DIM_SEA = (() => {
   const r = SEA_COLOR.red * DIM.brightness, g = SEA_COLOR.green * DIM.brightness, b = SEA_COLOR.blue * DIM.brightness;
   const lum = 0.2125 * r + 0.7154 * g + 0.0721 * b;
@@ -530,26 +435,3 @@ const DIM_SEA = (() => {
 })();
 
 const inside = (lon: number, lat: number) => lon >= DATA.west && lon <= DATA.east && lat >= DATA.south && lat <= DATA.north;
-
-/** Rasterises the coastline polygons over DATA (≈1 km cells), dilated by a few cells. Used only as a gate. */
-function landMask(outline: Feature<MultiPolygon>) {
-  const W = 1390, H = 1950;
-  const cv = document.createElement('canvas');
-  cv.width = W; cv.height = H;
-  const ctx = cv.getContext('2d', { willReadFrequently: true })!;
-  const px = (lon: number) => ((lon - DATA.west) / (DATA.east - DATA.west)) * W;
-  const py = (lat: number) => ((DATA.north - lat) / (DATA.north - DATA.south)) * H;
-  ctx.fillStyle = ctx.strokeStyle = '#fff';
-  ctx.lineWidth = 8; // ≈4 cells each side
-  ctx.lineJoin = 'round';
-  for (const poly of outline.geometry.coordinates) {
-    ctx.beginPath();
-    for (const ring of poly) ring.forEach(([lon, lat], i) => (i ? ctx.lineTo(px(lon), py(lat)) : ctx.moveTo(px(lon), py(lat))));
-    ctx.fill(); ctx.stroke();
-  }
-  const d = ctx.getImageData(0, 0, W, H).data;
-  return (lon: number, lat: number) => {
-    const x = Math.floor(px(lon)), y = Math.floor(py(lat));
-    return x >= 0 && y >= 0 && x < W && y < H && d[(y * W + x) * 4 + 3] > 0;
-  };
-}

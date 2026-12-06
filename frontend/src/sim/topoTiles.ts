@@ -9,11 +9,11 @@
  * Three painters share one cached "field" per tile (elevation, slope, land coverage):
  * - relief:   hypsometric tint × hillshade, anti-aliased coastline
  * - contours: 200 m lines, 1,000 m index lines, constant on-screen width
- * - region:   red→green poverty tint for one region, with thin province dividers
+ * - priority: every region in its backend priority-class colour, with white borders
+ * - highlight: one region at full strength with a bright outline
  */
 import { Credit, Event, GeographicTilingScheme, Math as CMath, Rectangle, type ImageryProvider } from 'cesium';
-import type { Province } from '../data/model';
-import { povertyColor } from '../lib/scales';
+import type { RegionGrid } from './regionGrid';
 import type { Heightfield } from './terrain';
 
 export const DEG_M = 111_320;
@@ -35,7 +35,7 @@ function lut(ramp: [number, string][], max: number, step: number) {
   }
   return { out, step, n };
 }
-// Muted, slightly desaturated blues: calm under the white UI and the red→green lens.
+// Muted, slightly desaturated blues: calm under the white UI and the warm priority colours.
 const LAND = lut([[0, '#6380d9'], [150, '#6f8ade'], [500, '#859de4'], [1000, '#a2b5ec'], [1800, '#c9d4f5'], [2800, '#eef2fd']], 3000, 10);
 export const DEEP_SEA = '#2843a6'; // also the globe and background colour, so the painted area has no visible edge
 const SEA = lut([[0, '#3c5ac4'], [60, '#3554bd'], [400, '#2f4cb2'], [2500, DEEP_SEA], [7000, DEEP_SEA]], 7000, 20);
@@ -156,53 +156,62 @@ export const paintContours: Painter = (img, f) => {
   }
 };
 
-/** Region lens: each land pixel belongs to the nearest province centre (an approximation, no boundaries in the repo). */
-export function regionPainter(provinces: Province[], region: string): { paint: Painter; bounds: Bounds } {
-  const cos0 = Math.cos(CMath.toRadians(12.5));
-  const pts = provinces.filter((p) => p.lat != null && p.lon != null);
-  const cx = Float64Array.from(pts, (p) => p.lon! * cos0), cy = Float64Array.from(pts, (p) => p.lat!);
-  const inRegion = pts.map((p) => p.region === region);
-  const rgb = pts.map((p) => { const c = povertyColor(p.pPoverty); return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; });
-  const mine = pts.filter((p) => p.region === region);
-  const bounds = {
-    west: Math.min(...mine.map((p) => p.lon!)) - 1.1, east: Math.max(...mine.map((p) => p.lon!)) + 1.1,
-    south: Math.min(...mine.map((p) => p.lat!)) - 1.1, north: Math.max(...mine.map((p) => p.lat!)) + 1.1,
-  };
-  const paint: Painter = (img, f) => {
+/**
+ * Priority layer: every region tinted with its backend class colour, relief still visible beneath.
+ * Pixels between two regions (-2 in the grid) are drawn as thin white borders.
+ */
+export function priorityPainter(grid: RegionGrid, colors: string[]): Painter {
+  const rgb = colors.map(hexRgb);
+  return (img, f) => {
     const d = img.data, b = f.b;
     const dLon = (b.east - b.west) / S, dLat = (b.north - b.south) / S;
-    const pxUnit = dLat; // one pixel, in the (lon·cos0, lat) units used for distances
     for (let y = 0; y < S; y++) {
       const lat = b.north - (y + 0.5) * dLat;
       for (let x = 0; x < S; x++) {
-        const i = y * S + x;
+        const i = y * S + x, a = f.a[i];
+        if (a <= 0.02) continue;
+        const k = grid.at(b.west + (x + 0.5) * dLon, lat);
+        const o = i * 4;
+        if (k === -2) { d[o] = 255; d[o + 1] = 255; d[o + 2] = 255; d[o + 3] = 200 * a; continue; }
+        if (k < 0) continue;
+        const s = 0.62 + 0.55 * f.shade[i], c = rgb[k];
+        d[o] = Math.min(255, c[0] * s); d[o + 1] = Math.min(255, c[1] * s); d[o + 2] = Math.min(255, c[2] * s);
+        d[o + 3] = 170 * a;
+      }
+    }
+  };
+}
+
+/** Highlight for one region (Von Restorff): its own colour at full strength and a bright outline. */
+export function highlightPainter(grid: RegionGrid, k: number, color: string): { paint: Painter; bounds: Bounds } {
+  const c = hexRgb(color);
+  const bb = grid.bounds[k];
+  const bounds = { west: bb.west - 0.3, east: bb.east + 0.3, south: bb.south - 0.3, north: bb.north + 0.3 };
+  const paint: Painter = (img, f) => {
+    const d = img.data, b = f.b;
+    const dLon = (b.east - b.west) / S, dLat = (b.north - b.south) / S;
+    // outline width ≈ 1.5 screen px, or one ~1 km grid cell when zoomed far in
+    const ox = Math.max(dLon * 1.5, 0.006), oy = Math.max(dLat * 1.5, 0.006);
+    for (let y = 0; y < S; y++) {
+      const lat = b.north - (y + 0.5) * dLat;
+      for (let x = 0; x < S; x++) {
+        const i = y * S + x, lon = b.west + (x + 0.5) * dLon;
+        if (grid.at(lon, lat) !== k) continue;
+        const edge = grid.at(lon + ox, lat) !== k || grid.at(lon - ox, lat) !== k || grid.at(lon, lat + oy) !== k || grid.at(lon, lat - oy) !== k;
+        const o = i * 4;
+        if (edge) { d[o] = 255; d[o + 1] = 255; d[o + 2] = 255; d[o + 3] = 250; continue; }
         const a = f.a[i];
         if (a <= 0.02) continue;
-        const qx = (b.west + (x + 0.5) * dLon) * cos0;
-        let d1 = 1.0, k1 = -1, d2 = 1.0, k2 = -1;
-        for (let k = 0; k < cx.length; k++) {
-          const dd = (cx[k] - qx) ** 2 + (cy[k] - lat) ** 2;
-          if (dd < d1) { d2 = d1; k2 = k1; d1 = dd; k1 = k; } else if (dd < d2) { d2 = dd; k2 = k; }
-        }
-        if (k1 < 0 || !inRegion[k1]) continue;
-        const s = 0.6 + 0.57 * f.shade[i]; // relief stays visible under the tint, but flat colour stays true to the legend
-        // thin divider between provinces, so the region still reads as its provinces
-        const distPx = (Math.sqrt(d2) - Math.sqrt(d1)) / (2 * pxUnit);
-        const outer = k2 >= 0 && !inRegion[k2] && distPx < 1.4; // edge of the region on land
-        const border = !outer && distPx < 0.7 ? 0.72 : 1;
-        // Von Restorff: a bright outline (region edge + its coastline) sets the active region apart
-        const coast = 1 - Math.abs(2 * a - 1);
-        const e = Math.max(outer ? 1 : 0, coast) * 0.92;
-        const c = rgb[k1], o = i * 4;
-        d[o] = Math.min(255, c[0] * s * border * (1 - e) + 255 * e);
-        d[o + 1] = Math.min(255, c[1] * s * border * (1 - e) + 255 * e);
-        d[o + 2] = Math.min(255, c[2] * s * border * (1 - e) + 255 * e);
-        d[o + 3] = 245 * Math.max(a, coast);
+        const s = 0.6 + 0.57 * f.shade[i];
+        d[o] = Math.min(255, c[0] * s); d[o + 1] = Math.min(255, c[1] * s); d[o + 2] = Math.min(255, c[2] * s);
+        d[o + 3] = 245 * a;
       }
     }
   };
   return { paint, bounds };
 }
+
+const hexRgb = (h: string) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
 /* ---------------- cooperative scheduler: paints a few tiles per slice, never blocks a frame for long ---------------- */
 const queue: (() => void)[] = [];
