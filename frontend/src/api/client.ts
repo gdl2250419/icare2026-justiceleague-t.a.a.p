@@ -88,6 +88,7 @@ async function request(path: string, etag?: string): Promise<{ data?: unknown; e
   if (!res.ok) {
     const err = (body as { error?: string; hint?: string } | null)?.error;
     if (err === 'not_built') throw new ApiError('not_built', `The backend has not produced ${path} yet. ${(body as { hint?: string }).hint ?? ''}`.trim(), res.status);
+    if (err === 'api_unreachable') throw new ApiError('network', `Cannot reach the backend API (${path}). ${(body as { hint?: string }).hint ?? ''}`.trim(), res.status);
     if (res.status === 404) throw new ApiError('not_found', `The backend has no ${path}.`, 404);
     // the Vite proxy answers 500/502/504 when the backend process is down
     if (res.status >= 500 && body === null) throw new ApiError('network', `Cannot reach the backend API (${path}). Is \`python -m api.server\` running?`, res.status);
