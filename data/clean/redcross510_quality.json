@@ -1,0 +1,175 @@
+{
+  "tests_for_kept_columns": [
+    {
+      "test": "Rainfall: total >= wettest 24 h >= wettest 6 h after unit conversion",
+      "passed": true,
+      "result": 0.998,
+      "rule": "> 0.99 of rows"
+    },
+    {
+      "test": "Distance to track agrees with IBTrACS",
+      "passed": true,
+      "result": {
+        "storm_region_pairs": 200,
+        "median_gap_km": 2.97
+      },
+      "rule": "median gap < 10 km"
+    },
+    {
+      "test": "Wind agrees with IBTrACS",
+      "passed": true,
+      "result": 0.717,
+      "rule": "rank correlation > 0.6"
+    },
+    {
+      "test": "Housing units against PSA families 2018",
+      "passed": true,
+      "result": {
+        "0100000000": 0.913,
+        "0200000000": 0.928,
+        "0300000000": 0.911,
+        "0400000000": 0.883,
+        "0500000000": 0.943,
+        "0600000000": 0.921,
+        "0700000000": 0.905,
+        "0800000000": 0.92,
+        "0900000000": 0.932,
+        "1000000000": 0.904,
+        "1100000000": 0.903,
+        "1200000000": 0.914,
+        "1300000000": 0.753,
+        "1400000000": 0.925,
+        "1600000000": 0.912,
+        "1700000000": 0.919,
+        "1800000000": 0.021,
+        "1900000000": 0.862
+      },
+      "rule": "0.70-1.05 in every region except NIR"
+    },
+    {
+      "test": "Housing material shares add up",
+      "passed": true,
+      "result": {
+        "min": 89.3,
+        "share_of_municipalities_at_least_95": 0.9975
+      },
+      "rule": "<= 100, and >= 95 in 99% of municipalities"
+    },
+    {
+      "test": "Destroyed houses against HDX/DROMIC 2014-2020",
+      "passed": true,
+      "result": {
+        "storm_region_pairs": 78,
+        "rank_correlation": 0.931,
+        "total_ratio": 0.929
+      },
+      "rule": "rank correlation > 0.85 and total within 20%. Not fully independent: both use DROMIC and were compiled by 510"
+    }
+  ],
+  "tests_for_rejected_columns": [
+    {
+      "test": "Buildings in surge zones against UP NOAH",
+      "passed": false,
+      "result": 0.143,
+      "rule": "rank correlation > 0.6. Failed, so the column is not kept"
+    }
+  ],
+  "rejected_columns": {
+    "GEN_stormsurge_per, GEN_Bu_p_inSSA and related": "Fails the check against UP NOAH surge maps: 0% for coastal Western Visayas",
+    "VUL_pantawid_pamilya_beneficiary": "Cash transfer share. Aimed at the poor, so it repeats poverty incidence",
+    "VUL_vulnerable_groups, VUL_poverty_perc": "Not defined in the source. Poverty values do not match PSA incidence",
+    "Population(2020 Census)": "Blank for 142 municipalities, including 29 of 30 in NCR",
+    "TOP_*, GEN_coast*, GEN_landslide*": "Not needed"
+  },
+  "regions_usable_for_housing_rainfall_and_damage": {
+    "0100000000": true,
+    "0200000000": true,
+    "0300000000": true,
+    "0400000000": true,
+    "0500000000": true,
+    "0600000000": true,
+    "0700000000": true,
+    "0800000000": true,
+    "0900000000": true,
+    "1000000000": true,
+    "1100000000": true,
+    "1200000000": true,
+    "1300000000": true,
+    "1400000000": true,
+    "1600000000": true,
+    "1700000000": true,
+    "1800000000": false,
+    "1900000000": true
+  },
+  "typhoons_crossing_region_2006_2020": {
+    "0100000000": {
+      "in_ibtracs": 18,
+      "in_510": 10
+    },
+    "0200000000": {
+      "in_ibtracs": 22,
+      "in_510": 11
+    },
+    "0300000000": {
+      "in_ibtracs": 10,
+      "in_510": 7
+    },
+    "0400000000": {
+      "in_ibtracs": 11,
+      "in_510": 9
+    },
+    "0500000000": {
+      "in_ibtracs": 12,
+      "in_510": 10
+    },
+    "0600000000": {
+      "in_ibtracs": 2,
+      "in_510": 2
+    },
+    "0700000000": {
+      "in_ibtracs": 1,
+      "in_510": 1
+    },
+    "0800000000": {
+      "in_ibtracs": 9,
+      "in_510": 7
+    },
+    "1000000000": {
+      "in_ibtracs": 1,
+      "in_510": 1
+    },
+    "1100000000": {
+      "in_ibtracs": 1,
+      "in_510": 1
+    },
+    "1300000000": {
+      "in_ibtracs": 1,
+      "in_510": 1
+    },
+    "1400000000": {
+      "in_ibtracs": 16,
+      "in_510": 8
+    },
+    "1600000000": {
+      "in_ibtracs": 1,
+      "in_510": 1
+    },
+    "1700000000": {
+      "in_ibtracs": 14,
+      "in_510": 11
+    },
+    "1800000000": {
+      "in_ibtracs": 1,
+      "in_510": 1
+    }
+  },
+  "rows": {
+    "source": 25843,
+    "clean": 25541,
+    "repeated_rows_removed": 302,
+    "conflicting_damage_keys": 43,
+    "placeholder_municipalities": 14,
+    "storms_not_in_par_tracks": [],
+    "damage_rows_excluded": 17
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "generated_utc": "2026-12-06T19:51:31+00:00",
+  "passed": true,
+  "hard_checks": [
+    {
+      "check": "18 unique regions in final table",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "codes are 10-digit strings",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "poverty_region_year: no unknown regions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "storm_region_event: no unknown regions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "hazard_region: no unknown regions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "dromic_region_event: no unknown regions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "region geometry valid, non-empty, 18 rows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "stored layers use EPSG:4326",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "no nulls in required columns",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "no negative values or -9999",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "percentages within 0-100",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "wind at most 200 kt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "hazard area within mapped land",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "poverty incidence equals PSA",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "poor families sum to the national figure",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "Haiyan 2013 crosses Region VIII",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "every included DROMIC report passes its checks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "all included reports are terminal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "all included reports are in the output",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "aid sources sum to total (except logged source errors)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "NDRRMF releases sum to every printed programme total",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "NDRRMF release ids unique",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "NDRRMF: no release appears in two reports",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "NDRRMF release dates fall in the report year",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "NDRRMF: QRF top-ups are not given to a hazard or region",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "NDRRMF regional totals equal single-region releases",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "warnings": [
+    {
+      "check": "flood_mapped_pct below 90",
+      "detail": "{'BARMM': 80.1}"
+    },
+    {
+      "check": "errors printed in DROMIC sources",
+      "detail": "[\"2020_quinta: Printed table has no Region X row but its GRAND TOTAL is higher than the listed regions by 525 families / 2,399 persons, which equals Region X's printed affected count. Printed regional rows are used as is, so displaced figures for Region X may be understated.\", '2021_maring: Salcedo (Baugen) is printed with DSWD 242,000 + LGU 194,500 but a total of 403,000, so the Ilocos Sur and Region I totals are PHP 33,500 below the sum of their sources. Printed figures are used as is.']"
+    },
+    {
+      "check": "Quinta houses_total_damaged differs from HDX by more than 5%",
+      "detail": "{'ours': 8324.0, 'hdx': 9457.0}"
+    },
+    {
+      "check": "NDRRMF typhoon money that cannot be placed in one region",
+      "detail": "PHP 13.9B of 26.1B"
+    },
+    {
+      "check": "NDRRMF reports that stop in November",
+      "detail": "['FY-2020-NDRRMF-as-of-November-30-2020.pdf', 'FY-2022-NDRRMF-Status-as-of-November-30-2022.pdf', 'NDRRMF-Status-as-of-November-30-2025.pdf']"
+    }
+  ],
+  "quinta_vs_hdx": {
+    "affected_families": {
+      "ours": 239580.0,
+      "hdx": 233985.0
+    },
+    "affected_persons": {
+      "ours": 1041679.0,
+      "hdx": 1012261.0
+    },
+    "houses_total_damaged": {
+      "ours": 8324.0,
+      "hdx": 9457.0
+    },
+    "houses_partial_damaged": {
+      "ours": 91867.0,
+      "hdx": 90391.0
+    }
+  },
+  "file_bytes": {
+    "aid_validation.parquet": 7386,
+    "dim_region.parquet": 4619,
+    "dromic_region_event.parquet": 14860,
+    "geo_province.geoparquet": 812238,
+    "geo_region.geoparquet": 733610,
+    "hazard_region.parquet": 7231,
+    "ndrrmf_releases.parquet": 29991,
+    "poverty_region_year.parquet": 6904,
+    "redcross510_municipality.parquet": 183270,
+    "redcross510_storm_municipality.parquet": 988458,
+    "region_features.parquet": 28769,
+    "storm_region_event.parquet": 43067,
+    "storm_tracks_par.geoparquet": 619216
+  }
+}

@@ -1,0 +1,163 @@
+{
+ "schema_version": "1.0.0",
+ "model_version": "3.0.0",
+ "calculation_timestamp": "2026-12-06T19:52:27+00:00",
+ "data": {
+  "model_name": "Philippine Regional Typhoon Risk and Priority Assessment",
+  "model_version": "3.0.0",
+  "config_version": "3.0.0",
+  "schema_version": "1.0.0",
+  "assessment_period": [
+   "2006-01-01",
+   "2025-12-31"
+  ],
+  "coverage_threshold_pct": 75,
+  "min_regions_for_ranking": 10,
+  "require_all_factors_for_definitive": true,
+  "thresholds": {
+   "High Priority": 70,
+   "Moderate Priority": 40,
+   "Lower Priority": 0
+  },
+  "normalization": "percentile_rank",
+  "exposure_radius_km": 50,
+  "rain_storms_averaged": 3,
+  "funding": {
+   "low_share": [
+    1,
+    3
+   ],
+   "min_regions": 9,
+   "outlier_ratio": 50
+  },
+  "factors": {
+   "A": {
+    "name": "Typhoon hazard",
+    "weight": 30
+   },
+   "B": {
+    "name": "Population exposure",
+    "weight": 25
+   },
+   "C": {
+    "name": "Socioeconomic vulnerability",
+    "weight": 20
+   },
+   "D": {
+    "name": "Past housing damage",
+    "weight": 15
+   }
+  },
+  "indicators": {
+   "A1": {
+    "factor": "A",
+    "weight": 20,
+    "name": "Storm frequency",
+    "unit": "storms within 100 km, 2006-2025",
+    "higher_is_riskier": true,
+    "reference_period": "2006-2025",
+    "source": "data/clean/storm_region_event.parquet"
+   },
+   "A2": {
+    "factor": "A",
+    "weight": 30,
+    "name": "Strongest storm",
+    "unit": "knots, 10-minute wind at the storm centre",
+    "higher_is_riskier": true,
+    "reference_period": "2006-2025",
+    "source": "data/clean/storm_region_event.parquet"
+   },
+   "A3": {
+    "factor": "A",
+    "weight": 25,
+    "name": "Extreme storm rainfall",
+    "unit": "mm in 24 hours",
+    "higher_is_riskier": true,
+    "reference_period": "39 selected storms, 2006-2020",
+    "source": "data/clean/redcross510_storm_municipality.parquet"
+   },
+   "A4": {
+    "factor": "A",
+    "weight": 25,
+    "name": "Storm surge zone",
+    "unit": "% of mapped land",
+    "higher_is_riskier": true,
+    "reference_period": "Scenario map (Storm Surge Advisory 4)",
+    "source": "data/clean/hazard_region.parquet"
+   },
+   "B1": {
+    "factor": "B",
+    "weight": 100,
+    "name": "Families near typhoon centres",
+    "unit": "families per average year",
+    "higher_is_riskier": true,
+    "reference_period": "Storms 2006-2025, families 2023",
+    "source": "data/clean/storm_tracks_par.geoparquet"
+   },
+   "C1": {
+    "factor": "C",
+    "weight": 50,
+    "name": "Poverty incidence",
+    "unit": "% of families",
+    "higher_is_riskier": true,
+    "reference_period": "2023",
+    "source": "data/clean/poverty_region_year.parquet"
+   },
+   "C2": {
+    "factor": "C",
+    "weight": 50,
+    "name": "Weak housing",
+    "unit": "% of housing units with a light or salvaged roof or wall",
+    "higher_is_riskier": true,
+    "reference_period": "Census year not stated in source",
+    "source": "data/clean/redcross510_municipality.parquet"
+   },
+   "D1": {
+    "factor": "D",
+    "weight": 100,
+    "name": "Houses destroyed by storms",
+    "unit": "per 1,000 housing units",
+    "higher_is_riskier": true,
+    "reference_period": "2006-2024 (selected storms)",
+    "source": "data/clean/redcross510_storm_municipality.parquet"
+   }
+  },
+  "removed_from_spec_2_0": {
+   "Factor E (preparedness deficiency)": "No data on evacuation capacity, responders, early warning or non-budget resources",
+   "B2 percentage of population exposed": "Nearly repeats storm frequency (rank correlation about 0.9)",
+   "B3 exposed households": "Merged with B1, which now counts families",
+   "C3 vulnerable household concentration": "Only a cash transfer share is available, and it repeats poverty",
+   "Original D1 affected population": "Only 11 storms from 2020-2024, without Odette, Egay or Kristine",
+   "Original D3 infrastructure damage and D4 losses": "No data"
+  },
+  "formula": "priority_score = (30*A + 25*B + 20*C + 15*D) / 90",
+  "factor_weight_pct": {
+   "A": 33.333333333333336,
+   "B": 27.77777777777778,
+   "C": 22.22222222222222,
+   "D": 16.666666666666668
+  },
+  "normalization_formula": "100 * (average rank - 1) / (n - 1), among regions with a value",
+  "geographic_reference": "PSGC, 18 regions including NIR. Sulu is in BARMM",
+  "funding_method": "LGU disaster fund appropriations per family. Relatively low-funded means the lowest third of regions in that fiscal year. It describes the figures and does not measure need",
+  "volatile_fields": [
+   "calculation_timestamp"
+  ],
+  "inputs": {
+   "data/clean/storm_region_event.parquet": "d395fd3e69bc5540c2f058b1c939bf9bfbc708df2c566c2508ffb3f30a82fd60",
+   "data/clean/storm_tracks_par.geoparquet": "ae3933472f985c82a9071c6f0ab6c673ec88b45c1a7403dd59989bb644d262e5",
+   "data/clean/geo_province.geoparquet": "db14a02c31dfb1b4d78874c5884aedc5c67fa59f419235f3532d70f89b8d2dad",
+   "data/clean/hazard_region.parquet": "f9da6692717488bb6c0686878af2ff7d01a5c1ecfb57c4e883fd0a26736dd50b",
+   "data/clean/poverty_region_year.parquet": "9dca1901d918da7d740e5a3b8c636b44b1164c6ec058e70c2a90b08101e87229",
+   "data/clean/dromic_region_event.parquet": "b596ee5bcba54c71a6d5f1bd7e5995ec31697d451e38624782ee775633b30830",
+   "data/clean/redcross510_municipality.parquet": "a33399886a61af327bee148b50a20ae0cf57e00026d3f96cef9e267c37c798fa",
+   "data/clean/redcross510_storm_municipality.parquet": "dfa6473e7e4fced2f304e836fdd7290018ce770bc69e44d4ec041e1dab991bc2",
+   "data/reference/province_region.csv": "9568e83019f12e1da3749ee4c10291895490b7e64f10900ca11549fa267472da",
+   "data/reference/province_aliases.csv": "89ff2d5d5f7479db03c5bae7ad5bf312ab0d5666fbdbefce8c86f9234489c633",
+   "data/reference/noah_coverage.csv": "a74e3a314da7e0a358b3bd29533fd31e81b45a9e22e4ae13249a4ffebae26695",
+   "data/PSA/Poverty/Poverty_Thresholds_Incidence/subnational_poverty_incidence_2018_2023.parquet": "fefdad0cd06b43a77a882f3f5818d7d709550e1938cfcfbc83165f8d966f6c40",
+   "data/PSA/Poverty/Poverty_Magnitudes/subnational_poverty_magnitudes_2018_2023.parquet": "61d509aaca9f65e5c0dbb08a028cfbf964d3a747abdb75059cfad5e7a3eae9af",
+   "data/LGF/LDRRMF/lgu_ldrrmf_2018_2025.parquet": "ef1f375e65a5411ae0df8e83128de8a0bb5cc3de529099c0ddf7e544fd9f5e26"
+  }
+ }
+}

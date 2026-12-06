@@ -9,3 +9,9 @@ data/**/raw/
 # Keep raw files locally only; exclude from GitHub
 **/raw/
 data/**/raw/
+
+# Typhoon ETL: local environment and intermediate results
+.venv/
+__pycache__/
+.pytest_cache/
+data/interim/

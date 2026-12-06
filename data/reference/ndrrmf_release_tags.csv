@@ -1,0 +1,108 @@
+release_id,hazard,phase,storms,regions_named,note
+SARO-BMB-A-20-0000016,typhoon_and_other,recovery,Amang;Ompong;Urduja;Usman;Lawin;Vinta;Maring,Region XIII;NIR;CAR;Region VIII;Region VII;Region II;Region X;Region III;Region IV-A,"Printed sub-amounts per place are in the purpose text; one (PHP 456.5M) is for Habagat, not a typhoon"
+SARO-BMB-A-20-0014591,typhoon,recovery,Ompong;Usman,,
+SARO-BMB-E-20-0000156,typhoon,recovery,Ompong,Region I,Region taken from the DA field office named
+SARO-BMB-D-20-0000140,typhoon,recovery,Usman,Region V,Region taken from PNP Regional Office 5
+SARO-BMB-C-20-0000734,typhoon,recovery,Usman,Region V,
+SARO-BMB-C-20-0011246,typhoon,recovery,,MIMAROPA,Source says only 'Typhoons occurred in 2017 and 2018'
+SARO-BMB-D-20-0008074,other_hazard,response,,,COVID-19
+SARO-BMB-D-20-0008077,other_hazard,response,,,COVID-19
+SARO-BMB-D-20-0008075,other_hazard,response,,,COVID-19
+SARO-BMB-D-20-0008076,other_hazard,response,,,COVID-19
+SARO-BMB-A-20-0018556,typhoon,recovery,,,Source says only 'Various Typhoon'
+SARO-LGRCB-20-0019398,typhoon,not_stated,Quinta;Rolly,,"Financial assistance to LGUs, not listed"
+SARO-LGRCB-20-0020414,typhoon,not_stated,Ulysses,,"Financial assistance to LGUs, not listed"
+SARO-BMB-C-20-0019120,not_stated,recovery,,,
+SARO-BMB-C-20-0018768,not_stated,recovery,,,
+SARO-BMB-A-21-0003004,typhoon,recovery,Ompong,CAR,
+SARO-BMB-D-21-0013155,other_hazard,response,,,"COVID-19; Kalinga here is a programme name, not the province"
+SARO-BMB-A-21-0001213,typhoon,recovery,Quiel;Ramon;Tisoy;Sarah,Region II,
+SARO-BMB-A-21-0001630,typhoon,recovery,Urduja;Vinta;Amang,Region VIII,
+SARO-BMB-A-21-0002310,typhoon,recovery,Quinta;Rolly;Ulysses,CAR,
+SARO-BMB-A-21-0004218,typhoon,recovery,Ineng;Falcon;Ulysses,Region II;Region I,
+SARO-BMB-A-21-0005154,typhoon,recovery,Quinta,MIMAROPA,
+SARO-BMB-A-21-0005328,typhoon,recovery,Quinta;Amang,Region VI;Region XIII,
+SARO-BMB-A-21-0005666,typhoon,recovery,Quinta;Rolly,MIMAROPA,
+SARO-BMB-A-21-0007196,typhoon,recovery,Quinta,Region IV-A,
+SARO-BMB-E-21-0001862/2,other_hazard,response,,,"African Swine Fever; moves money between expense classes, net zero"
+SARO-BMB-E-21-0005654,other_hazard,recovery,,Region IV-A,Taal eruption
+SARO-BMB-D-21-0003323,other_hazard,response,,,"COVID-19; Kalinga here is a programme name, not the province"
+SARO-BMB-D-21-0007354,other_hazard,response,,,"COVID-19; Kalinga here is a programme name, not the province"
+SARO-BMB-D-21-0013479,other_hazard,response,,,"COVID-19; Kalinga here is a programme name, not the province"
+SARO-BMB-B-21-0003237,not_stated,preparedness,,Region VII,DSWD response centre that serves the Visayas
+SARO-BMB-B-21-0008470,not_stated,preparedness,,,
+SARO-BMB-C-21-0009808,typhoon,recovery,Quinta;Rolly;Ulysses,Region V,
+SARO-BMB-A-22-0002524,typhoon,recovery,Ursula,Region VI,
+SARO-BMB-D-22-0004820,not_stated,response,,,
+SARO-BMB-C-22-0003625,typhoon,recovery,Odette,,
+SARO-BMB-A-22-0005106,typhoon,recovery,Dante,Region VIII,
+SARO-BMB-B-22-0006443,typhoon,recovery,Odette,,Shelter assistance
+SARO-BMB-C-22-0004262,typhoon,recovery,Odette,,Shelter assistance
+SARO-BMB-F-23-0012752,typhoon,recovery,Odette,MIMAROPA,
+SARO-BMB-A-23-0012824,typhoon,recovery,Odette,Region VII,
+SARO-BMB-A-23-0015254,typhoon,recovery,Odette,Region VIII,
+SARO-BMB-D-23-0014840,typhoon,recovery,Odette,Region VII,
+SARO-BMB-C-23-0025452,typhoon,recovery,Odette;Kiko,Region II;MIMAROPA;Region VI;Region VII;Region VIII;Region X;Region XIII,
+SARO-LGRCB-23-0026692,typhoon,recovery,Quinta;Rolly;Ulysses,Region V,
+SARO-BMB-A-23-0015255,typhoon,recovery,Odette,Region XIII,
+SARO-BMB-A-23-0018004,typhoon_and_other,recovery,Odette,Region VII,Also shear line and monsoon
+SARO-BMB-A-23-0018477,typhoon,recovery,Odette,Region VII,
+SARO-BMB-A-23-0018832,typhoon,recovery,Odette,Region VIII,
+SARO-BMB-A-23-0022606,typhoon,recovery,Odette,MIMAROPA,
+SARO-BMB-A-23-0022671,typhoon,recovery,Odette,Region XIII,Surigao City
+SARO-BMB-A-23-0022993,typhoon,recovery,Karding,Region II,
+SARO-BMB-A-23-0023816,typhoon,recovery,Odette,Region XIII,
+SARO-BMB-A-23-0024486,typhoon,recovery,Odette,Region XIII,
+SARO-BMB-A-23-0026189,typhoon,recovery,Neneng;Odette,Region I;Region VIII,
+SARO-BMB-A-23-0026748,typhoon,recovery,Odette,Region XIII;Region VII,
+SARO-BMB-A-23-0026838,typhoon,recovery,Odette,Region XIII;Region VII,
+SARO-BMB-A-23-0027515,typhoon_and_other,recovery,Odette,Region XIII;MIMAROPA,"Also low pressure area, monsoon and shear line"
+SARO-BMB-B-23-0025636,typhoon_and_other,response_and_recovery,Egay;Falcon;Paeng,,Also shear line and Mayon
+SARO-BMB-A-23-0017404,other_hazard,response,,MIMAROPA;Region VI,Oil spill
+SARO-BMB-C-23-0019973,typhoon,recovery,Paeng,,'Various regions'
+SARO-BMB-C-23-0026908,typhoon,recovery,Maymay;Neneng;Obet,Region II,NIA-Region 2
+SBARO-LGRCB-23-0027552,other_hazard,recovery,,CAR;Region I,Earthquake
+SARO-BMB-A-24-0000183,typhoon,recovery,Maring;Odette,Region I;MIMAROPA,
+SARO-BMB-A-24-0000184,typhoon,recovery,Odette,Region XIII,
+SARO-BMB-A-24-0008046,typhoon,recovery,Odette,Region VII;Region XIII,
+SARO-BMB-B-24-0000734,not_stated,preparedness,,NCR;Region VII,DSWD hubs that serve wider areas
+SARO-BMB-B-24-0001774,other_hazard,recovery,,Region I,Earthquake
+SARO-BMB-B-24-0003618,other_hazard,recovery,,CAR,Earthquake
+SARO-LGRCB-24-0017653,other_hazard,recovery,,Region X,Shear line
+SARO-BMB-A-24-0000985,typhoon,recovery,Egay,Region II,
+SARO-BMB-A-24-0001470,typhoon,recovery,Paeng;Egay,Region I;Region II,
+SARO-BMB-A-24-0002135,typhoon_and_other,recovery,Paeng;Agaton,Region IV-A;Region V;Region VIII,Also Mayon
+SARO-BMB-A-24-0002668,typhoon,recovery,Egay,Region II,
+SARO-BMB-A-24-0003608,typhoon,recovery,Dodong,Region III,
+SARO-BMB-A-24-0004528,other_hazard,recovery,,MIMAROPA,"Low pressure area, shear line and monsoons"
+SARO-BMB-A-24-0004574,typhoon,recovery,Paeng;Egay,CAR;Region I;MIMAROPA,
+SARO-BMB-A-24-0004776,typhoon,recovery,Goring,Region I,
+SARO-BMB-A-24-0005446,typhoon,recovery,Egay;Odette;Kabayan,Region I;Region XIII,
+SARO-BMB-A-24-0006633,typhoon,recovery,Agaton,Region VIII,
+SARO-BMB-A-24-0007888,typhoon,recovery,Egay,Region I,
+SARO-BMB-A-24-0007910,other_hazard,recovery,,,Shear line; place not identified by province or region
+SARO-BMB-A-24-0007954,typhoon,recovery,Paeng,Region VI,"Source says Western Visayas; may include Negros Occidental, now in NIR"
+SARO-BMB-A-24-0008132,typhoon,recovery,Goring,Region II,
+SARO-BMB-A-24-0008211,other_hazard,recovery,,Region XI,"ITCZ, earthquakes and shear line"
+SARO-BMB-A-24-0011509,typhoon,recovery,Egay;Falcon,Region I,
+SARO-BMB-C-24-0003468,other_hazard,recovery,,,Shear line; province not stated
+SARO-LGRCB-24-0005324,typhoon,recovery,Egay;Falcon,CAR,
+SARO-LGRCB-24-0005324/2,other_hazard,recovery,,CAR,Earthquake
+SARO-LGRCB-24-0005324/3,typhoon,recovery,Paeng,Region IV-A,
+SBARO-LGRCB-24-0005551,not_stated,preparedness,,Region X,Rescue equipment
+SBARO-LGRCB-24-0006290,typhoon,recovery,Egay;Falcon,CAR,
+SARO-BMB-C-24-0006143,other_hazard,recovery,,,Earthquake; province not stated
+SARO-BMB-C-24-0013681,typhoon,recovery,Egay,Region II,
+SARO-BMB-F-25-0011881,typhoon,recovery,Egay,,Campus not named
+SARO-BMB-F-25-0013598,not_stated,preparedness,,,Weather radars
+SARO-BMB-A-25-0010572,typhoon,recovery,Carina,Region IV-A,
+SARO-BMB-A-25-0012286,typhoon,recovery,Chedeng;Egay;Goring;Hanna;Ineng,Region I,
+SARO-BMB-A-25-0013821,other_hazard,recovery,,Region VIII,"Low pressure area, shear line and earthquake"
+SARO-BMB-A-25-0014426,typhoon,recovery,Kristine,Region III,
+SARO-BMB-A-25-0014432,typhoon,recovery,Egay;Falcon,Region III,
+SARO-BMB-A-25-0014684,other_hazard,recovery,,Region VIII;MIMAROPA,"Shear line, low pressure area and monsoon"
+SARO-BMB-B-25-0011050,not_stated,response,,Region III,"Emergency cash; source says 'disasters in 2024', none named"
+SARO-BMB-B-25-0011754,other_hazard,response,,Region XI,Emergency cash; monsoon and low pressure area
+SARO-BMB-B-25-0015157,not_stated,preparedness,,,DSWD national hub
+SARO-NCR-25-0013602,typhoon,recovery,Egay;Falcon,Region III,Implemented by MMDA in Bataan
+SARO-BMB-C-25-0012476,typhoon,recovery,Enteng;Pepito,,Storms from Enteng to Pepito in 2024; partly for expected 2025 storms

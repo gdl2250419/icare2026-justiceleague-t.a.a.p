@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "regional_priority",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "calculation_timestamp": {
+      "type": "string"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "region_psgc": {
+            "type": "string",
+            "pattern": "^[0-9]{10}$"
+          },
+          "region_name": {
+            "type": "string"
+          },
+          "region_short": {
+            "type": "string"
+          },
+          "assessment_period_start": {
+            "type": "string"
+          },
+          "assessment_period_end": {
+            "type": "string"
+          },
+          "priority_score": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priority_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priority_classification": {
+            "type": "string",
+            "enum": [
+              "High Priority",
+              "Moderate Priority",
+              "Lower Priority",
+              "Unclassified"
+            ]
+          },
+          "calculation_status": {
+            "type": "string",
+            "enum": [
+              "definitive",
+              "provisional"
+            ]
+          },
+          "data_completeness_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "missing_indicators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "insufficient_factors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "partial_weighted_points": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "available_factor_weight_share": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "score_if_missing_factors_lowest": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "score_if_missing_factors_highest": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "method_sensitive": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "largest_rank_shift": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "share_of_variants_with_class_change_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "region_psgc",
+          "region_name",
+          "region_short",
+          "assessment_period_start",
+          "assessment_period_end",
+          "priority_score",
+          "priority_rank",
+          "priority_classification",
+          "calculation_status",
+          "data_completeness_pct",
+          "missing_indicators",
+          "insufficient_factors",
+          "partial_weighted_points",
+          "available_factor_weight_share",
+          "score_if_missing_factors_lowest",
+          "score_if_missing_factors_highest",
+          "method_sensitive",
+          "largest_rank_shift",
+          "share_of_variants_with_class_change_pct",
+          "warnings"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 18
+    }
+  },
+  "required": [
+    "schema_version",
+    "model_version",
+    "calculation_timestamp",
+    "data"
+  ],
+  "additionalProperties": false
+}

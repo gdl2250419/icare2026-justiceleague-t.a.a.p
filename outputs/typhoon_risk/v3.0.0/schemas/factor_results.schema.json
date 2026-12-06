@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "factor_results",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "calculation_timestamp": {
+      "type": "string"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "region_psgc": {
+            "type": "string",
+            "pattern": "^[0-9]{10}$"
+          },
+          "factor_id": {
+            "type": "string"
+          },
+          "factor_name": {
+            "type": "string"
+          },
+          "factor_score": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "factor_score_unsupported": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "factor_weight_points": {
+            "type": "number"
+          },
+          "factor_weight_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "coverage_of_original_weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "coverage_of_applicable_weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "calculated",
+              "calculated_reduced_coverage",
+              "insufficient",
+              "unavailable"
+            ]
+          }
+        },
+        "required": [
+          "region_psgc",
+          "factor_id",
+          "factor_name",
+          "factor_score",
+          "factor_score_unsupported",
+          "factor_weight_points",
+          "factor_weight_pct",
+          "coverage_of_original_weight",
+          "coverage_of_applicable_weight",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 18
+    }
+  },
+  "required": [
+    "schema_version",
+    "model_version",
+    "calculation_timestamp",
+    "data"
+  ],
+  "additionalProperties": false
+}
