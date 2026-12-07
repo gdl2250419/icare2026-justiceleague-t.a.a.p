@@ -6,11 +6,13 @@
  * - Hick's Law: four quick filters and three sort orders narrow the list.
  * - Doherty Threshold: typing stays instant because filtering runs on a deferred copy of the
  *   query (useDeferredValue); the list renders 50 rows and adds 50 more as you scroll.
- * - Fitts's Law: 44 px rows, 32 px chips; the list opens upwards, inside the viewport.
+ * - Fitts's Law: 44 px rows, 32 px chips.
+ * - The panel opens upwards and is sized to the space it has: it never runs under the header or off
+ *   the screen (16 px safe margin). Filters, sort and source stay visible; only the list scrolls.
  * Filters and sorts use only fields the backend provides (peak_category, crossed_regions,
  * n_regions_within_100km, peak_wind_kph, start).
  */
-import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { StormSummary } from '../api/contract.gen';
 import { categoryColor, fmtDay, stormTitle } from '../api/model';
 
@@ -28,6 +30,8 @@ const SORTS: { id: Sort; label: string }[] = [
   { id: 'regions', label: 'Most regions' },
 ];
 const PAGE = 50;
+const SAFE = 16; // px kept clear at every screen edge and under the header
+const GAP = 12;  // px between the search box and the panel
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -44,6 +48,26 @@ export function StormSearch({ storms, seasons, regionNames, selected, onSelect }
   const list = useRef<HTMLUListElement>(null);
   const id = useId();
   const deferred = useDeferredValue(query);
+  const wrap = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState<{ left: number; width: number; maxHeight: number } | null>(null);
+
+  // size and place the panel inside the free space above the search box
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const el = wrap.current;
+      if (!el) return;
+      const box = el.getBoundingClientRect();
+      const header = el.closest('.landing')?.querySelector('.landing__top')?.getBoundingClientRect();
+      const top = Math.max(SAFE, (header?.bottom ?? 0) + 8);
+      const width = Math.min(500, window.innerWidth - 2 * SAFE);
+      const x = Math.min(Math.max(SAFE, box.left - 6), window.innerWidth - SAFE - width);
+      setFit({ left: x - box.left, width, maxHeight: Math.min(560, Math.max(160, box.top - GAP - top)) });
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [open]);
 
   // search text per storm: names, year, category and the names of the regions it crossed
   const hay = useMemo(() => new Map(storms.map((s) => [s.sid, fold(`${s.local_name ?? ''} ${s.name ?? ''} ${s.season} ${s.peak_category ?? ''} ${s.crossed_regions.map((r) => regionNames.get(r) ?? '').join(' ')}`)])), [storms, regionNames]);
@@ -81,7 +105,7 @@ export function StormSearch({ storms, seasons, regionNames, selected, onSelect }
   const keep = (e: React.MouseEvent) => e.preventDefault();
 
   return (
-    <div className="storm-search" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setOpen(false); setQuery(''); } }}>
+    <div ref={wrap} className="storm-search" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setOpen(false); setQuery(''); } }}>
       <svg className="storm-search__icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M10.6 10.6 14 14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
       <input
         ref={input} className="storm-search__input" type="search" role="combobox"
@@ -99,7 +123,7 @@ export function StormSearch({ storms, seasons, regionNames, selected, onSelect }
         </button>
       )}
       {open && (
-        <div className="storm-search__pop">
+        <div className="storm-search__pop" style={fit ?? undefined}>
           <div className="storm-search__tags" role="group" aria-label="Filter storms">
             {FILTERS.map((f) => <button key={f.id} type="button" aria-pressed={filter === f.id} onMouseDown={keep} onClick={() => setFilter(f.id)}>{f.label}</button>)}
           </div>

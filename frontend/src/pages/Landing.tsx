@@ -11,8 +11,9 @@
  *   +/− and reset at the right edge. Hick's Law: the intro offers one primary action.
  * - Fitts's Law: whole regions are the click target; card and bar controls are ≥ 44 px.
  * - Cyclone mode: one toggle (amber when on, Von Restorff); its controls appear only while it is
- *   on (progressive disclosure), grouped in one bar (Common Region). The storm starts moving in
- *   the frame of the click (Doherty Threshold).
+ *   on (progressive disclosure), grouped in one bar (Common Region). Turning it on changes nothing
+ *   on the map: no storm is preselected, the camera stays put. Only picking a storm frames and plays
+ *   it, so the user stays in control of what moves (and the storm starts in that frame: Doherty).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { combine, useResource, useStorm } from '../api/client';
@@ -58,9 +59,8 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
     if (stormRoute != null) { setStormOn(true); setSid(stormRoute || null); setSel(null); setPhase('explore'); }
   }
   const storms = useMemo(() => index.data?.storms ?? [], [index.data]);
-  // default storm: the strongest that crossed the most regions, as ranked by the backend's own fields
-  const defaultSid = useMemo(() => [...storms].sort((a, b) => b.crossed_regions.length - a.crossed_regions.length || (b.peak_wind_kph ?? -1) - (a.peak_wind_kph ?? -1))[0]?.sid ?? null, [storms]);
-  const activeSid = stormOn ? sid ?? defaultSid : null;
+  // no storm until the user picks one: opening the simulation does not move or play anything
+  const activeSid = stormOn ? sid : null;
   const stormRes = useStorm(activeSid);
   const storm = stormRes.data && stormRes.data.sid === activeSid ? stormRes.data : null;
   const summary = storms.find((s) => s.sid === activeSid) ?? null;
@@ -130,7 +130,7 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
   }, [playing, speed, end, storm]);
 
   const toggleStorm = useCallback(() => {
-    if (stormOn) { setStormOn(false); setPlaying(false); if (window.location.hash.startsWith('#/storm')) window.history.replaceState(null, '', '#/'); return; }
+    if (stormOn) { setStormOn(false); setPlaying(false); setSid(null); if (window.location.hash.startsWith('#/storm')) window.history.replaceState(null, '', '#/'); return; }
     setStormOn(true); setPhase('explore'); setAbout(false);
   }, [stormOn]);
   const togglePlay = useCallback(() => {
@@ -221,9 +221,12 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
       )}
 
       {/* One key for the map (Common Region): the class colours with their counts, plus a one-line hint
-          while nothing is open. Replaces a separate legend card and a separate instructions card. */}
+          while nothing is open. Top-left, aligned under the brand: a map is scanned from the top-left,
+          so the key is read before the map (F-pattern), and it stays clear of the controls (right),
+          the cyclone bar (bottom) and the region card. Ordered High to Unclassified (Serial Position). */}
       {ready && phase === 'explore' && !stormOn && !selected && (
-        <section className="map-key" aria-label="Map legend">
+        <section className="map-key" aria-labelledby="map-key-title">
+          <h2 id="map-key-title" className="map-key__title">Typhoon priority</h2>
           <ul className="map-key__classes">
             {counts.map(([c, n]) => (
               <li key={c}><i style={{ background: CLASS_STYLE[c].color }} aria-hidden="true" />{CLASS_STYLE[c].short}<b>{n}</b></li>
@@ -413,15 +416,17 @@ function StormBar({ storms, seasons, regionNames, selected, onStorm, storm, load
   return (
     <section className="storm-bar" aria-label="Cyclone simulation controls">
       <div className="storm-bar__row storm-bar__row--head">
-        <span className="storm-chip" style={{ '--cat': color } as React.CSSProperties} aria-live="polite">
-          <i aria-hidden="true" />{now?.category ?? (storm ? 'No class' : '…')}<b>{now?.wind != null ? `${now.wind} km/h` : storm ? 'no wind data' : ''}</b>
-        </span>
+        {storm && (
+          <span className="storm-chip" style={{ '--cat': color } as React.CSSProperties} aria-live="polite">
+            <i aria-hidden="true" />{now?.category ?? 'No class'}<b>{now?.wind != null ? `${now.wind} km/h` : 'no wind data'}</b>
+          </span>
+        )}
         <StormSearch storms={storms} seasons={seasons} regionNames={regionNames} selected={selected} onSelect={onStorm} />
         <button type="button" className="storm-bar__close" onClick={onClose} aria-label="Turn the cyclone simulation off">
           <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
         </button>
       </div>
-      {error ? <p className="storm-bar__note" role="alert">No storm data: {error}</p> : !storm ? <p className="storm-bar__note">{loading ? 'Loading the storm from the backend…' : 'Pick a storm.'}</p> : (
+      {error ? <p className="storm-bar__note" role="alert">No storm data: {error}</p> : !storm ? <p className="storm-bar__note">{loading ? 'Loading the storm from the backend…' : 'Search for a typhoon to replay its track. The map stays still until you pick one.'}</p> : (
         <>
           <div className="storm-bar__row">
             <button type="button" className="storm-play" onClick={onPlay} aria-label={playing ? 'Pause the storm' : 'Play the storm'}>

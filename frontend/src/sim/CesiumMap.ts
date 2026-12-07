@@ -20,7 +20,7 @@ import './cesiumBase';
 import {
   BoundingSphere, CameraEventType, Cartesian2, Cartesian3, Cartographic, CesiumWidget, Color,
   CustomHeightmapTerrainProvider, HeadingPitchRange, ImageryLayer, KeyboardEventModifier,
-  Math as CMath, ScreenSpaceEventHandler, ScreenSpaceEventType, SceneTransforms,
+  Math as CMath, PerspectiveFrustum, ScreenSpaceEventHandler, ScreenSpaceEventType, SceneTransforms,
 } from 'cesium';
 import 'cesium/Build/Cesium/Widgets/widgets.css';
 import type { RegionsResponse, StormResponse } from '../api/contract.gen';
@@ -42,6 +42,7 @@ export class CesiumMap {
   private view = new Map<string, RegionView>();
   private hf: Heightfield | null = null;
   private fields: FieldSource | null = null;
+  private resizeObs: ResizeObserver;
   private reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   private handler: ScreenSpaceEventHandler;
   private contours?: ImageryLayer;
@@ -113,7 +114,9 @@ export class CesiumMap {
       { eventType: CameraEventType.LEFT_DRAG, modifier: KeyboardEventModifier.SHIFT },
     ];
     ctl.minimumZoomDistance = 20_000;
-    ctl.maximumZoomDistance = 9_000_000;
+    this.fitZoomLimit();
+    this.resizeObs = new ResizeObserver(() => this.fitZoomLimit());
+    this.resizeObs.observe(this.widget.canvas);
 
     const canvas = this.widget.canvas;
     canvas.tabIndex = 0;
@@ -410,7 +413,31 @@ export class CesiumMap {
     const [w, s, e, n] = bbox;
     const lon = Math.max(116, Math.min(132, (w + e) / 2)), lat = Math.max(6, Math.min(22, (s + n) / 2));
     const span = Math.min(30, Math.max(12, e - w, n - s));
-    this.flyToSphere(lon, lat, 0, span * DEG_M * 1.6, -58, seconds);
+    // never further out than the zoom limit (camera height = range × sin(pitch))
+    // (×0.92: on a long tilted view the Earth's curvature adds a little height)
+    const range = Math.min(span * DEG_M * 1.6, (0.92 * this.widget.scene.screenSpaceCameraController.maximumZoomDistance) / Math.sin(CMath.toRadians(58)));
+    this.flyToSphere(lon, lat, 0, range, -58, seconds);
+  }
+
+  /**
+   * Zoom-out limit: the highest camera that still fills the screen with the Philippines (plus a
+   * margin), worked out from the current screen shape and field of view. Further out the country
+   * would shrink to a model on a globe; a phone in portrait and a wide monitor get different limits.
+   */
+  private fitZoomLimit() {
+    const fr = this.widget.camera.frustum;
+    const c = this.widget.canvas, aspect = (c.clientWidth || 1) / (c.clientHeight || 1);
+    if (!(fr instanceof PerspectiveFrustum) || !fr.fov) { this.widget.scene.screenSpaceCameraController.maximumZoomDistance = 3_500_000; return; }
+    // Cesium's fov is the horizontal angle on a landscape screen and the vertical one on a portrait screen
+    const t = Math.tan(fr.fov / 2);
+    const fovy = aspect >= 1 ? 2 * Math.atan(t / aspect) : fr.fov;
+    const fovx = aspect >= 1 ? fr.fov : 2 * Math.atan(t * aspect);
+    const MARGIN = 1.35;
+    const needH = (PH_SPAN_NS_M * MARGIN) / (2 * Math.tan(fovy / 2));
+    const needW = (PH_SPAN_EW_M * MARGIN) / (2 * Math.tan(fovx / 2));
+    // the map is viewed tilted (resetView: 50° down), so the camera is further away than it is high:
+    // the limit is the height that puts it at the needed distance along that view
+    this.widget.scene.screenSpaceCameraController.maximumZoomDistance = Math.max(needH, needW) * Math.sin(CMath.toRadians(50));
   }
 
   /* ---------------- camera ---------------- */
@@ -453,10 +480,15 @@ export class CesiumMap {
     this.widget.camera.flyTo({ destination: v.position, orientation: { direction: v.direction, up: v.up }, duration: this.reducedMotion ? 0 : seconds });
   }
 
+  /** +/− buttons and keys. camera.zoomIn/zoomOut ignore the wheel limits, so they are applied here too. */
   zoomBy(factor: number) {
-    const cam = this.widget.camera;
+    const cam = this.widget.camera, ctl = this.widget.scene.screenSpaceCameraController;
     const h = cam.positionCartographic.height;
-    if (factor < 1) cam.zoomIn(h * (1 - factor)); else cam.zoomOut(h * (factor - 1));
+    const target = Math.min(ctl.maximumZoomDistance, Math.max(ctl.minimumZoomDistance, h * factor));
+    if (target < h) cam.zoomIn(h - target); else if (target > h) cam.zoomOut(target - h);
+    // on a tilted view, moving along the view direction changes height by less than the distance:
+    // pull back inside the limit if the step overshot it
+    for (let i = 0; i < 3 && cam.positionCartographic.height > ctl.maximumZoomDistance + 1; i++) cam.zoomIn(cam.positionCartographic.height - ctl.maximumZoomDistance);
   }
 
   private onKey = (e: KeyboardEvent) => {
@@ -473,6 +505,7 @@ export class CesiumMap {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
     this.removePostRender();
+    this.resizeObs.disconnect();
     this.storm.clear();
     this.handler.destroy();
     this.widget.canvas.removeEventListener('keydown', this.onKey);
@@ -480,6 +513,10 @@ export class CesiumMap {
     this.widget.destroy();
   }
 }
+
+/** The Philippines, from the backend region outlines (about 4.6–21.1° N, 116.9–126.6° E). */
+const PH_SPAN_NS_M = 1_830_000;
+const PH_SPAN_EW_M = 1_070_000;
 
 /** How much the rest of the map steps back while a region is active (Von Restorff). */
 const DIM = { brightness: 0.62, saturation: 0.55 };
