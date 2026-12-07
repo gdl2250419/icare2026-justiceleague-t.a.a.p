@@ -16,11 +16,15 @@ export function RegionMap({ geo, regions, height = 420, onPick }: { geo: Regions
     const fc: FeatureCollection = { type: 'FeatureCollection', features: (geo as unknown as FeatureCollection).features.map(d3Winding) };
     const proj = geoMercator().fitSize([width, height], fc);
     const path = geoPath(proj);
-    return geo.features.map((f, i) => ({ id: f.properties.region_psgc, short: f.properties.region_short, d: path(fc.features[i]) ?? '' }));
+    // crop the drawing area to the islands' own outline (plus a hairline for the stroke), so the
+    // map is centred by its shape, not by a fixed box with empty sides
+    const [[x0, y0], [x1, y1]] = path.bounds(fc);
+    const box = [x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4].map((n) => +n.toFixed(1));
+    return { box, list: geo.features.map((f, i) => ({ id: f.properties.region_psgc, short: f.properties.region_short, d: path(fc.features[i]) ?? '' })) };
   }, [geo, width, height]);
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} width="100%" style={{ maxHeight: height }} role="img" aria-label="Map of the 18 regions coloured by priority class">
-      {paths.map((p) => {
+    <svg viewBox={paths.box.join(' ')} width="100%" style={{ maxHeight: height }} role="img" aria-label="Map of the 18 regions coloured by priority class">
+      {paths.list.map((p) => {
         const r = byId.get(p.id);
         const cls = r?.priority.priority_classification ?? 'Unclassified';
         return (

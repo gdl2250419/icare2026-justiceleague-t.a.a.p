@@ -32,24 +32,26 @@
 .sum-key li b { margin-left: auto; font-variant-numeric: tabular-nums; }
 .sum-key__hint { grid-column: 1 / -1; }
 
-/* narrower screens: one column, map first as a compact overview with its key beside it */
+/* narrower screens: one column, map first as a compact overview. Map and key are one centred
+   group; when there is no room side by side the key wraps under the map instead of being cut off. */
 @media (max-width: 1000px) {
   .sum-grid { grid-template-columns: minmax(0, 1fr); }
   .sum-map { position: static; order: -1; }
-  .sum-map__body { grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); align-items: center; justify-items: stretch; gap: var(--s5); }
-  .sum-map__svg { max-width: 220px; }
-  .sum-key { grid-template-columns: minmax(0, 1fr); max-width: 240px; }
+  .sum-map__body { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s4) var(--s7); }
+  .sum-map__svg { flex: 0 1 200px; max-width: 200px; }
+  .sum-key { flex: 0 1 auto; width: auto; min-width: 180px; max-width: 240px; grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
   .sum-score { grid-template-columns: 36px 72px; min-width: 0; }
   .sum-bar { display: none; }
-  .sum-map__body { grid-template-columns: minmax(110px, 150px) minmax(0, 1fr); gap: var(--s4); }
+  .sum-map__svg { flex-basis: 160px; max-width: 160px; }
+  .sum-map__body { gap: var(--s4) var(--s5); }
 }
 
 /* print: keep the landscape A4 sheet as list + map side by side */
 @media print {
   .sum-grid { grid-template-columns: minmax(0, 1fr) 230px !important; }
   .sum-map { position: static; order: 0; }
-  .sum-map__body { grid-template-columns: 1fr !important; }
+  .sum-map__body { display: grid !important; justify-items: center; }
   .sum-key__hint { display: none; }
 }
