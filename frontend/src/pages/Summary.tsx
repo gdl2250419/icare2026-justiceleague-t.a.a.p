@@ -5,10 +5,11 @@
  * "Export PDF" uses the browser's print-to-PDF, so it works offline and adds no dependency.
  */
 import { combine, useResource } from '../api/client';
-import { CLASS_ORDER, fmtDate, fmtPhp, fmtScore, useModel } from '../api/model';
+import { CLASS_ORDER, CLASS_STYLE, fmtDate, fmtPhp, fmtScore, useModel } from '../api/model';
 import { RegionMap } from '../components/RegionMap';
 import { BackendState, ClassBadge } from '../components/ui';
-import { navigate } from '../state/router';
+import { href, navigate } from '../state/router';
+import './summary.css';
 import type { RegionsResponse, ValidationReportResponse } from '../api/contract.gen';
 
 export default function Summary() {
@@ -48,32 +49,57 @@ function Sheet({ m, v, geo }: { m: ReturnType<typeof useModel>; v: ValidationRep
         <div className="takeaway__meta">{counts.map(([c, l]) => <span key={c}><ClassBadge value={c} short /> {l.length}</span>)}</div>
       </section>
 
-      <div className="grid" style={{ gridTemplateColumns: 'minmax(0, 1.6fr) minmax(220px, 0.8fr)' }}>
-        <section className="card" aria-labelledby="s-rank">
-          <h2 id="s-rank" style={{ marginBottom: 8 }}>Regional ranking</h2>
-          <table>
-            <thead><tr><th>#</th><th>Region</th><th className="num">Score</th><th>Class</th><th className="num">Funds / family, FY {lastYear}</th><th>Notes</th></tr></thead>
-            <tbody>
-              {m.regions.map((r) => {
-                const f = latest(r.psgc);
-                return (
-                  <tr key={r.psgc}>
-                    <td>{r.priority.priority_rank ?? '–'}</td>
-                    <td><strong>{r.priority.region_short}</strong></td>
-                    <td className="num">{fmtScore(r.priority.priority_score)}</td>
-                    <td><ClassBadge value={r.priority.priority_classification} short /></td>
-                    <td className="num">{fmtPhp(f?.funding_per_family_php)}{f?.relatively_low_funded && ' ▼'}</td>
-                    <td className="small">{[r.priority.calculation_status === 'provisional' && 'provisional', r.priority.method_sensitive && `rank ±${r.priority.largest_rank_shift}`].filter(Boolean).join(', ')}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          <p className="small muted" style={{ marginTop: 6 }}>▼ lowest third of regions that year. Score 0–100: {m.methodology?.formula}.</p>
+      {/* Ranking and map side by side on wide screens, top-aligned so neither card stretches to the
+          other's height. On narrow screens the map becomes a compact overview with its key beside it,
+          above the list (Proximity: the key sits next to what it explains; Common Region: one card each). */}
+      <div className="sum-grid">
+        <section className="card sum-rank" aria-labelledby="s-rank">
+          <div className="sum-head">
+            <h2 id="s-rank">Regional ranking</h2>
+            <span className="small muted">Score 0–100 · funds per family, FY {lastYear}</span>
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th className="num">#</th><th>Region</th><th>Priority score</th><th className="num">Funds / family</th><th>Notes</th></tr></thead>
+              <tbody>
+                {m.regions.map((r) => {
+                  const f = latest(r.psgc), p = r.priority, st = CLASS_STYLE[p.priority_classification];
+                  return (
+                    <tr key={r.psgc} onClick={() => navigate({ page: 'area', id: r.psgc })}>
+                      <td className="num muted">{p.priority_rank ?? '–'}</td>
+                      <td><a href={href({ page: 'area', id: r.psgc })} className="sum-region">{p.region_short}</a></td>
+                      <td>
+                        {/* bar length = score, colour = class, and the class is also written out (never colour alone) */}
+                        <span className="sum-score">
+                          <span className="sum-bar" aria-hidden="true"><b style={{ width: `${p.priority_score ?? 0}%`, background: st.color }} /></span>
+                          <span className="num"><strong>{fmtScore(p.priority_score)}</strong></span>
+                          <span className="sum-class"><i style={{ background: st.color }} />{st.short}</span>
+                        </span>
+                      </td>
+                      <td className="num">{fmtPhp(f?.funding_per_family_php)}{f?.relatively_low_funded && <span className="sum-low" title="Lowest third of regions that year"> ▼</span>}</td>
+                      <td className="sum-notes">
+                        {p.calculation_status === 'provisional' && <span>provisional</span>}
+                        {p.method_sensitive && <span>rank ±{p.largest_rank_shift}</span>}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="small muted" style={{ marginTop: 8 }}>▼ lowest third of regions that year. Rank ± = how far the rank moves under other methods.</p>
         </section>
-        <section className="card" aria-labelledby="s-map">
-          <h2 id="s-map" style={{ marginBottom: 8 }}>Where</h2>
-          <RegionMap geo={geo} regions={m.regions} height={360} onPick={(id) => navigate({ page: 'area', id })} />
+        <section className="card sum-map" aria-labelledby="s-map">
+          <h2 id="s-map">Where</h2>
+          <div className="sum-map__body">
+            <div className="sum-map__svg"><RegionMap geo={geo} regions={m.regions} height={340} onPick={(id) => navigate({ page: 'area', id })} /></div>
+            <ul className="sum-key">
+              {counts.map(([c, l]) => (
+                <li key={c}><i style={{ background: CLASS_STYLE[c].color }} /><span>{CLASS_STYLE[c].short}</span><b>{l.length}</b></li>
+              ))}
+              <li className="small muted sum-key__hint">Tap a region to open its profile.</li>
+            </ul>
+          </div>
         </section>
       </div>
 

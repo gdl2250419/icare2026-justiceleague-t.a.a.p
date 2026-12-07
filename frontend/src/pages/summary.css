@@ -1,0 +1,55 @@
+/* Executive summary: ranking + map. Cards keep the shared Liquid Glass material. */
+
+.sum-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: var(--s4); align-items: start; }
+.sum-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-bottom: var(--s3); }
+
+/* ranking rows: the whole row opens the region (Fitts's Law); the link inside keeps it keyboard-reachable */
+.sum-rank table { width: 100%; }
+.sum-rank tbody tr { cursor: pointer; transition: background 0.15s ease; }
+.sum-rank tbody tr:hover { background: var(--glass-hover); }
+.sum-rank td { vertical-align: middle; }
+.sum-region { color: var(--ink); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.sum-region:hover { text-decoration: underline; }
+
+.sum-score { display: grid; grid-template-columns: minmax(60px, 1fr) 40px 84px; align-items: center; gap: 10px; min-width: 200px; }
+.sum-bar { position: relative; height: 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.sum-bar b { position: absolute; inset: 0 auto 0 0; border-radius: 999px; }
+.sum-class { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--ink-2); white-space: nowrap; }
+.sum-class i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.sum-low { color: #c2410c; font-size: 0.7rem; }
+.sum-notes { white-space: nowrap; }
+.sum-notes span { display: inline-block; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); margin-right: 4px; }
+
+/* map card: content-height, map centred, key directly under it */
+.sum-map { position: sticky; top: 96px; }
+.sum-map h2 { margin-bottom: var(--s2); }
+.sum-map__body { display: grid; gap: var(--s3); justify-items: center; }
+.sum-map__svg { width: 100%; max-width: 250px; }
+.sum-map__svg svg { display: block; margin: 0 auto; }
+.sum-key { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; width: 100%; }
+.sum-key li { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; }
+.sum-key li i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.sum-key li b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.sum-key__hint { grid-column: 1 / -1; }
+
+/* narrower screens: one column, map first as a compact overview with its key beside it */
+@media (max-width: 1000px) {
+  .sum-grid { grid-template-columns: minmax(0, 1fr); }
+  .sum-map { position: static; order: -1; }
+  .sum-map__body { grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); align-items: center; justify-items: stretch; gap: var(--s5); }
+  .sum-map__svg { max-width: 220px; }
+  .sum-key { grid-template-columns: minmax(0, 1fr); max-width: 240px; }
+}
+@media (max-width: 560px) {
+  .sum-score { grid-template-columns: 36px 72px; min-width: 0; }
+  .sum-bar { display: none; }
+  .sum-map__body { grid-template-columns: minmax(110px, 150px) minmax(0, 1fr); gap: var(--s4); }
+}
+
+/* print: keep the landscape A4 sheet as list + map side by side */
+@media print {
+  .sum-grid { grid-template-columns: minmax(0, 1fr) 230px !important; }
+  .sum-map { position: static; order: 0; }
+  .sum-map__body { grid-template-columns: 1fr !important; }
+  .sum-key__hint { display: none; }
+}
