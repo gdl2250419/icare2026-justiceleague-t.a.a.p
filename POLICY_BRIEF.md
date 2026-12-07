@@ -1,6 +1,6 @@
 # From response to readiness: using typhoon risk to guide disaster funds
 
-**Policy brief for the ICARE 2026 Policy Hackathon. Project: [Typhoon Priority Explorer](../README.md)**
+**Policy brief for the ICARE 2026 Policy Hackathon. Project: [TAAAP (Typhoon Alert and Adaptive Action Platform)](README.md)**
 
 ## Summary
 
@@ -35,7 +35,7 @@ Three laws make these questions timely:
 | Are local disaster funds spent? | BLGF Local Disaster Risk Reduction and Management Fund (LDRRMF), from the hackathon repository | 2018–2025 |
 | What do national releases pay for? | DBM reports on the National Disaster Risk Reduction and Management Fund (NDRRMF) | 2020–2025 |
 
-**Risk score.** Each region gets a score from 0 to 100, combining hazard (30 points), exposure (25), vulnerability (20) and past housing damage (15), divided by 90. A score of 70 or more is High Priority, and 40 to below 70 is Moderate. Budget figures never affect it. The [README](../README.md#5-methodology) explains the math.
+**Risk score.** Each region gets a score from 0 to 100, combining hazard (30 points), exposure (25), vulnerability (20) and past housing damage (15), divided by 90. A score of 70 or more is High Priority, and 40 to below 70 is Moderate. Budget figures never affect it. The [README](README.md#5-methodology) explains the math.
 
 **Spending rate.** This is reported spending divided by budget, in pesos of each year. We left out 201 records with a zero budget and one likely encoding error.
 
@@ -142,7 +142,7 @@ Most of the preparedness amount was one 2025 release of ₱712 million for weath
 
 We suggest directions instead of targets. Agencies should set targets once they know why funds go unspent.
 
-## 6. How the Typhoon Priority Explorer supports this
+## 6. How TAAAP supports this
 
 | Recommendation | In the app today | Still to build |
 |---|---|---|
@@ -162,7 +162,7 @@ We suggest directions instead of targets. Agencies should set targets once they 
 
 ## 8. References
 
-Full data citations are in the [README](../README.md#8-data-sources).
+Full data citations are in the [README](README.md#8-data-sources).
 
 - Republic Act No. 10121. (2010). *Philippine Disaster Risk Reduction and Management Act of 2010*. https://www.lawphil.net/statutes/repacts/ra2010/ra_10121_2010.html
 - Republic Act No. 12076. (2024). *Ligtas Pinoy Centers Act*. https://www.lawphil.net/statutes/repacts/ra2024/ra_12076_2024.html

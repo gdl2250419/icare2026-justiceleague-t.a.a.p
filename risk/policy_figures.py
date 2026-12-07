@@ -1,4 +1,4 @@
-"""Print the budget figures quoted in docs/POLICY_BRIEF.md. Descriptive only: nothing here enters the risk score.
+"""Print the budget figures quoted in POLICY_BRIEF.md and README.md. Descriptive only: nothing here enters the risk score.
 
     python -m risk.policy_figures
 """
