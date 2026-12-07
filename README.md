@@ -25,6 +25,22 @@ With the app, you can:
 - Compare local disaster fund budgets per family with priority, for each year from 2018 to 2025
 - Print a one-page summary or save it as a PDF, or export the rankings as CSV
 
+A 4-minute walkthrough of every page is in [`demo/TAAAP-demo.mp4`](demo/TAAAP-demo.mp4).
+
+### A tour of the app
+
+| Page | What you see |
+|---|---|
+| **3D priority map** (`#/`) | The 18 regions in their priority-class colours on a 3D map of the Philippines. A small key in the corner shows how many regions are in each class. Hover a region for its score, or click it for a card with its rank, class, the four factors and its local disaster funds, plus how close the storm came if one is playing. You can zoom in and out, reset the view and turn the terrain contours on or off. |
+| **Cyclone replay** (`#/storm/<id>`) | Search for any of the 945 storms and replay its track, with the 34-, 50- and 64-knot wind rings. The regions within 100 km light up as the storm moves. The controls shrink to a small bar at the bottom so the map stays clear. Pick play or pause, a speed of 1×, 2× or 4×, or drag the timeline. |
+| **Priorities** (`#/priorities`) | The ranking table, with each region's factor scores and the backend's checks. You can download it as a CSV file. |
+| **Region profiles** (`#/area/<code>`) | A gauge of the region's risk score with the class bands, and its place among all regions. A stacked bar shows how much each factor adds to the score, and the eight indicators are compared with the median region. There is also a chart of local disaster funds per family by year, and the storms that crossed the region, by year and strength, with the six strongest listed. |
+| **Disaster funds** (`#/funding`) | Local disaster funds per family next to priority, for each fiscal year from 2018 to 2025, with the backend's flags. |
+| **Executive summary** (`#/summary`) | A one-page summary to print or save as a PDF. It has the ranking with score bars and class labels, and a small map of the regions. |
+| **Method & limits** (`#/method`) | The method shown as diagrams: the four steps, the factor and indicator weights, the class bands, and how much each region's rank changes across the 42 tested versions of the model. There is also a chart of how strongly the indicators are related, the result of the recalculation check, and what was left out and why. |
+
+Every number on screen comes from the backend. If the backend doesn't respond, the page says so and leaves the space empty, rather than showing made-up figures. The interface uses frosted-glass cards and applies common UI/UX principles (such as Hick's, Fitts's and Jakob's laws), noted in the code comments.
+
 The app does not yet show spending rates, trust fund balances, national releases, city and municipal scores, or live forecasts. The spending and national release figures in this README come from our separate analysis (`python -m risk.policy_figures`).
 
 > **What the score is not.** It is not a weather forecast or a probability. It compares regions using past and current data, to support planning between storms. During a storm, follow PAGASA and your local disaster office.
@@ -363,11 +379,9 @@ Allow about 2 GB of free space. On Windows, tick **Add python.exe to PATH** when
 **1. Download the project**
 
 ```bash
-git clone https://github.com/gdl2250419/icare2026-justiceleague-name.git
-cd icare2026-justiceleague-name
+git clone https://github.com/gdl2250419/icare2026-justiceleague-t.a.a.p..git taaap
+cd taaap
 ```
-
-If there is no `frontend` folder inside, run `git checkout frontend`.
 
 **2. Install the web app's packages** (once)
 
@@ -430,6 +444,7 @@ Rebuilding the cleaned data from the original sources takes about 5.3 GB of down
 | `api/` | Serves the results to the app ([endpoints](frontend/API_CONTRACT.md)) |
 | `frontend/` | The web app ([details](frontend/README.md)) |
 | `docs/` | Method notes and data dictionaries |
+| `demo/` | The recorded walkthrough of the app |
 | `tests/` | Automated tests |
 
 ## 8. Data Source(s)

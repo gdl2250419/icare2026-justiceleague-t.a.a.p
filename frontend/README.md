@@ -31,10 +31,10 @@ Production build: `npm run build`, then `npm run preview` (it also proxies `/api
 | `#/` | Where are the priority regions? Cesium map of the 18 regions in priority-class colours, region card (rank, score, class, factors A–D, method-sensitivity notes, FY funds per family). **Cyclone mode**: replays any of the 945 IBTrACS storms the backend prepared (track, PAR, 50/64-kt rings, outer radius, regions reached within 100 km) | priority, factors, funding, methodology, regions, storms |
 | `#/storm/<sid>` | Opens cyclone mode on one storm | storms/<sid> |
 | `#/priorities` | Which regions first? Ranked table, factor scores, backend checks, CSV export of backend values | priority, factors, validation |
-| `#/area/<psgc>` | Why is this region ranked here? Factors, 8 indicators with raw values and sources, funding, storms that crossed it | priority, factors, indicators, funding, storms |
+| `#/area/<psgc>` | Why is this region ranked here? Score gauge with class bands and rank strip, stacked bar of each factor's weighted share, 8 indicators against the median region (raw values and sources), funds per family by year, storms that crossed it by year and category | priority, factors, indicators, funding, storms |
 | `#/funding` | Local disaster funds next to priority, per fiscal year, with the backend's flags | funding, priority |
-| `#/summary` | One-page printable executive summary | all model endpoints |
-| `#/method` | Formula, weights, limitations, validation checks, sensitivity, correlations, left-out items | methodology, validation |
+| `#/summary` | One-page printable executive summary: ranking with score bars and class labels, small region map | all model endpoints |
+| `#/method` | Four-step flow, weight diagram, class scale, limitations, rank-shift bars from the sensitivity runs, recalculation check, indicator correlation heatmap, left-out items | methodology, validation |
 
 Old links (`#/overview`, `#/explorer`, `#/simulation`) redirect to their replacements.
 
