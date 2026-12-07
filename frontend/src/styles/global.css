@@ -110,7 +110,7 @@ img, svg, canvas { display: block; max-width: 100%; }
 /* Jakob's Law: tabs look like tabs; the current page is a solid ink pill (Von Restorff). */
 .nav {
   display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px;
-  background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-edge); box-shadow: var(--shadow); overflow-x: auto; scrollbar-width: none; max-width: 100%;
+  overflow-x: auto; scrollbar-width: none; max-width: 100%;
 }
 .nav a {
   /* Fitts's Law: 40 px pills, padded */
@@ -163,7 +163,7 @@ main { max-width: var(--maxw); margin: 0 auto; padding: var(--s5) var(--s5) var(
 @media (max-width: 560px) { .grid-4 { grid-template-columns: 1fr; } html { font-size: 16px; } main { padding: var(--s4) var(--s4) var(--s7); } }
 
 /* Proximity & Similarity: every panel is the same floating card; controls sit inside the card they affect. */
-.card { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-edge); border-radius: var(--radius-lg); padding: var(--s5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--shadow); min-width: 0; }
+.card { border-radius: var(--radius-lg); padding: var(--s5); min-width: 0; } /* material: liquid-glass.css */
 .card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s5); flex-wrap: wrap; }
 .card__sub { color: var(--muted); font-size: 0.8rem; margin-top: 4px; max-width: 80ch; }
 
@@ -198,19 +198,7 @@ main { max-width: var(--maxw); margin: 0 auto; padding: var(--s5) var(--s5) var(
 .kpi--xl .dots, .kpi--lg .dots, .kpi--md .dots, .kpi--sm .dots { grid-template-columns: repeat(var(--cols, 9), auto); justify-content: start; }
 
 /* Solid class-coloured card: opaque, flat colour, the class's own text colour (contrast set in model.ts). */
-.kpi--solid {
-  /* coloured glass: the class colour at 72% (white text on High keeps 4.7:1) (a flat tint, no gradient), frosted, with a bright rim
-     and a soft inner glow so it reads as glass rather than paint */
-  background: color-mix(in srgb, var(--tone) 72%, transparent); color: var(--tone-ink);
-  border: 1px solid color-mix(in srgb, #fff 38%, transparent);
-  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-    inset 0 18px 32px -22px rgba(255, 255, 255, 0.55),
-    0 1px 2px rgba(16, 24, 40, 0.06),
-    0 18px 36px -22px color-mix(in srgb, var(--tone) 80%, #000);
-}
+.kpi--solid { color: var(--tone-ink); } /* tinted glass fill: liquid-glass.css */
 .kpi--solid .kpi__label, .kpi--solid .kpi__note { color: inherit; }
 .kpi--solid .kpi__note { opacity: 0.92; }
 .kpi--solid .dots i { background: color-mix(in srgb, currentColor 24%, transparent); }
@@ -258,7 +246,7 @@ input[type='range'] { accent-color: var(--brand-2); width: 100%; }
 .badge--data { background: var(--info-bg); color: var(--brand); }
 .badge--caution { background: #f3e8ff; color: #5b2a86; }
 
-.note { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-edge); border-radius: var(--radius-lg); padding: var(--s4) var(--s5); font-size: 0.82rem; color: var(--ink-2); box-shadow: var(--shadow); }
+.note { border-radius: var(--radius-lg); padding: var(--s4) var(--s5); font-size: 0.82rem; color: var(--ink-2); }
 .note--warn { background: var(--warn-bg); color: var(--warn-ink); border-color: transparent; box-shadow: none; }
 
 /* tables: no grid lines, just quiet row dividers */
@@ -274,7 +262,7 @@ td a { color: var(--ink); text-decoration: none; }
 td a:hover { color: var(--brand-2); text-decoration: underline; }
 
 /* states */
-.state { display: grid; place-items: center; gap: var(--s3); text-align: center; padding: var(--s7) var(--s4); color: var(--muted); min-height: 220px; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-edge); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+.state { display: grid; place-items: center; gap: var(--s3); text-align: center; padding: var(--s7) var(--s4); color: var(--muted); min-height: 220px; border-radius: var(--radius-lg); }
 .skeleton { background: linear-gradient(90deg, var(--surface-2), #fafbfc, var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius: var(--radius-lg); }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
