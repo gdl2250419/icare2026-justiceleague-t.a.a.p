@@ -50,6 +50,11 @@ export class CesiumMap {
   private savedView: { position: Cartesian3; direction: Cartesian3; up: Cartesian3 } | null = null;
   private highlights = new Map<string, ImageryLayer>();
   private shownHighlight: ImageryLayer | null = null;
+  // smooth hover: the rest of the map dims over FADE_MS, and region highlights cross-fade
+  private dim = 0;
+  private dimTo = 0;
+  private fadingOut = new Set<ImageryLayer>();
+  private lastTick = 0;
   private hoverRegion: string | null = null;
   private lockedRegion: string | null = null;
   private pendingMove: Cartesian2 | null = null;
@@ -282,12 +287,11 @@ export class CesiumMap {
 
   private applyRegion() {
     const region = this.activeRegion;
-    // Von Restorff: the rest of the map steps back so the active region stands out
-    if (this.relief) { const l = this.relief; l.brightness = region ? DIM.brightness : 1; l.saturation = region ? DIM.saturation : 1; }
-    const sea = region ? DIM_SEA : SEA_COLOR;
-    this.widget.scene.globe.baseColor = sea;
-    this.widget.scene.backgroundColor = sea;
-    if (this.shownHighlight) { this.shownHighlight.show = false; this.shownHighlight = null; }
+    // Von Restorff: the rest of the map steps back so the active region stands out. The change is
+    // animated in tick() (Doherty: under 300 ms, so it reads as a response, not a wait).
+    this.dimTo = region ? 1 : 0;
+    const prev = this.shownHighlight;
+    this.shownHighlight = null;
     const k = region ? this.grid.ids.indexOf(region) : -1;
     if (region && k >= 0 && this.fields) {
       let layer = this.highlights.get(region);
@@ -299,9 +303,12 @@ export class CesiumMap {
         this.highlights.set(region, layer);
       }
       if (this.contours) this.widget.imageryLayers.raiseToTop(this.contours);
+      if (layer !== prev) { if (!this.fadingOut.has(layer)) layer.alpha = 0; this.fadingOut.delete(layer); }
       layer.show = true;
       this.shownHighlight = layer;
     }
+    if (prev && prev !== this.shownHighlight) this.fadingOut.add(prev);
+    if (this.reducedMotion) this.stepFade(1);
     this.placeLabels();
   }
 
@@ -346,8 +353,23 @@ export class CesiumMap {
     this.onSelect?.(r);
   }
 
+  /** Advances the hover fade by `k` (0..1 of the full fade). */
+  private stepFade(k: number) {
+    this.dim = this.dimTo > this.dim ? Math.min(this.dimTo, this.dim + k) : Math.max(this.dimTo, this.dim - k);
+    const e = this.dim * this.dim * (3 - 2 * this.dim); // smoothstep easing
+    if (this.relief) { this.relief.brightness = 1 - (1 - DIM.brightness) * e; this.relief.saturation = 1 - (1 - DIM.saturation) * e; }
+    const sea = seaAt(this.relief?.brightness ?? 1, this.relief?.saturation ?? 1);
+    this.widget.scene.globe.baseColor = sea;
+    this.widget.scene.backgroundColor = sea;
+    if (this.shownHighlight) this.shownHighlight.alpha = Math.min(1, this.shownHighlight.alpha + k);
+    for (const l of this.fadingOut) { l.alpha = Math.max(0, l.alpha - k); if (l.alpha === 0) { l.show = false; this.fadingOut.delete(l); } }
+  }
+
   private tick = () => {
     if (this.disposed) return;
+    const now = performance.now(), dt = this.lastTick ? now - this.lastTick : 16;
+    this.lastTick = now;
+    if (this.dim !== this.dimTo || this.fadingOut.size || (this.shownHighlight && this.shownHighlight.alpha < 1)) this.stepFade(this.reducedMotion ? 1 : Math.min(1, dt / FADE_MS));
     if (this.contours) this.contours.alpha = Math.max(0, Math.min(1, (1_500_000 - this.widget.camera.positionCartographic.height) / 900_000));
     if (this.pendingMove) { const m = this.pendingMove; this.pendingMove = null; this.setHover(this.regionAt(m), m); }
     this.raf = requestAnimationFrame(this.tick);
@@ -444,12 +466,13 @@ export class CesiumMap {
 /** How much the rest of the map steps back while a region is active (Von Restorff). */
 const DIM = { brightness: 0.62, saturation: 0.55 };
 const SEA_COLOR = Color.fromCssColorString(DEEP_SEA);
+const FADE_MS = 240;
 /** DEEP_SEA after Cesium's imagery brightness then saturation, as applied to the relief layer, so no dark rectangle shows. */
-const DIM_SEA = (() => {
-  const r = SEA_COLOR.red * DIM.brightness, g = SEA_COLOR.green * DIM.brightness, b = SEA_COLOR.blue * DIM.brightness;
+function seaAt(brightness: number, saturation: number) {
+  const r = SEA_COLOR.red * brightness, g = SEA_COLOR.green * brightness, b = SEA_COLOR.blue * brightness;
   const lum = 0.2125 * r + 0.7154 * g + 0.0721 * b;
-  const mix = (c: number) => lum + (c - lum) * DIM.saturation;
+  const mix = (c: number) => lum + (c - lum) * saturation;
   return new Color(mix(r), mix(g), mix(b), 1);
-})();
+}
 
 const inside = (lon: number, lat: number) => lon >= DATA.west && lon <= DATA.east && lat >= DATA.south && lat <= DATA.north;

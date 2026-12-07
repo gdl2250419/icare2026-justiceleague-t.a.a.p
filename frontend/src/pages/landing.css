@@ -227,7 +227,7 @@
   position: absolute; left: 0; top: 0; z-index: 3; display: grid; gap: 1px; padding: 7px 11px; border-radius: 12px; pointer-events: none;
   background: rgba(14, 22, 58, 0.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 10px 24px -8px rgba(4, 10, 40, 0.6); color: #fff; font: 500 12px/1.3 var(--font); white-space: nowrap;
-  opacity: 0; transition: opacity 0.08s;
+  opacity: 0; transition: opacity 0.16s ease;
 }
 .globe-tip.is-on { opacity: 1; }
 .globe-tip strong { font-size: 13.5px; font-weight: 750; }
@@ -338,7 +338,7 @@
 .landing.has-storm.has-card .landing__credit { display: none; } /* sources stay in About */
 
 /* ---------- hover callout: one box, anchored to the pin, never over another label ---------- */
-.globe-tip { gap: 2px; padding: 8px 12px 8px; border-radius: 12px; background: rgba(12, 20, 54, 0.9); z-index: 4; transition: opacity 0.08s; }
+.globe-tip { gap: 2px; padding: 8px 12px 8px; border-radius: 12px; background: rgba(12, 20, 54, 0.9); z-index: 4; transition: opacity 0.16s ease; }
 .globe-tip::after {
   content: ''; position: absolute; left: var(--arrow-x, 50%); bottom: -6px; width: 10px; height: 10px; margin-left: -5px; transform: rotate(45deg);
   background: inherit; border-right: 1px solid rgba(255, 255, 255, 0.16); border-bottom: 1px solid rgba(255, 255, 255, 0.16);
@@ -352,7 +352,7 @@
 .globe-tip.is-storm { border-color: rgba(255, 176, 32, 0.7); }
 .globe-tip.is-storm small { color: #ffc04d; }
 /* while a callout is open, the other pills step back */
-.globe-label { transition: opacity 0.12s; }
+.globe-label { transition: opacity 0.24s ease; } /* same 240 ms as the map dimming in CesiumMap (FADE_MS) */
 .globe-labels.is-hovering .globe-label:not(.is-focus) { opacity: 0.5; }
 
 /* ---------- typhoon search (inside the simulation bar: Proximity + Common Region) ---------- */
