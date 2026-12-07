@@ -18,6 +18,12 @@
   --surface-3: #e8eaef;
   --line: rgba(16, 24, 40, 0.08);
   --line-strong: rgba(16, 24, 40, 0.14);
+  /* frosted glass: translucent white over a blurred colour wash; opaque enough that text keeps AA contrast */
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-strong: rgba(255, 255, 255, 0.78);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-blur: blur(22px) saturate(1.6);
+  --glass-hover: rgba(16, 24, 40, 0.04);
   /* ink. All text colours pass WCAG AA on --surface and --bg */
   --ink: #101521;          /* 17:1 */
   --ink-2: #3d4454;        /* 9.6:1 */
@@ -63,6 +69,19 @@ body {
   -webkit-font-smoothing: antialiased;
   font-feature-settings: 'tnum' 1, 'cv11' 1; /* tabular numbers line up in tables */
 }
+/* colour wash behind the glass: brand blue, mark teal and a warm accent, fixed so cards frost over it as they scroll */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(42vw 42vw at 8% 12%, rgba(31, 86, 201, 0.32), transparent 70%),
+    radial-gradient(38vw 38vw at 92% 30%, rgba(127, 211, 200, 0.42), transparent 70%),
+    radial-gradient(46vw 40vw at 70% 96%, rgba(255, 170, 102, 0.32), transparent 70%),
+    radial-gradient(36vw 36vw at 18% 88%, rgba(91, 140, 255, 0.24), transparent 70%);
+}
+/* no backdrop-filter support: solid cards rather than see-through ones */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass: #ffffff; --glass-strong: #ffffff; }
+}
 h1, h2, h3, h4 { line-height: 1.2; margin: 0; letter-spacing: -0.015em; font-family: var(--font-heading); }
 .brand, .landing__brand, .kpi__value { font-family: var(--font-heading); }
 h1 { font-size: clamp(1.9rem, 3.2vw, 2.9rem); font-weight: 500; letter-spacing: -0.035em; line-height: 1.08; }
@@ -100,7 +119,7 @@ img, svg, canvas { display: block; max-width: 100%; }
 /* Jakob's Law: tabs look like tabs; the current page is a solid ink pill (Von Restorff). */
 .nav {
   display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px;
-  background: var(--surface); box-shadow: var(--shadow); overflow-x: auto; scrollbar-width: none; max-width: 100%;
+  background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-edge); box-shadow: var(--shadow); overflow-x: auto; scrollbar-width: none; max-width: 100%;
 }
 .nav a {
   /* Fitts's Law: 40 px pills, padded */
@@ -156,7 +175,7 @@ main { max-width: var(--maxw); margin: 0 auto; padding: var(--s5) var(--s5) var(
 @media (max-width: 560px) { .grid-4 { grid-template-columns: 1fr; } .grid-hero > .grid { gap: var(--s3); } .grid-hero .card.kpi { padding: var(--s4); } html { font-size: 16px; } main { padding: var(--s4) var(--s4) var(--s7); } }
 
 /* Proximity & Similarity: every panel is the same floating card; controls sit inside the card they affect. */
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--s5); box-shadow: var(--shadow); min-width: 0; }
+.card { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-edge); border-radius: var(--radius-lg); padding: var(--s5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--shadow); min-width: 0; }
 .card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s5); flex-wrap: wrap; }
 .card__sub { color: var(--muted); font-size: 0.8rem; margin-top: 4px; max-width: 80ch; }
 
@@ -171,9 +190,10 @@ main { max-width: var(--maxw); margin: 0 auto; padding: var(--s5) var(--s5) var(
 
 /* ---------- buttons: pills ---------- */
 .btn {
+  /* buttons on glass are glass too */
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-strong);
-  background: var(--surface); color: var(--ink); font-weight: 550; font-size: 0.82rem; cursor: pointer; text-decoration: none;
+  background: var(--glass-strong); color: var(--ink); font-weight: 550; font-size: 0.82rem; cursor: pointer; text-decoration: none;
   transition: background-color 0.15s, box-shadow 0.15s;
 }
 .btn:hover { background: var(--surface-2); }
@@ -184,13 +204,13 @@ main { max-width: var(--maxw); margin: 0 auto; padding: var(--s5) var(--s5) var(
 .icon-btn { width: 40px; height: 40px; padding: 0; border-radius: 50%; }
 
 /* segmented control: the same pills as the tabs */
-.seg { display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 4px; gap: 2px; flex-wrap: wrap; }
+.seg { display: inline-flex; background: rgba(16, 24, 40, 0.05); border-radius: 999px; padding: 4px; gap: 2px; flex-wrap: wrap; }
 .seg button { min-height: 34px; border: 0; background: transparent; padding: 0 14px; border-radius: 999px; cursor: pointer; font-weight: 500; font-size: 0.78rem; color: var(--ink-2); }
 .seg button:hover { color: var(--ink); }
 .seg button[aria-pressed='true'] { background: var(--primary); color: #fff; }
 
 .field { display: grid; gap: 6px; font-size: 0.78rem; font-weight: 500; color: var(--muted); }
-select, input[type='search'] { font: inherit; font-size: 0.86rem; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); }
+select, input[type='search'] { font: inherit; font-size: 0.86rem; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--glass-strong); color: var(--ink); }
 input[type='range'] { accent-color: var(--brand-2); width: 100%; }
 
 /* badges: soft pills */
@@ -199,7 +219,7 @@ input[type='range'] { accent-color: var(--brand-2); width: 100%; }
 .badge--data { background: var(--info-bg); color: var(--brand); }
 .badge--caution { background: #f3e8ff; color: #5b2a86; }
 
-.note { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--s4) var(--s5); font-size: 0.82rem; color: var(--ink-2); box-shadow: var(--shadow); }
+.note { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-edge); border-radius: var(--radius-lg); padding: var(--s4) var(--s5); font-size: 0.82rem; color: var(--ink-2); box-shadow: var(--shadow); }
 .note--warn { background: var(--warn-bg); color: var(--warn-ink); border-color: transparent; box-shadow: none; }
 
 /* tables: no grid lines, just quiet row dividers */
@@ -210,12 +230,12 @@ th { font-size: 0.74rem; color: var(--muted); font-weight: 500; border-bottom-co
 tbody tr:last-child td { border-bottom: 0; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 tbody tr { transition: background-color 0.12s; }
-tbody tr:hover { background: var(--surface-2); }
+tbody tr:hover { background: var(--glass-hover); }
 td a { color: var(--ink); text-decoration: none; }
 td a:hover { color: var(--brand-2); text-decoration: underline; }
 
 /* states */
-.state { display: grid; place-items: center; gap: var(--s3); text-align: center; padding: var(--s7) var(--s4); color: var(--muted); min-height: 220px; background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+.state { display: grid; place-items: center; gap: var(--s3); text-align: center; padding: var(--s7) var(--s4); color: var(--muted); min-height: 220px; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-edge); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
 .skeleton { background: linear-gradient(90deg, var(--surface-2), #fafbfc, var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius: var(--radius-lg); }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
