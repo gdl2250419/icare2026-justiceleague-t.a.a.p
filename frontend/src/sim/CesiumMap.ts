@@ -407,16 +407,22 @@ export class CesiumMap {
     this.stormHits = new Set(ids);
     this.placeLabels();
   }
-  /** Frames the storm's bounding box (backend bbox), tilted so relief and storm layer separate. */
+  /**
+   * Shows a picked storm with the map still centred on the Philippines (the same centre and tilt as
+   * the home view), so choosing a storm never swings the country off-centre. The camera only pulls
+   * back as far as the storm's track (backend bbox) needs, and never past the zoom-out limit.
+   */
   frameStorm(bbox: number[], seconds = 1.6) {
     this.savedView = null;
     const [w, s, e, n] = bbox;
-    const lon = Math.max(116, Math.min(132, (w + e) / 2)), lat = Math.max(6, Math.min(22, (s + n) / 2));
-    const span = Math.min(30, Math.max(12, e - w, n - s));
-    // never further out than the zoom limit (camera height = range × sin(pitch))
+    const [clon, clat] = HOME_CENTRE;
+    const cos = Math.cos(CMath.toRadians(clat));
+    // widest reach of the track from the centre, east-west and north-south, in metres
+    const reach = Math.max(Math.abs(w - clon) * cos, Math.abs(e - clon) * cos, Math.abs(s - clat), Math.abs(n - clat)) * DEG_M;
     // (×0.92: on a long tilted view the Earth's curvature adds a little height)
-    const range = Math.min(span * DEG_M * 1.6, (0.92 * this.widget.scene.screenSpaceCameraController.maximumZoomDistance) / Math.sin(CMath.toRadians(58)));
-    this.flyToSphere(lon, lat, 0, range, -58, seconds);
+    const limit = (0.92 * this.widget.scene.screenSpaceCameraController.maximumZoomDistance) / Math.sin(CMath.toRadians(HOME_PITCH));
+    const range = Math.min(limit, Math.max(HOME_RANGE, reach * 1.25));
+    this.flyToSphere(clon, clat, 0, range, -HOME_PITCH, seconds);
   }
 
   /**
@@ -437,11 +443,11 @@ export class CesiumMap {
     const needW = (PH_SPAN_EW_M * MARGIN) / (2 * Math.tan(fovx / 2));
     // the map is viewed tilted (resetView: 50° down), so the camera is further away than it is high:
     // the limit is the height that puts it at the needed distance along that view
-    this.widget.scene.screenSpaceCameraController.maximumZoomDistance = Math.max(needH, needW) * Math.sin(CMath.toRadians(50));
+    this.widget.scene.screenSpaceCameraController.maximumZoomDistance = Math.max(needH, needW) * Math.sin(CMath.toRadians(HOME_PITCH));
   }
 
   /* ---------------- camera ---------------- */
-  resetView(instant = false) { this.flyToSphere(122, 12.2, 0, 2_500_000, -50, instant ? 0 : 1.4); }
+  resetView(instant = false) { this.flyToSphere(HOME_CENTRE[0], HOME_CENTRE[1], 0, HOME_RANGE, -HOME_PITCH, instant ? 0 : 1.4); }
 
   private flyToSphere(lon: number, lat: number, h: number, range: number, pitchDeg: number, seconds: number) {
     const sphere = new BoundingSphere(Cartesian3.fromDegrees(lon, lat, h), 1);
@@ -513,6 +519,11 @@ export class CesiumMap {
     this.widget.destroy();
   }
 }
+
+/** Home view: the centre of the Philippines, seen from 2,500 km at 50° down. */
+const HOME_CENTRE = [122, 12.2] as const;
+const HOME_RANGE = 2_500_000;
+const HOME_PITCH = 50;
 
 /** The Philippines, from the backend region outlines (about 4.6–21.1° N, 116.9–126.6° E). */
 const PH_SPAN_NS_M = 1_830_000;

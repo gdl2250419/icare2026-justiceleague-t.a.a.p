@@ -545,11 +545,7 @@
   .map-key__hint { display: none; } /* touch: the tap target speaks for itself; the region card names the region */
 }
 
-/* storm panel: sized by StormSearch to the space above the search box (16 px safe margins);
-   the header rows stay put and only the list scrolls */
-.storm-search__pop { display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; }
-.storm-search__pop > * { flex: none; }
-.storm-search__pop > .storm-search__list { flex: 1 1 auto; min-height: 0; max-height: none; }
+
 
 /* phones: the header stays one row, so nothing below it (key, zoom controls) is covered */
 @media (max-width: 720px) {
@@ -561,3 +557,35 @@
 }
 /* the close button stays at the right end of the bar, with or without the storm chip */
 .storm-bar__row--head .storm-bar__close { margin-left: auto; }
+
+/* ---------- typhoon palette: centred on screen over a dimmed map ---------- */
+.storm-search__trigger { display: flex; align-items: center; text-align: left; cursor: pointer; }
+.storm-search__trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.storm-bar .storm-search__trigger { color: #fff; }
+
+.storm-palette {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; /* safe margin on every edge */
+  background: rgba(6, 12, 44, 0.42); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  animation: palette-fade 0.16s ease-out;
+}
+@keyframes palette-fade { from { opacity: 0; } to { opacity: 1; } }
+.storm-palette .storm-search__pop {
+  position: relative; left: auto; bottom: auto; width: min(560px, 100%); max-height: min(680px, 100%);
+  display: flex; flex-direction: column; overflow: hidden; padding: 12px;
+  animation: palette-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes palette-in { from { opacity: 0; transform: scale(0.97) translateY(6px); } to { opacity: 1; transform: none; } }
+.storm-palette .storm-search__pop > * { flex: none; }
+.storm-palette .storm-search__list { flex: 1 1 auto; min-height: 0; max-height: none; }
+.storm-palette__field { position: relative; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.storm-palette__icon { position: absolute; left: 14px; color: #c3cdf2; pointer-events: none; }
+.storm-palette .storm-palette__input {
+  flex: 1; min-width: 0; min-height: 48px; padding: 0 14px 0 42px; border-radius: 14px; -webkit-appearance: none; appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(10, 18, 54, 0.6); color: #fff; font: 600 1rem var(--font); outline: none;
+}
+.storm-palette .storm-palette__input::placeholder { color: #aab6e2; font-weight: 500; }
+.storm-palette .storm-palette__input:focus { border-color: rgba(255, 255, 255, 0.6); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14); }
+.storm-palette .storm-palette__input::-webkit-search-cancel-button { display: none; }
+.storm-palette__close { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.08); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.storm-palette__close:hover { background: rgba(255, 255, 255, 0.18); }
+@media (prefers-reduced-motion: reduce) { .storm-palette, .storm-palette .storm-search__pop { animation: none; } }
