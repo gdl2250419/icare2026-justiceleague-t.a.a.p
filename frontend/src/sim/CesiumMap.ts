@@ -8,8 +8,8 @@
  *   basemap asset), exaggerated ×16 so relief reads at national scale. Shaded relief and contours
  *   are painted per tile at the zoom the camera needs (topoTiles.ts). The backend's region
  *   outlines double as the land mask that hides sea artefacts in the coarse elevation data.
- * - Labels are HTML (crisp, in the app's typeface), shown only for the hovered, selected or storm-reached
- *   regions, and decluttered so they never overlap.
+ * - At rest the map is plain terrain with one dot per region (class colour). Hovering paints that region
+ *   and shows a pill; the selected and storm-reached regions get full labels. Labels never overlap.
  *
  * Jakob's Law: Google-Maps-style gestures. Left-drag moves, scroll zooms, right-drag (or
  * Ctrl/Shift+drag) tilts. Fitts's Law: the whole region area is the hover/click target.
@@ -26,7 +26,7 @@ import 'cesium/Build/Cesium/Widgets/widgets.css';
 import type { RegionsResponse, StormResponse } from '../api/contract.gen';
 import { CLASS_STYLE, fmtScore, type RegionView } from '../api/model';
 import { loadHeightfield, type Heightfield } from './terrain';
-import { DEEP_SEA, DEG_M, FieldSource, highlightPainter, paintContours, paintedImagery, paintRelief, priorityPainter } from './topoTiles';
+import { DEEP_SEA, DEG_M, FieldSource, highlightPainter, paintContours, paintedImagery, paintRelief } from './topoTiles';
 import { buildRegionGrid, type RegionGrid } from './regionGrid';
 import { StormLayer } from './stormLayer';
 
@@ -46,7 +46,6 @@ export class CesiumMap {
   private handler: ScreenSpaceEventHandler;
   private contours?: ImageryLayer;
   private relief?: ImageryLayer;
-  private priority?: ImageryLayer;
   private tip: HTMLDivElement;
   private savedView: { position: Cartesian3; direction: Cartesian3; up: Cartesian3 } | null = null;
   private highlights = new Map<string, ImageryLayer>();
@@ -113,7 +112,7 @@ export class CesiumMap {
 
     const canvas = this.widget.canvas;
     canvas.tabIndex = 0;
-    canvas.setAttribute('aria-label', 'Interactive 3D map of the 18 regions coloured by priority class. Drag to move, right-drag to tilt, scroll to zoom, arrow keys to move. The same data is in the Priorities table.');
+    canvas.setAttribute('aria-label', 'Interactive 3D map with one dot per region, coloured by priority class; hover a region to show its area. Drag to move, right-drag to tilt, scroll to zoom, arrow keys to move. The same data is in the Priorities table.');
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.onContextLost?.(); });
     const userMove = () => { this.widget.camera.cancelFlight(); this.onUserMove?.(); };
     canvas.addEventListener('pointerdown', userMove);
@@ -175,9 +174,8 @@ export class CesiumMap {
       });
       this.relief = new ImageryLayer(paintedImagery(fields, paintRelief, DATA));
       this.widget.imageryLayers.add(this.relief);
-      const colors = this.grid.ids.map((id) => CLASS_STYLE[this.view.get(id)?.priority.priority_classification ?? 'Unclassified'].color);
-      this.priority = new ImageryLayer(paintedImagery(fields, priorityPainter(this.grid, colors), DATA));
-      this.widget.imageryLayers.add(this.priority);
+      // No class-colour fill at rest: the map stays plain terrain with one dot per region. A region's
+      // area is painted only while it is hovered or selected (highlight layer in applyRegion).
       this.contours = new ImageryLayer(paintedImagery(fields, paintContours, DATA));
       this.widget.imageryLayers.add(this.contours);
       for (const [id, l] of this.labels) {
@@ -226,28 +224,42 @@ export class CesiumMap {
     this.labelLayer.classList.toggle('is-hovering', !!tipRect);
     const want = new Set<string>();
     const tmp = new Cartesian2();
-    // Progressive disclosure: at rest the map shows only the map. A region is named only when it is
-    // hovered (the hover pill), selected, or reached by the storm being replayed.
+    // Progressive disclosure: at rest every region is only a dot in its class colour. The hovered region
+    // gets the hover pill; the selected region and regions the replayed storm reaches get a full label.
     const small = vw < 720;
     const GAP = small ? 6 : 10; // breathing room between pills
-    for (const r of order) {
-      if (r.psgc === this.hoverRegion) continue; // the hover pill already names it
-      if (r.psgc !== active && !this.stormHits.has(r.psgc)) continue;
-      const l = this.labels.get(r.psgc);
-      if (!l) continue;
-      if (Cartesian3.dot(Cartesian3.subtract(cam, l.pos, new Cartesian3()), l.pos) < 0) continue;
-      const s = SceneTransforms.worldToWindowCoordinates(scene, l.pos, tmp);
-      if (!s) continue;
-      if (!l.el.isConnected) { this.labelLayer.appendChild(l.el); l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }
-      const tries: [number, number][] = [[s.x - l.w / 2, s.y - l.h / 2], [s.x - l.w / 2, s.y - l.h - 10], [s.x - l.w / 2, s.y + 10]];
-      for (const t of tries) { t[0] = Math.max(4, Math.min(vw - l.w - 4, t[0])); t[1] = Math.max(4, Math.min(vh - l.h - 4, t[1])); }
-      const spot = tries.find(([x, y]) => !placed.some(([px, py, pw, ph]) => x < px + pw + GAP && x + l.w + GAP > px && y < py + ph + GAP && y + l.h + GAP > py));
-      if (!spot) continue;
-      placed.push([spot[0], spot[1], l.w, l.h]);
-      want.add(r.psgc);
-      l.el.style.transform = `translate3d(${Math.round(spot[0])}px, ${Math.round(spot[1])}px, 0)`;
-      l.el.classList.toggle('is-focus', r.psgc === active);
-      l.el.classList.toggle('is-storm', this.stormHits.has(r.psgc));
+    const DOT = 12;
+    const full = (id: string) => id !== this.hoverRegion && (id === active || this.stormHits.has(id));
+    const visible = (l: { pos: Cartesian3 }) => Cartesian3.dot(Cartesian3.subtract(cam, l.pos, new Cartesian3()), l.pos) >= 0;
+    const overlaps = (x: number, y: number, w: number, hh: number, gap: number) =>
+      placed.some(([px, py, pw, ph]) => x < px + pw + gap && x + w + gap > px && y < py + ph + gap && y + hh + gap > py);
+    // full labels first (they win collisions), then the dots
+    for (const pass of [true, false]) {
+      for (const r of order) {
+        if (full(r.psgc) !== pass) continue;
+        const l = this.labels.get(r.psgc);
+        if (!l || !visible(l)) continue;
+        const s = SceneTransforms.worldToWindowCoordinates(scene, l.pos, tmp);
+        if (!s) continue;
+        if (!l.el.isConnected) this.labelLayer.appendChild(l.el);
+        l.el.classList.toggle('is-dot', !pass);
+        l.el.classList.toggle('is-focus', pass && r.psgc === active);
+        l.el.classList.toggle('is-storm', pass && this.stormHits.has(r.psgc));
+        let spot: [number, number] | undefined;
+        if (pass) {
+          const w = l.el.offsetWidth, hh = l.el.offsetHeight;
+          const tries: [number, number][] = [[s.x - w / 2, s.y - hh / 2], [s.x - w / 2, s.y - hh - 10], [s.x - w / 2, s.y + 10]];
+          for (const t of tries) { t[0] = Math.max(4, Math.min(vw - w - 4, t[0])); t[1] = Math.max(4, Math.min(vh - hh - 4, t[1])); }
+          spot = tries.find(([x, y]) => !overlaps(x, y, w, hh, GAP));
+          if (spot) placed.push([spot[0], spot[1], w, hh]);
+        } else {
+          const x = s.x - DOT / 2, y = s.y - DOT / 2;
+          if (!overlaps(x, y, DOT, DOT, 0)) spot = [x, y]; // a dot never sits under a pill
+        }
+        if (!spot) { l.el.remove(); continue; }
+        want.add(r.psgc);
+        l.el.style.transform = `translate3d(${Math.round(spot[0])}px, ${Math.round(spot[1])}px, 0)`;
+      }
     }
     for (const [id, l] of this.labels) if (!want.has(id) && l.el.isConnected) l.el.remove();
   };
@@ -271,7 +283,7 @@ export class CesiumMap {
   private applyRegion() {
     const region = this.activeRegion;
     // Von Restorff: the rest of the map steps back so the active region stands out
-    for (const l of [this.relief, this.priority]) if (l) { l.brightness = region ? DIM.brightness : 1; l.saturation = region ? DIM.saturation : 1; }
+    if (this.relief) { const l = this.relief; l.brightness = region ? DIM.brightness : 1; l.saturation = region ? DIM.saturation : 1; }
     const sea = region ? DIM_SEA : SEA_COLOR;
     this.widget.scene.globe.baseColor = sea;
     this.widget.scene.backgroundColor = sea;

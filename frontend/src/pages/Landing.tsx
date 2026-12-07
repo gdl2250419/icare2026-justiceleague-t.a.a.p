@@ -229,7 +229,7 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
             ))}
           </ul>
           <p className="map-key__hint">
-            {state.stale ? 'Backend not answering · last data shown' : 'Click a region to see why it ranks there'}
+            {state.stale ? 'Backend not answering · last data shown' : 'Hover the map to see a region · click it for details'}
           </p>
         </section>
       )}

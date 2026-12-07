@@ -156,32 +156,6 @@ export const paintContours: Painter = (img, f) => {
   }
 };
 
-/**
- * Priority layer: every region tinted with its backend class colour, relief still visible beneath.
- * Pixels between two regions (-2 in the grid) are drawn as thin white borders.
- */
-export function priorityPainter(grid: RegionGrid, colors: string[]): Painter {
-  const rgb = colors.map(hexRgb);
-  return (img, f) => {
-    const d = img.data, b = f.b;
-    const dLon = (b.east - b.west) / S, dLat = (b.north - b.south) / S;
-    for (let y = 0; y < S; y++) {
-      const lat = b.north - (y + 0.5) * dLat;
-      for (let x = 0; x < S; x++) {
-        const i = y * S + x, a = f.a[i];
-        if (a <= 0.02) continue;
-        const k = grid.at(b.west + (x + 0.5) * dLon, lat);
-        const o = i * 4;
-        if (k === -2) { d[o] = 255; d[o + 1] = 255; d[o + 2] = 255; d[o + 3] = 200 * a; continue; }
-        if (k < 0) continue;
-        const s = 0.62 + 0.55 * f.shade[i], c = rgb[k];
-        d[o] = Math.min(255, c[0] * s); d[o + 1] = Math.min(255, c[1] * s); d[o + 2] = Math.min(255, c[2] * s);
-        d[o + 3] = 170 * a;
-      }
-    }
-  };
-}
-
 /** Highlight for one region (Von Restorff): its own colour at full strength and a bright outline. */
 export function highlightPainter(grid: RegionGrid, k: number, color: string): { paint: Painter; bounds: Bounds } {
   const c = hexRgb(color);
