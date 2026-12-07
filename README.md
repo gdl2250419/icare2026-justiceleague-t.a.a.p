@@ -527,4 +527,4 @@ Our code is under the [MIT License](LICENSE.md). Datasets remain under the terms
 
 ## 9. Video Pitch Presentation Link
 
-<!-- TODO: add the unlisted YouTube link (5 minutes maximum) -->
+youtube.com/watch?v=UNIW654xE_Y
