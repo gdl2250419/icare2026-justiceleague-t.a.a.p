@@ -19,9 +19,9 @@
   --line: rgba(16, 24, 40, 0.08);
   --line-strong: rgba(16, 24, 40, 0.14);
   /* frosted glass: translucent white over a blurred colour wash; opaque enough that text keeps AA contrast */
-  --glass: rgba(255, 255, 255, 0.55);
-  --glass-strong: rgba(255, 255, 255, 0.72);
-  --glass-edge: rgba(255, 255, 255, 0.8);
+  --glass: rgba(255, 255, 255, 0.36);
+  --glass-strong: rgba(255, 255, 255, 0.55);
+  --glass-edge: rgba(255, 255, 255, 0.9);
   --glass-blur: blur(26px) saturate(1.7);
   --glass-hover: rgba(16, 24, 40, 0.04);
   /* ink. All text colours pass WCAG AA on --surface and --bg */
@@ -199,9 +199,9 @@ main { max-width: var(--maxw); margin: 0 auto; padding: var(--s5) var(--s5) var(
 
 /* Solid class-coloured card: opaque, flat colour, the class's own text colour (contrast set in model.ts). */
 .kpi--solid {
-  /* coloured glass: the class colour at 86% (a flat tint, no gradient), frosted, with a bright rim
+  /* coloured glass: the class colour at 72% (white text on High keeps 4.7:1) (a flat tint, no gradient), frosted, with a bright rim
      and a soft inner glow so it reads as glass rather than paint */
-  background: color-mix(in srgb, var(--tone) 86%, transparent); color: var(--tone-ink);
+  background: color-mix(in srgb, var(--tone) 72%, transparent); color: var(--tone-ink);
   border: 1px solid color-mix(in srgb, #fff 38%, transparent);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   box-shadow:
@@ -212,7 +212,7 @@ main { max-width: var(--maxw); margin: 0 auto; padding: var(--s5) var(--s5) var(
     0 18px 36px -22px color-mix(in srgb, var(--tone) 80%, #000);
 }
 .kpi--solid .kpi__label, .kpi--solid .kpi__note { color: inherit; }
-.kpi--solid .kpi__note { opacity: 0.85; }
+.kpi--solid .kpi__note { opacity: 0.92; }
 .kpi--solid .dots i { background: color-mix(in srgb, currentColor 24%, transparent); }
 /* narrower: High takes the first row, the rest keep stepping down beneath it */
 @media (max-width: 1100px) {
