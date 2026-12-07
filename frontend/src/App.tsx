@@ -8,6 +8,7 @@ import Region from './pages/Region';
 import Funding from './pages/Funding';
 import Summary from './pages/Summary';
 import Method from './pages/Method';
+import { BRAND } from './brand';
 
 /*
  * Navigation. Hick's Law + Miller's Law: three primary destinations and two secondary ones.
@@ -28,7 +29,7 @@ const TITLES: Record<Route['page'], string> = { home: 'Map', priorities: 'Priori
 
 export default function App() {
   const route = useRoute();
-  useEffect(() => { document.title = `${TITLES[route.page]} · Typhoon Priority Explorer`; }, [route.page]);
+  useEffect(() => { document.title = `${TITLES[route.page]} · ${BRAND.short}`; }, [route.page]);
 
   // The landing page is a full-screen map with its own minimal chrome (no dashboard header).
   if (route.page === 'home') return <Landing storm={route.storm} />;
@@ -38,11 +39,11 @@ export default function App() {
       <a className="skip-link" href="#main">Skip to content</a>
       <header className="app-header no-print">
         <div className="app-header__inner">
-          <a className="brand" href={href({ page: 'home' })} aria-label="Typhoon Priority Explorer home (map)">
+          <a className="brand" href={href({ page: 'home' })} aria-label={`${BRAND.short} home (map)`}>
             <span className="brand__mark" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 18 18"><circle cx="6" cy="9" r="4.5" fill="none" stroke="#fff" strokeWidth="1.6" /><circle cx="12" cy="9" r="4.5" fill="none" stroke="#7fd3c8" strokeWidth="1.6" /></svg>
             </span>
-            <span>Typhoon Priority Explorer<small>18 regions · hazard, exposure, vulnerability, damage</small></span>
+            <span>{BRAND.short}<small>{BRAND.name}</small></span>
           </a>
           <nav className="nav" aria-label="Main">
             {PRIMARY.map((n) => <a key={n.label} href={href(n.route)} aria-current={route.page === n.route.page ? 'page' : undefined}>{n.label}</a>)}

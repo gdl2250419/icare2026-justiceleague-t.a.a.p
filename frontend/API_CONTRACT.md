@@ -1,4 +1,4 @@
-# API contract: Typhoon Priority Explorer
+# API contract: TAAAP
 
 The front end reads **only** these endpoints. They are served by `api/server.py` (Python standard library), which returns the backend's own output files **byte for byte**: it never recomputes, rounds, renames or fills in a value. The backend is the source of truth for every field's name, type and meaning.
 

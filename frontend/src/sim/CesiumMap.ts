@@ -312,14 +312,32 @@ export class CesiumMap {
     this.placeLabels();
   }
 
-  /** Region under a screen position, from the backend's outlines. */
+  /**
+   * Region under a screen position, from the backend's outlines. Fitts's Law: narrow islands (Palawan
+   * is only a few pixels wide at national zoom), small islands and the thin gaps between regions get a
+   * forgiving target: on sea, the nearest region within HOVER_SLOP_PX screen pixels counts.
+   */
   private regionAt(pos: Cartesian2): string | null {
+    const scene = this.widget.scene;
     const ray = this.widget.camera.getPickRay(pos);
-    const hit = ray && this.widget.scene.globe.pick(ray, this.widget.scene);
+    const hit = ray && scene.globe.pick(ray, scene);
     if (!hit) return null;
     const c = Cartographic.fromCartesian(hit);
-    const k = this.grid.at(CMath.toDegrees(c.longitude), CMath.toDegrees(c.latitude));
-    return k >= 0 ? this.grid.ids[k] : null;
+    const lon = CMath.toDegrees(c.longitude), lat = CMath.toDegrees(c.latitude);
+    const k = this.grid.at(lon, lat);
+    if (k >= 0) return this.grid.ids[k];
+    // metres per screen pixel at the picked point, then search rings outward in degrees
+    const mpp = this.widget.camera.getPixelSize(new BoundingSphere(hit, 0), scene.drawingBufferWidth, scene.drawingBufferHeight) * (scene.drawingBufferWidth / this.widget.canvas.clientWidth);
+    const dLat = mpp / 111_320, dLon = dLat / Math.max(0.2, Math.cos(c.latitude));
+    for (let r = 2; r <= HOVER_SLOP_PX; r += 2) {
+      const steps = Math.max(8, Math.round(r * 1.6));
+      for (let i = 0; i < steps; i++) {
+        const t = (i / steps) * Math.PI * 2;
+        const j = this.grid.at(lon + Math.cos(t) * r * dLon, lat + Math.sin(t) * r * dLat);
+        if (j >= 0) return this.grid.ids[j];
+      }
+    }
+    return null;
   }
 
   private setHover(psgc: string | null, pos: Cartesian2 | null) {
@@ -467,6 +485,8 @@ export class CesiumMap {
 const DIM = { brightness: 0.62, saturation: 0.55 };
 const SEA_COLOR = Color.fromCssColorString(DEEP_SEA);
 const FADE_MS = 240;
+/** How far (screen px) from a coast the pointer may be and still pick that region. */
+const HOVER_SLOP_PX = 12;
 /** DEEP_SEA after Cesium's imagery brightness then saturation, as applied to the relief layer, so no dark rectangle shows. */
 function seaAt(brightness: number, saturation: number) {
   const r = SEA_COLOR.red * brightness, g = SEA_COLOR.green * brightness, b = SEA_COLOR.blue * brightness;
