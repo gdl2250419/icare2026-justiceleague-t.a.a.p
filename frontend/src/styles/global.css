@@ -168,11 +168,8 @@ main { max-width: var(--maxw); margin: 0 auto; padding: var(--s5) var(--s5) var(
 .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .grid-main { grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); }
-/* hero row: the insight card beside the headline numbers */
-.grid-hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: stretch; }
-.grid-hero > .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 1100px) { .grid-main, .grid-3, .grid-2, .grid-hero { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 560px) { .grid-4 { grid-template-columns: 1fr; } .grid-hero > .grid { gap: var(--s3); } .grid-hero .card.kpi { padding: var(--s4); } html { font-size: 16px; } main { padding: var(--s4) var(--s4) var(--s7); } }
+@media (max-width: 1100px) { .grid-main, .grid-3, .grid-2 { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .grid-4 { grid-template-columns: 1fr; } html { font-size: 16px; } main { padding: var(--s4) var(--s4) var(--s7); } }
 
 /* Proximity & Similarity: every panel is the same floating card; controls sit inside the card they affect. */
 .card { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-edge); border-radius: var(--radius-lg); padding: var(--s5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--shadow); min-width: 0; }
@@ -187,6 +184,49 @@ main { max-width: var(--maxw); margin: 0 auto; padding: var(--s5) var(--s5) var(
 /* dot matrix: one dot per region, filled in the class colour for the regions in that class */
 .dots { display: grid; grid-template-columns: repeat(var(--cols, 9), 9px); gap: 5px; margin-top: 12px; }
 .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--surface-3); }
+
+/* Ranked KPI row: the cards step down in width, height and numeral size from the first (most
+   important) to the last. Aligned to the baseline so the steps read as a staircase. */
+.kpi-tiers { display: grid; grid-template-columns: 1.75fr 1.3fr 1fr 0.8fr; gap: var(--s4); align-items: end; margin-top: var(--s5); }
+/* label on top, the number and its dots anchored to the bottom edge, so the staircase lines up */
+.kpi-tiers .kpi { display: flex; flex-direction: column; gap: 6px; }
+.kpi-tiers .kpi__value { margin-top: auto; padding-top: var(--s4); }
+.kpi--xl { min-height: 280px; padding: var(--s6); }
+.kpi--lg { min-height: 236px; }
+.kpi--md { min-height: 200px; }
+.kpi--sm { min-height: 172px; padding: var(--s4) var(--s5); }
+.kpi--xl .kpi__value { font-size: clamp(3.4rem, 5.6vw, 5.2rem); }
+.kpi--lg .kpi__value { font-size: clamp(2.8rem, 4.2vw, 3.8rem); }
+.kpi--md .kpi__value { font-size: clamp(2.3rem, 3.2vw, 2.9rem); }
+.kpi--sm .kpi__value { font-size: clamp(1.9rem, 2.5vw, 2.3rem); }
+.kpi--xl .kpi__label { font-size: 1rem; }
+.kpi--xl .dots { gap: 6px; }
+.kpi--xl .dots i { width: 12px; height: 12px; }
+.kpi--sm .dots { gap: 4px; }
+.kpi--sm .dots i { width: 7px; height: 7px; }
+.kpi--xl .dots, .kpi--lg .dots, .kpi--md .dots, .kpi--sm .dots { grid-template-columns: repeat(var(--cols, 9), auto); justify-content: start; }
+
+/* Solid class-coloured card: opaque, flat colour, the class's own text colour (contrast set in model.ts). */
+.kpi--solid {
+  background: var(--tone); color: var(--tone-ink); border-color: transparent;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 18px 36px -22px color-mix(in srgb, var(--tone) 80%, #000);
+}
+.kpi--solid .kpi__label, .kpi--solid .kpi__note { color: inherit; }
+.kpi--solid .kpi__note { opacity: 0.85; }
+.kpi--solid .dots i { background: color-mix(in srgb, currentColor 24%, transparent); }
+/* narrower: High takes the first row, the rest keep stepping down beneath it */
+@media (max-width: 1100px) {
+  .kpi-tiers { grid-template-columns: 1.4fr 1.1fr 0.85fr; }
+  .kpi--xl { grid-column: 1 / -1; min-height: 220px; }
+}
+/* phones: High, then Moderate, full width; Lower and Unclassified share the last row, Lower wider */
+@media (max-width: 560px) {
+  .kpi-tiers { grid-template-columns: 1.25fr 1fr; gap: var(--s3); }
+  .kpi--lg { grid-column: 1 / -1; min-height: 190px; }
+  .kpi--md { min-height: 170px; }
+  .kpi--sm { min-height: 150px; padding: var(--s4); }
+}
 
 /* ---------- buttons: pills ---------- */
 .btn {

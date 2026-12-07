@@ -14,6 +14,8 @@ import { CLASS_ORDER, CLASS_STYLE, fmtDate, fmtScore, useModel, type RegionView 
 import { BackendState, ClassBadge, Empty, Kpi, PageHead, ScoreBar, SourceBadge, Takeaway } from '../components/ui';
 import { href } from '../state/router';
 
+const TIERS = ['xl', 'lg', 'md', 'sm'] as const;
+
 export default function Priorities() {
   const m = useModel();
   return (
@@ -38,8 +40,6 @@ function Body({ m }: { m: ReturnType<typeof useModel> }) {
   const high = counts['High Priority'];
   return (
     <>
-      {/* Hero row: the insight beside the four class counts (Proximity: the claim next to its evidence). */}
-      <div className="grid grid-hero">
       <Takeaway meta={<>
         <SourceBadge>Model {m.header?.model} · computed {fmtDate(m.header?.at)}</SourceBadge>
         <span>Assessment period {m.regions[0].priority.assessment_period_start.slice(0, 4)}–{m.regions[0].priority.assessment_period_end.slice(0, 4)}</span>
@@ -50,13 +50,16 @@ function Body({ m }: { m: ReturnType<typeof useModel> }) {
         {' '}Use the ranking to decide where to look first, not to allocate funds by formula.
       </Takeaway>
 
-      <div className="grid">
-        {CLASS_ORDER.filter((c) => c !== 'Unclassified' || counts[c].length).map((c) => (
-          <Kpi key={c} label={c} value={counts[c].length}
+      {/* Class counts as a ranked row: card size steps down with priority (size = importance, read
+          before any number), each filled solid in its class colour (Similarity: the same colour as the
+          class badges and score bars). */}
+      <div className="kpi-tiers">
+        {CLASS_ORDER.filter((c) => c !== 'Unclassified' || counts[c].length).map((c, i) => (
+          <Kpi key={c} label={c} value={counts[c].length} tier={TIERS[i]}
+            tone={{ bg: CLASS_STYLE[c].color, ink: CLASS_STYLE[c].ink }}
             note={m.methodology?.thresholds[c] != null ? `score ≥ ${m.methodology.thresholds[c]}` : c === 'Unclassified' ? 'missing factors, no score' : undefined}
-            dots={{ total: m.regions.length, filled: counts[c].length, color: CLASS_STYLE[c].color }} />
+            dots={{ total: m.regions.length, filled: counts[c].length, color: 'currentColor' }} />
         ))}
-      </div>
       </div>
 
       <section className="card" style={{ marginTop: 'var(--s5)' }} aria-labelledby="rank-h">

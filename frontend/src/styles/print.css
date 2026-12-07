@@ -6,7 +6,7 @@
   .no-print, .app-header, .footer, .demo-overlay { display: none !important; }
   main { padding: 0; max-width: none; }
   .card, .takeaway { box-shadow: none; break-inside: avoid; }
-  .card, .note, .state { background: #fff !important; border-color: #ccd; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .card:not(.kpi--solid), .note, .state { background: #fff !important; border-color: #ccd; -webkit-backdrop-filter: none; backdrop-filter: none; }
   body::before { display: none; }
   /* the insight card prints as a plain bordered box: saves ink, stays legible in greyscale */
   .takeaway { background: #fff; color: #101521; border: 2px solid #00317c; }

@@ -89,13 +89,19 @@ export function ScoreBar({ score, thresholds, color, label }: { score: number | 
   );
 }
 
-export function Kpi({ label, value, note, badge, dots }: {
+export function Kpi({ label, value, note, badge, dots, tone, tier }: {
   label: string; value: ReactNode; note?: ReactNode; badge?: ReactNode;
   /** Dot matrix: `total` dots, the first `filled` in `color` (a part of a whole, counted, not estimated). */
   dots?: { total: number; filled: number; color: string };
+  /** Solid fill and text colour (e.g. a priority class); the card is then opaque, not glass. */
+  tone?: { bg: string; ink: string };
+  /** Size step in a ranked row: xl for the most important, sm for the least. */
+  tier?: 'xl' | 'lg' | 'md' | 'sm';
 }) {
+  const cls = ['card', 'kpi', tone && 'kpi--solid', tier && `kpi--${tier}`].filter(Boolean).join(' ');
+  const style = tone ? { ['--tone' as string]: tone.bg, ['--tone-ink' as string]: tone.ink } : undefined;
   return (
-    <div className="card kpi">
+    <div className={cls} style={style}>
       <span className="kpi__label">{label}</span>
       <span className="kpi__value">{value}</span>
       {dots && (
