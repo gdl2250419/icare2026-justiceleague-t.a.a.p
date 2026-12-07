@@ -19,15 +19,15 @@
   --line: rgba(16, 24, 40, 0.08);
   --line-strong: rgba(16, 24, 40, 0.14);
   /* frosted glass: translucent white over a blurred colour wash; opaque enough that text keeps AA contrast */
-  --glass: rgba(255, 255, 255, 0.58);
-  --glass-strong: rgba(255, 255, 255, 0.78);
-  --glass-edge: rgba(255, 255, 255, 0.75);
-  --glass-blur: blur(22px) saturate(1.6);
+  --glass: rgba(255, 255, 255, 0.42);
+  --glass-strong: rgba(255, 255, 255, 0.62);
+  --glass-edge: rgba(255, 255, 255, 0.8);
+  --glass-blur: blur(26px) saturate(1.7);
   --glass-hover: rgba(16, 24, 40, 0.04);
   /* ink. All text colours pass WCAG AA on --surface and --bg */
   --ink: #101521;          /* 17:1 */
   --ink-2: #3d4454;        /* 9.6:1 */
-  --muted: #5d6475;        /* 5.9:1 */
+  --muted: #525a6a;        /* 6.9:1 on white; 4.9:1 on glass over the strongest wash */
   --faint: #8a90a0;        /* decorative labels only (axis ticks) */
   /* brand: TAAAP logo blue, a brighter working blue, and the teal from the mark */
   --brand: #00317c;
