@@ -25,6 +25,8 @@ With the app, you can:
 
 > **What the score is not.** It is not a weather forecast or a probability. It compares regions using past and current data, to support planning between storms. During a storm, follow PAGASA and your local disaster office.
 
+**Where we want to take it.** We hope to make the app predictive, so it can show risk scores for an upcoming tropical cyclone before it arrives. We can't do that yet because we don't have a live PAGASA forecast feed. See [Our goal: risk scores for upcoming cyclones](#our-goal-risk-scores-for-upcoming-cyclones).
+
 ## 2. Team Members
 
 <!-- TODO: add team members -->
@@ -146,6 +148,8 @@ Full details are in [docs/TYPHOON_RISK_MODEL.md](docs/TYPHOON_RISK_MODEL.md).
 
 ## 6. Insights and Analyses
 
+This section has our main findings and policy recommendations. The full analysis is in our [policy brief](docs/POLICY_BRIEF.md).
+
 ### Results
 
 | Rank | Region | Risk score | Class | Hazard | Exposure | Vulnerability | Past damage |
@@ -177,21 +181,63 @@ A 0 means the lowest among the regions compared, not zero risk.
 2. **Regions with similar scores can need different things.** CALABARZON (58.4) and Western Visayas (56.3) are close, but CALABARZON's score comes mostly from how many families live near typhoon paths, and Western Visayas' from past housing damage.
 3. **A lower typhoon score doesn't mean a region is well off.** BARMM and Zamboanga Peninsula have the two highest vulnerability scores. They score lower overall because fewer and weaker storms reach them, but a rare strong storm could hit hard.
 4. **The two most exposed regions have some of the lowest local disaster funds per family.** CALABARZON and Central Luzon were in the lowest third of regions every year from 2018 to 2025. In 2025, they had about ₱1,800 per family, against ₱3,371 in CAR. This describes local government budgets only. It does not show whether the funds are enough.
+5. **Local governments reported spending about half of their disaster funds.** From 2023 to 2025, they budgeted ₱166.6 billion and reported spending ₱81.6 billion (49%). For the 70% part, which covers prevention and preparedness as well as response and recovery, the rate was 55%. Of 1,723 local governments, 396 spent less than half of that part.
+6. **National disaster releases go mostly to recovery.** From 2020 to 2025, ₱43.8 billion was released outside Quick Response Fund top-ups. From the stated purposes, 70% was for recovery and 2.6% for preparedness.
 
-### What this suggests
+### Policy recommendations
 
-- **Start with Bicol and Eastern Visayas** when scheduling preparedness reviews, stocking relief goods and strengthening homes before the typhoon season.
-- **Match support to the factor behind the score**, not just the rank.
-- **Review local disaster funds alongside exposure**, starting with CALABARZON and Central Luzon.
-- **Publish better data.** Regional figures on evacuation space, responders and equipment would let the score include preparedness. Complete damage data for NIR would let it be scored.
+| # | Recommendation | Who | Based on |
+|---:|---|---|---|
+| 1 | **Use regional risk profiles in pre-disaster risk assessments**, which RA 12287 requires before declaring a state of imminent disaster. Pilot in Bicol and Eastern Visayas | NDRRMC, OCD, regional councils | Findings 1–3 |
+| 2 | **Turn unspent local funds into ready-to-use early action plans.** RA 12287 lets local governments use their disaster trust funds for this | Local governments, DILG, OCD | Findings 1, 5 |
+| 3 | **Publish a yearly, plain-language report on local disaster funds**, with trust fund balances and reasons for unspent money. Offer technical help before penalties | BLGF, DILG, COA | Finding 5 |
+| 4 | **Match support to the factor behind the risk**, starting with the evacuation centre priority list under RA 12076 | NDRRMC, DPWH, DHSUD, DSWD | Findings 2–4 |
+| 5 | **Make national releases traceable** by hazard, storm, region and phase, and report preparedness separately | DBM, NDRRMC | Finding 6 |
+| 6 | **Open the data needed for early warning:** a machine-readable forecast feed, evacuation capacity and municipal damage records | PAGASA, OCD, DSWD, PSA | Data gaps |
+
+The [policy brief](docs/POLICY_BRIEF.md#4-policy-recommendations) gives the reason, first step and measures of progress.
 
 ### Limits to keep in mind
 
 - **Past damage is the weakest factor.** Many municipality records in the 2006–2020 data have no damage reported, and these add nothing to the total, so damage may be understated. Reporting is especially thin in Zamboanga Peninsula, SOCCSKSARGEN and NCR.
 - **Some major storms are missing from past damage:** Odette (2021), Egay (2023), Kristine (2024) and all 2025 storms. They still count in storm frequency, strength and exposure.
 - **Classes near a cutoff can change with the method.** With a different scaling method, both High Priority regions became Moderate, though they stayed in the top two.
+- **Unspent funds are not necessarily misused or lost.** They can move to a trust fund and be used later, and our data does not show those balances. Local figures are self-reported, and 2025 is preliminary.
 - **Most 2025 storm tracks are provisional** and may be revised by the source.
 - **Regional scores hide local differences.** A low-scoring region can still have high-risk towns.
+
+### Our goal: risk scores for upcoming cyclones
+
+Today, the score shows which regions are most at risk **in general**, based on past storms and current conditions. Our next goal is to show which regions are most at risk **from a specific cyclone that is on its way**.
+
+**What is stopping us.** A predictive score needs live forecasts of a cyclone's path, strength, size and rainfall. The publicly available PAGASA data we could access did not include a live forecast feed that our app can read, and the hackathon rules don't allow intrusive scraping. We chose not to simulate forecasts and present them as real.
+
+**How it would work.** With a forecast feed, we would:
+
+1. Replace the past-storm hazard figures with the cyclone's forecast path, wind and rainfall.
+2. Estimate how many families are near the forecast path.
+3. Combine this with the poverty, housing and past damage data we already have.
+4. Update the scores with every new forecast, and show how uncertain they are.
+5. Test the method on past storms, comparing predicted risk with recorded damage, before anyone relies on it.
+
+**How it could help governments and policymakers prepare a region:**
+
+| Area | How a predictive score could help |
+|---|---|
+| **Budget** | Show where to ready Quick Response Funds and plan emergency purchases before landfall |
+| **Relief goods** | Guide where to place food, water, medicine and shelter kits while roads and ports are still open |
+| **Evacuation** | Show where to open evacuation centres first, and roughly how many families may need space |
+| **People and equipment** | Help decide where to send rescue teams, medical staff, boats, generators and heavy equipment |
+| **Early cash support** | Help time cash aid for poor families so they can prepare before the storm |
+| **Housing** | Point to areas with many weak homes that may need early evacuation or repair materials |
+| **Health services** | Give hospitals time to stock supplies, secure backup power and plan patient transfers |
+| **Farming and fishing** | Support advice on early harvest, moving livestock and securing boats |
+| **Schools and transport** | Inform decisions on class suspensions, and on ferry and road closures |
+| **Power, water and communications** | Help utilities position repair crews and backup equipment |
+| **Coordination** | Give national agencies, local governments and aid groups the same list of priorities |
+| **Accountability** | Keep a record of predicted risk, to compare later with the action taken and the damage recorded |
+
+The score would support these decisions, not make them. PAGASA would remain the official source of forecasts and warnings.
 
 ## 7. Setup and Installation Guide
 
@@ -291,7 +337,7 @@ From the [ICARE 2026 Open Data Repository](https://github.com/ncpag-gritlabs-upd
 |---|---|---|
 | Philippine Statistics Authority (PSA), poverty incidence, 2018–2023 | Poverty (C1); number of families (B1 and funds per family) | [`subnational_poverty_incidence_2018_2023`](data/PSA/Poverty/Poverty_Thresholds_Incidence/) |
 | PSA, number of poor families, 2018–2023 | Number of families (B1 and funds per family) | [`subnational_poverty_magnitudes_2018_2023`](data/PSA/Poverty/Poverty_Magnitudes/) |
-| Bureau of Local Government Finance (BLGF), Local Disaster Risk Reduction and Management Fund, 2018–2025 | Funding comparison only, not the score. 2025 figures are preliminary | [`lgu_ldrrmf_2018_2025`](data/LGF/LDRRMF/) |
+| Bureau of Local Government Finance (BLGF), Local Disaster Risk Reduction and Management Fund, 2018–2025 | Funding comparison and spending analysis only, not the score. 2025 figures are preliminary | [`lgu_ldrrmf_2018_2025`](data/LGF/LDRRMF/) |
 
 - Philippine Statistics Authority. *Official poverty statistics of the Philippines, 2018–2023* [Data set]. OpenSTAT. https://openstat.psa.gov.ph
 - Bureau of Local Government Finance. *Local Disaster Risk Reduction and Management Fund, FY 2018–2025* [Data set]. https://blgf.gov.ph/lgu-fiscal-data/
