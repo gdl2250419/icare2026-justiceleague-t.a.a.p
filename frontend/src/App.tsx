@@ -40,9 +40,7 @@ export default function App() {
       <header className="app-header no-print">
         <div className="app-header__inner">
           <a className="brand" href={href({ page: 'home' })} aria-label={`${BRAND.short} home (map)`}>
-            <span className="brand__mark" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 18 18"><circle cx="6" cy="9" r="4.5" fill="none" stroke="#fff" strokeWidth="1.6" /><circle cx="12" cy="9" r="4.5" fill="none" stroke="#7fd3c8" strokeWidth="1.6" /></svg>
-            </span>
+            <span className="brand__mark" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}brand/taaap-mark.png`} alt="" width="22" height="22" /></span>
             <span>{BRAND.short}<small>{BRAND.name}</small></span>
           </a>
           <nav className="nav" aria-label="Main">

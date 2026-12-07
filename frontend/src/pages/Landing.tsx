@@ -184,9 +184,7 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
 
       <header className="landing__top">
         <a className="landing__brand" href={href({ page: 'home' })} aria-label={`${BRAND.short} home`}>
-          <span className="landing__mark" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 18 18"><circle cx="6" cy="9" r="4.5" fill="none" stroke="#fff" strokeWidth="1.6" /><circle cx="12" cy="9" r="4.5" fill="none" stroke="#7fd3c8" strokeWidth="1.6" /></svg>
-          </span>
+          <span className="landing__mark" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}brand/taaap-mark.png`} alt="" width="26" height="26" /></span>
           <span>{BRAND.short}</span>
         </a>
         <nav className="landing__links" aria-label="Landing">
@@ -202,6 +200,7 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
 
       {phase === 'intro' && (
         <section className="landing__intro" aria-labelledby="landing-title">
+          <img className="landing__logo" src={`${import.meta.env.BASE_URL}brand/taaap-mark.png`} alt="" width="96" height="96" />
           <p className="landing__eyebrow">{BRAND.name}</p>
           <h1 id="landing-title">{BRAND.short}</h1>
           <p className="landing__tagline">{BRAND.tagline}</p>

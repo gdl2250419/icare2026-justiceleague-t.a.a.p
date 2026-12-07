@@ -46,7 +46,9 @@
   /* 4-pt spacing scale */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
 
-  --font: 'Inter Variable', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  /* brand type: Matterhorn for body text, Codec Pro for headings; Inter until the font files are added (src/fonts.ts) */
+  --font: 'Matterhorn', 'Inter Variable', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Codec Pro', 'Matterhorn', 'Inter Variable', 'Inter', 'Segoe UI', system-ui, sans-serif;
   --maxw: 1360px;
   color-scheme: light;
 }
@@ -62,7 +64,8 @@ body {
   -webkit-font-smoothing: antialiased;
   font-feature-settings: 'tnum' 1, 'cv11' 1; /* tabular numbers line up in tables */
 }
-h1, h2, h3, h4 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
+h1, h2, h3, h4 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; font-family: var(--font-heading); }
+.brand, .landing__brand, .kpi__value { font-family: var(--font-heading); }
 h1 { font-size: clamp(1.6rem, 2.4vw, 2.3rem); font-weight: 700; }
 h2 { font-size: 1.35rem; font-weight: 650; }
 h3 { font-size: 1.05rem; font-weight: 650; }
@@ -258,3 +261,7 @@ tbody tr:hover { background: var(--surface-2); }
 .storm-list__cat { grid-row: 1 / span 2; display: inline-grid; place-items: center; min-width: 40px; height: 26px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; color: #0f1b2d; }
 table.corr td, table.corr th { padding: 4px 6px; text-align: center; font-size: 0.78rem; }
 details > summary { cursor: pointer; color: var(--brand-2); font-weight: 600; min-height: 32px; }
+
+/* Brand fonts installed on this computer are used directly; no network request, no error if absent. */
+@font-face { font-family: 'Matterhorn'; font-weight: 100 900; src: local('Matterhorn'), local('Matterhorn Regular'), local('Matterhorn-Regular'); }
+@font-face { font-family: 'Codec Pro'; font-weight: 100 900; src: local('Codec Pro'), local('CodecPro'), local('Codec Pro Bold'), local('CodecPro-Bold'); }
