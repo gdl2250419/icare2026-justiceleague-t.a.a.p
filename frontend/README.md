@@ -1,8 +1,10 @@
-# Typhoon Priority Explorer (front end)
+# TAAAP: Typhoon Alert and Adaptive Action Platform (front end)
+
+*Tap to Check. Tap to Protect.*
 
 A decision-support dashboard over the backend's **Philippine Regional Typhoon Risk and Priority Assessment** (model v3.0.0, 18 regions). Every number, class, ranking, caveat and storm track on screen comes from the backend API. The front end holds **no data of its own**: if the backend does not answer, the page says so and shows nothing in its place.
 
-How to run the full stack, the architecture and the data contract are in the root [README](../README.md#-typhoon-priority-explorer-run-the-app) and in [API_CONTRACT.md](API_CONTRACT.md).
+How to run the full stack, the architecture and the data contract are in the root [README](../README.md#-taaap-typhoon-alert-and-adaptive-action-platform-run-the-app) and in [API_CONTRACT.md](API_CONTRACT.md).
 
 ## Run only the front end
 

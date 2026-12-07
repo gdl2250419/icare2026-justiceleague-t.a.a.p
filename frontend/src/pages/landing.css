@@ -69,7 +69,7 @@
 
 @media (max-width: 720px) {
   .landing__top { padding: 12px 14px; }
-  .landing__brand span:last-child { display: none; }
+  .landing__brand { font-size: 0.98rem; }
   .landing__link { padding: 0 10px; font-size: 0.82rem; }
   .landing .map-nav { bottom: auto; top: 140px; right: 12px; }
   .landing__links { gap: 2px; }
@@ -513,3 +513,9 @@
 .globe-label.is-dot { padding: 0; gap: 0; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .globe-label.is-dot span, .globe-label.is-dot b { display: none; }
 .globe-label.is-dot i { width: 12px; height: 12px; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95), 0 2px 6px rgba(4, 10, 40, 0.5); }
+
+/* brand: the acronym is the headline, the full name sits above it, the tagline below */
+.landing__eyebrow { letter-spacing: 0.22em; }
+.landing__intro h1 { letter-spacing: 0.04em; }
+.landing__tagline { margin: 10px 0 0; font-size: clamp(1.1rem, 1.8vw, 1.45rem); font-weight: 650; color: #7fd3c8; letter-spacing: 0.01em; }
+@media (max-width: 720px) { .landing__eyebrow { font-size: 0.7rem; letter-spacing: 0.16em; } }

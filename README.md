@@ -5,7 +5,7 @@ Welcome to the official open data repository for the **ICARE 2026 Policy Hackath
 
 ---
 
-## 🌀 Typhoon Priority Explorer: run the app
+## 🌀 TAAAP (Typhoon Alert and Adaptive Action Platform): run the app
 
 Our entry has three parts:
 

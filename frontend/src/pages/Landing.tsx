@@ -24,6 +24,7 @@ import { MapNav } from '../components/MapChrome';
 import { StormSearch } from '../components/StormSearch';
 import { frameAt } from '../sim/stormLayer';
 import type { CesiumMap } from '../sim/CesiumMap';
+import { BRAND } from '../brand';
 import './landing.css';
 
 /** At 1×, storms play at about this many hours per second; long tracks are sped up to fit MAX_PLAY_SECONDS. */
@@ -182,11 +183,11 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
       )}
 
       <header className="landing__top">
-        <a className="landing__brand" href={href({ page: 'home' })} aria-label="Typhoon Priority Explorer home">
+        <a className="landing__brand" href={href({ page: 'home' })} aria-label={`${BRAND.short} home`}>
           <span className="landing__mark" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 18 18"><circle cx="6" cy="9" r="4.5" fill="none" stroke="#fff" strokeWidth="1.6" /><circle cx="12" cy="9" r="4.5" fill="none" stroke="#7fd3c8" strokeWidth="1.6" /></svg>
           </span>
-          <span>Typhoon Priority Explorer</span>
+          <span>{BRAND.short}</span>
         </a>
         <nav className="landing__links" aria-label="Landing">
           <button type="button" className="landing__link" onClick={() => setAbout(true)} aria-haspopup="dialog"><span className="lk-long">About the data</span><span className="lk-short">About</span></button>
@@ -201,8 +202,9 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
 
       {phase === 'intro' && (
         <section className="landing__intro" aria-labelledby="landing-title">
-          <p className="landing__eyebrow">Regional typhoon priority</p>
-          <h1 id="landing-title">Typhoon Priority Explorer</h1>
+          <p className="landing__eyebrow">{BRAND.name}</p>
+          <h1 id="landing-title">{BRAND.short}</h1>
+          <p className="landing__tagline">{BRAND.tagline}</p>
           <p className="landing__sub">
             {ready && m.methodology
               ? <>{m.regions.length} regions ranked by typhoon hazard, exposure, vulnerability and past damage (model {m.header?.model}, {m.regions[0].priority.assessment_period_start.slice(0, 4)}–{m.regions[0].priority.assessment_period_end.slice(0, 4)}).</>
