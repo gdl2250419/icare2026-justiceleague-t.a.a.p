@@ -1,311 +1,336 @@
-# ICARE 2026 POLICY HACKATHON — OPEN DATA REPOSITORY
-## Debugging the Bureaucracy: Decision Support Systems for Enhancing Public Sector Accountability
+# Typhoon Priority Explorer
 
-Welcome to the official open data repository for the **ICARE 2026 Policy Hackathon**. This repository houses curated, cleaned, and consolidated datasets designed to help participants build automated, evidence-based decision-support tools for better policy making.
+**An early-warning tool that shows which Philippine regions are most at risk from typhoons, and why, before the next one arrives.**
 
----
+## 1. Project Title and Overview
 
-## 🌀 Typhoon Priority Explorer: run the app
+Typhoon response often starts after the damage is done. The information that could guide earlier action, such as storm history, poverty, housing quality and past damage, is public, but it sits in separate files from separate agencies.
 
-Our entry has three parts:
+Typhoon Priority Explorer brings that information together and gives each region a **risk score from 0 to 100**. The score works as an early warning for planning: it points to the regions that need attention first. The parts behind the score help explain what each region may need.
 
-- a Python pipeline that ranks the 18 Philippine regions for typhoon preparedness ([docs/TYPHOON_RISK_MODEL.md](docs/TYPHOON_RISK_MODEL.md));
-- a small read-only API over its output files;
-- a React dashboard that shows only what the backend produced.
+| If a region scores high in | It means | Needs to look at first |
+|---|---|---|
+| **Hazard** | Storms are frequent or strong, with heavy rain or surge-prone land | Warning systems, evacuation routes, coastal and flood protection |
+| **Exposure** | Many families live near typhoon paths | Evacuation space, relief supplies, transport |
+| **Vulnerability** | Many families are poor or live in weak housing | Safer housing, cash and livelihood support |
+| **Past damage** | Storms have destroyed a large share of homes | Rebuilding to stronger standards, shelter assistance |
+
+With the app, you can:
+
+- See every region's priority class on a 3D map
+- Open a region to see which factors and figures drive its score
+- Replay 945 tropical cyclones from 1980 to 2025, with their path, strength and, where recorded, size
+- Compare local disaster funds per family with priority, year by year
+- Print a one-page summary, or export the rankings as CSV
+
+> **What the score is not.** It is not a weather forecast or a probability. It compares regions using past and current data, to support planning between storms. During a storm, follow PAGASA and your local disaster office.
+
+## 2. Team Members
+
+<!-- TODO: add team members -->
+- [Name] — [Role / Degree Program or Affiliation]
+
+## 3. Policy Overview
+
+<!-- TODO: add policy overview -->
+
+## 4. Technology Stack
+
+| Part | Tools |
+|---|---|
+| Data pipeline | Python, pandas, NumPy, PyArrow (Parquet files) |
+| Maps and spatial analysis | GeoPandas, Shapely, pyproj, Rasterio, Pyogrio |
+| Reading government reports | pdfplumber (PDF), python-docx (Word) |
+| Risk model | Python and pandas, with settings in [`risk/config.json`](risk/config.json) |
+| API | Python standard library, read-only JSON |
+| Web app | React 19, TypeScript, Vite, CesiumJS (3D map), D3-geo |
+| Testing | pytest, JSON Schema checks, end-to-end smoke test |
 
 ```text
-etl/, risk/  ──python -m etl.run_all / risk.run──▶  outputs/typhoon_risk/v3.0.0/*.json, data/ui/*
-api/server.py  (Python stdlib, :8000)  ── serves those files byte for byte as /api/* ──▶  frontend/ (Vite :5173)
+Public data ──▶ etl/ (clean and join) ──▶ risk/ (score) ──▶ api/ (serve) ──▶ frontend/ (show)
 ```
 
-**Setup (once).** You need Python 3.12+ and Node 20+.
+The app runs on your own computer and needs no database, account or API key. After installation, it also works offline.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1          # macOS/Linux: source .venv/bin/activate
-python -m pip install -r requirements.txt
+## 5. Methodology
+
+### The factors we considered
+
+We score all 18 regions, including the Negros Island Region (NIR), on four factors made up of eight indicators. For every indicator, a higher value means more risk.
+
+| Factor (points) | Indicator | Weight in factor | How it is measured |
+|---|---|---|---|
+| **A. Hazard** (30) | A1 Storm frequency | 20% | Storms passing within 100 km, 2006–2025 |
+| | A2 Strongest storm | 30% | Highest wind at a storm's centre while within 100 km, 2006–2025 |
+| | A3 Extreme rainfall | 25% | 24-hour rainfall, averaged over each municipality's 3 wettest storms |
+| | A4 Storm surge zone | 25% | Share of mapped land with medium or high surge hazard in the worst-case scenario |
+| **B. Exposure** (25) | B1 Families near typhoons | 100% | Families within 50 km of a typhoon's centre in an average year |
+| **C. Vulnerability** (20) | C1 Poverty | 50% | Share of families who are poor, 2023 |
+| | C2 Weak housing | 50% | Share of homes with a light or salvaged roof or wall |
+| **D. Past damage** (15) | D1 Houses destroyed | 100% | Houses destroyed by recorded storms, per 1,000 homes, 2006–2024 |
+
+The points show how much each factor counts. We chose them as a judgement, with hazard and exposure counting most, and then tested how much the results depend on them (see [How we checked it](#how-we-checked-it)).
+
+**What we left out.** We also considered preparedness (evacuation centres, responders, equipment), infrastructure damage and economic losses. We found no usable regional data for them, so we removed them rather than guess. **Funding never affects the score.** It is only shown beside it.
+
+### The math
+
+**Step 1: Put every indicator on the same scale.** Knots, millimetres and percentages can't be added together, so we rank the regions on each indicator and turn the rank into 0–100:
+
+$$
+\text{indicator score} = 100 \times \frac{\text{rank} - 1}{n - 1}
+$$
+
+Here, *n* is the number of regions with data. The lowest value has rank 1 and scores 0; the highest scores 100. Tied regions share the average rank. Using ranks stops one extreme value, such as Yolanda's damage, from overpowering everything else.
+
+**Step 2: Combine indicators into factor scores**, as a weighted average:
+
+$$
+A = 0.20\,A_1 + 0.30\,A_2 + 0.25\,A_3 + 0.25\,A_4
+\qquad B = B_1
+\qquad C = 0.50\,C_1 + 0.50\,C_2
+\qquad D = D_1
+$$
+
+**Step 3: Combine the factors into the risk score:**
+
+$$
+\text{Risk score} = \frac{30A + 25B + 20C + 15D}{90}
+$$
+
+We divide by 90 because the four factors' points add up to 90. Our original design had 100 points, with 10 for preparedness.
+
+**Step 4: Assign a class.**
+
+| Score | Class |
+|---|---|
+| 70 or more | High Priority |
+| 40 to below 70 | Moderate Priority |
+| Below 40 | Lower Priority |
+
+### Worked example: Bicol Region (Region V)
+
+1. **Hazard:** (0.20 × 73.5) + (0.30 × 91.2) + (0.25 × 62.5) + (0.25 × 75.0) = **76.4**
+2. **Other factors:** Exposure = **76.5**, Vulnerability = **61.6**, Past damage = **93.8**
+3. **Risk score:** (30 × 76.4 + 25 × 76.5 + 20 × 61.6 + 15 × 93.8) ÷ 90 = **76.0, High Priority**
+
+### How two indicators are calculated
+
+**Families near typhoons (B1).** For each province, we multiply its number of families by the share of its land within 50 km of each typhoon's centre. We add this up over all typhoons, divide by 20 years, then total the provinces in each region:
+
+$$
+B_1 = \sum_{\text{provinces}} \text{families} \times \frac{1}{20} \sum_{\text{typhoons}} \frac{\text{land within 50 km}}{\text{total land}}
+$$
+
+A family near two typhoons in a year counts twice. PSA's tables give the number and the percentage of poor families, so we calculate total families as *poor families ÷ poverty rate*.
+
+**Houses destroyed (D1).** We add the houses destroyed in two sources that cover different years, so no storm is counted twice:
+
+$$
+D_1 = 1000 \times \frac{\text{destroyed 2006–2020 (Red Cross 510)} + \text{destroyed 2021–2024 (DSWD DROMIC)}}{\text{housing units}}
+$$
+
+### Missing data
+
+- A missing indicator is left out, not scored as zero. Its factor is still scored if at least 75% of the factor's weight has data.
+- A region needs all four factors to get a score. **NIR has no score or class** because its housing and damage data cover only Siquijor. Its score could be anywhere from about 27 to 66.
+- Storm surge doesn't apply to the landlocked Cordillera region (CAR), so its hazard score uses the other three indicators.
+
+### How we checked it
+
+- **Recalculation:** a separate script recalculates every score from the published indicator values, and the results match.
+- **Sensitivity:** we tried up to 42 variants per region, changing weights, scaling and definitions, and removing indicators and whole factors.
+- **Source checks:** we compared the Red Cross 510 data with other sources and rejected the columns that failed.
+
+Full details are in [docs/TYPHOON_RISK_MODEL.md](docs/TYPHOON_RISK_MODEL.md).
+
+## 6. Insights and Analyses
+
+### Results
+
+| Rank | Region | Risk score | Class | Hazard | Exposure | Vulnerability | Past damage |
+|---:|---|---:|---|---:|---:|---:|---:|
+| 1 | Region V (Bicol) | **76.0** | High | 76.4 | 76.5 | 61.6 | 93.8 |
+| 2 | Region VIII (Eastern Visayas) | **75.1** | High | 74.7 | 58.8 | 77.2 | 100.0 |
+| 3 | MIMAROPA | **64.4** | Moderate | 68.1 | 52.9 | 60.7 | 81.2 |
+| 4 | Region II (Cagayan Valley) | **59.2** | Moderate | 63.0 | 70.6 | 27.4 | 75.0 |
+| 5 | Region IV-A (CALABARZON) | **58.4** | Moderate | 58.7 | 100.0 | 12.1 | 50.0 |
+| 6 | Region I (Ilocos) | **57.5** | Moderate | 66.0 | 82.4 | 24.1 | 43.8 |
+| 7 | Region VI (Western Visayas) | **56.3** | Moderate | 62.5 | 41.2 | 42.6 | 87.5 |
+| 8 | Region VII (Central Visayas) | **53.4** | Moderate | 58.5 | 47.1 | 42.3 | 68.8 |
+| 9 | Region III (Central Luzon) | **52.5** | Moderate | 52.3 | 94.1 | 11.9 | 37.5 |
+| 10 | Region XIII (Caraga) | **48.5** | Moderate | 55.9 | 17.6 | 70.2 | 56.2 |
+| 11 | CAR (Cordillera) | **48.0** | Moderate | 64.1 | 64.7 | 15.4 | 31.2 |
+| 12 | NCR (Metro Manila) | **46.9** | Moderate | 54.7 | 88.2 | 0.0 | 25.0 |
+| 13 | Region XI (Davao) | **36.5** | Lower | 26.2 | 23.5 | 48.7 | 62.5 |
+| 14 | BARMM (Bangsamoro) | **33.4** | Lower | 24.4 | 5.9 | 97.1 | 12.5 |
+| 15 | Region X (Northern Mindanao) | **33.3** | Lower | 19.6 | 29.4 | 69.7 | 18.8 |
+| 16 | Region IX (Zamboanga Peninsula) | **32.2** | Lower | 19.2 | 11.8 | 96.9 | 6.2 |
+| 17 | Region XII (SOCCSKSARGEN) | **19.0** | Lower | 8.4 | 0.0 | 73.0 | 0.0 |
+| – | NIR (Negros Island) | – | Unclassified | 51.1 | 35.3 | – | – |
+
+A 0 means the lowest among the regions compared, not zero risk.
+
+### What we found
+
+1. **Bicol and Eastern Visayas stand out.** They were the top two in all 42 variants we tested. Strong storms, poverty and heavy past damage overlap there: about 1 in 5 families is poor in both regions.
+2. **Regions with similar scores can need different things.** CALABARZON (58.4) and Western Visayas (56.3) are close, but CALABARZON's score comes mostly from how many families live near typhoon paths, and Western Visayas' from past housing damage.
+3. **A lower typhoon score doesn't mean a region is well off.** BARMM and Zamboanga Peninsula have the two highest vulnerability scores. They score lower overall because fewer and weaker storms reach them, but a rare strong storm could hit hard.
+4. **The two most exposed regions have some of the lowest local disaster funds per family.** CALABARZON and Central Luzon were in the lowest third of regions every year from 2018 to 2025. In 2025, they had about ₱1,800 per family, against ₱3,371 in CAR. This describes local government budgets only. It does not show whether the funds are enough.
+
+### What this suggests
+
+- **Start with Bicol and Eastern Visayas** when scheduling preparedness reviews, stocking relief goods and strengthening homes before the typhoon season.
+- **Match support to the factor behind the score**, not just the rank.
+- **Review local disaster funds alongside exposure**, starting with CALABARZON and Central Luzon.
+- **Publish better data.** Regional figures on evacuation space, responders and equipment would let the score include preparedness. Complete damage data for NIR would let it be scored.
+
+### Limits to keep in mind
+
+- **Past damage is the weakest factor.** Many municipality records in the 2006–2020 data have no damage reported, and these add nothing to the total, so damage may be understated. Reporting is especially thin in Zamboanga Peninsula, SOCCSKSARGEN and NCR.
+- **Some major storms are missing from past damage:** Odette (2021), Egay (2023), Kristine (2024) and all 2025 storms. They still count in storm frequency, strength and exposure.
+- **Classes near a cutoff can change with the method.** With a different scaling method, both High Priority regions became Moderate, though they stayed in the top two.
+- **Most 2025 storm tracks are provisional** and may be revised by the source.
+- **Regional scores hide local differences.** A low-scoring region can still have high-risk towns.
+
+## 7. Setup and Installation Guide
+
+The results are already included, so **you don't need to download or process any data to run the app.**
+
+### What you need
+
+| Tool | Version | Check that it works |
+|---|---|---|
+| [Git](https://git-scm.com/downloads) | Any recent version | `git --version` |
+| [Python](https://www.python.org/downloads/) | 3.12 or newer | `python --version` |
+| [Node.js](https://nodejs.org/) | 20 or newer | `node --version` |
+
+Allow about 2 GB of free space. On Windows, tick **Add python.exe to PATH** when installing Python.
+
+### Run the app
+
+**1. Download the project**
+
+```bash
+git clone https://github.com/gdl2250419/icare2026-justiceleague-name.git
+cd icare2026-justiceleague-name
+```
+
+If there is no `frontend` folder inside, run `git checkout frontend`.
+
+**2. Install the web app's packages** (once)
+
+```bash
 npm --prefix frontend install
 ```
 
-**Build the data.** Skip this step if `outputs/` and `data/ui/` are already present.
-
-```powershell
-python -m etl.run_all
-python -m risk.run
-```
-
-**Run both servers with one command:**
-
-```powershell
-npm run dev                            # API on http://127.0.0.1:8000, app on http://localhost:5173
-```
-
-If PowerShell says *"npm.ps1 cannot be loaded because running scripts is disabled"*, type `npm.cmd` instead of `npm` (for example `npm.cmd run dev`). The alternative is to allow local scripts for your user with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
-
-The two servers can also run separately: `npm run api` and `npm run web`. To check everything, run `npm test`. It runs pytest, the contract check against every backend file, and the end-to-end smoke test.
-
-| Environment variable | Default | Purpose |
-| --- | --- | --- |
-| `ICARE_API_PORT` / `ICARE_API_HOST` | `8000` / `127.0.0.1` | API address (the Vite proxy follows `ICARE_API_PORT`) |
-| `ICARE_OUTPUTS` | `outputs/typhoon_risk/v<model_version>` | point the API at another model run |
-| `ICARE_UI_DATA` | `data/ui` | storm and region files |
-| `ICARE_PYTHON` | `.venv` Python, else `python` | Python used by `npm run dev` |
-| `VITE_API_BASE` | same origin | backend URL for a front-end build served elsewhere |
-
-Further reading:
-
-- Data contract and endpoints: [frontend/API_CONTRACT.md](frontend/API_CONTRACT.md).
-- Integration decisions: [docs/INTEGRATION.md](docs/INTEGRATION.md).
-- Front-end details: [frontend/README.md](frontend/README.md).
-
----
-
-## 📊 Included Datasets
-
-### Dataset 1: LGU Fiscal, Disaster, and Education Data (BLGF)
-
-This dataset consolidates 5 distinct Bureau of Local Government Finance (BLGF) data streams (`data/LGF/`) into analysis-ready panels. All datasets share a normalized composite `lgu_key` (`province_norm::lgu_norm`) and `fiscal_year` to allow for robust cross-dataset joins. *(Note: FY 2025 figures are preliminary and subject to BLGF audit.)*
-
-| Sub-Dataset | Raw Folder (`data/LGF/`) | File Prefix (`output/`) | Coverage | Dimensions | Primary Focus |
-| --- | --- | --- | --- | --- | --- |
-| **1. SRE** (Statement of Receipts & Expenditures) | `SRE/` | `lgu_finance_1992_2025` | 1992–2025 | 57,826 × 112 | Comprehensive LGU revenues, expenditures (by sector), and fund balances. |
-| **2. ARI** (Annual Regular Income) | `ARI/` | `lgu_ari_2009_2025` | 2009–2025 | 29,107 × 37 | Local revenue effort, IRA/NTA dependency, and 2025 expanded national tax shares. |
-| **3. LDRRMF** (Local Disaster Risk Reduction & Mgmt Fund) | `LDRRMF/` | `lgu_ldrrmf_2018_2025` | 2018–2025 | 13,150 × 16 | Appropriations and expenditures across the 70% mitigation fund and 30% Quick Response Fund (QRF). |
-| **4. SEF** (Special Education Fund) | `SEF/` | `lgu_sef_2009_2025` | 2009–2025 | 57,848 × 24 | 1% RPT collections for education and school-level/program expenditure breakdowns. |
-| **5. ENRD** (Environment & Natural Resources Data) | `ENR/` | `lgu_enr_2018_2023` | 2018–2023 | ~3,000 × ~25 | Extractive industry payments, national wealth shares, and fund utilization for mining/quarrying LGUs. |
-
----
-
-### Dataset 2: Education and Manpower Development Data (PSA)
-
-This suite consolidates 21 official tables from **Chapter 10 (Education and Manpower Development)** of the Philippine Statistics Authority (PSA) *Philippine Statistical Yearbook* (`data/PSA/Education/`, sourced from DepEd, CHED, TESDA, PRC, Supreme Court, DBM, and PSA FLEMMS) into 8 analysis-ready regional and national datasets. All regional files share standardized `region` codes (`NCR`, `CAR`, `Region I`–`XIII`, `BARMM`, `NIR`, and `PHL`), `is_national_total`, and `fiscal_year` keys for seamless cross-panel joins.
-
-| Sub-Dataset | Raw Folder (`data/PSA/Education/`) | File Prefix (`output/`) | Coverage | Dimensions | Primary Focus |
-| --- | --- | --- | --- | --- | --- |
-| **2.1 Basic Education Panel** | `Region_Basic_Ed/` | `region_basic_ed_2004_2023` | 2004–2023 | 368 × 36 | Regional Net/Gross Enrolment Rates (Kinder–SHS), public schools, teachers, and textbook distribution (`Tables 10.2a–10.5, 10.10–10.12`). |
-| **2.2 Learning Outcomes & Literacy** | `Regional_Learning_Literacy/` | `region_learning_literacy_2013_2024` | 2013–2024 | 144 × 29 | Regional NAT Mean Percentage Scores (G6, G10, G12), Basic & Functional Literacy by sex (`2013, 2019, 2024`), and literacy by attainment (`Tables 10.8–10.9b, 10.13–10.14, 10.16`). |
-| **2.3 Regional TVET & Manpower** | `Region_TVET/` | `region_tvet_2016_2024` | 2016–2024 | 168 × 12 | Regional TVET enrollment, graduates, competency assessments, certifications, and trainers trained (`Tables 10.22–10.24, 10.26`). |
-| **2.4 National Edu & Finance** | `National_Edu_Finance/` | `national_edu_finance_2000_2024` | 2000–2024 | 25 × 46 | National enrolment by sector/level, Gender Parity Index, GAA agency budgets (DepEd/CHED/TESDA/SUCs), and FIES household education outlays (`Tables 10.1a–10.1b, 10.27–10.28`). |
-| **2.5 Functional Literacy by Age** | `National_High_Ed_Skills/` | `national_func_literacy_age_2024` | 2024 | 9 × 13 | 2024 FLEMMS functional literacy headcounts and rates across 8 age cohorts (`10–64`) and sex (`Table 10.15`). |
-| **2.6 CHED Disciplines Panel** | `National_High_Ed_Skills/` | `national_ched_disciplines_2010_2020` | 2010–2020 | 242 × 8 | Higher education enrollment and graduates across 21 discipline groups (`Tables 10.17–10.18`). |
-| **2.7 Bar Exam & Foreign Students** | `National_High_Ed_Skills/` | `national_high_ed_bar_foreign_1994_2024` | 1994–2024 | 30 × 9 | Supreme Court Bar Exam candidates, passers, and pass rates (`1994–2024`) plus foreign student enrolment (`Tables 10.19, 10.21`). |
-| **2.8 PRC Licensure & TVET Sectors** | `National_High_Ed_Skills/` | `national_prc_licensure_2024` & `national_tvet_sectors_2021_2024` | 2021–2024 | 59 × 14 / 100 × 7 | 2024 PRC licensure pass rates by profession/sex (`Table 10.20`) and TVET assessments/certifications across 24 industry sectors (`Table 10.25`). |
-
----
-
-### Dataset 3: Health and Vital Statistics Data (PSA / DOH)
-
-This suite consolidates official tables from **Chapter 9 (Vital, Health and Nutrition Statistics)** of the Philippine Statistics Authority (PSA) *Philippine Statistical Yearbook* (`data/PSA/Health/`, sourced from PSA Civil Registration, DOH, PhilHealth, and FNRI) across 5 thematic modules. All regional tables share standardized `region` codes (`NCR`, `CAR`, `Region I`–`XIII`, `BARMM`, `NIR`, and `PHL`), `is_national_total`, and `fiscal_year` keys.
-
-| Module | Raw Folder (`data/PSA/Health/`) | Primary Focus |
-| --- | --- | --- |
-| **3.1 Health Finance** | `Health_Finance/` | Philippine National Health Accounts (PNHA), PhilHealth benefit claims/payouts, and public vs. out-of-pocket health expenditure. |
-| **3.2 Health Outcomes** | `Health_Outcome/` | Leading causes of morbidity and mortality, child nutritional status, and immunization coverage. |
-| **3.3 Regional Health Infrastructure** | `Region_Health_Infra/` | Licensed public and private hospitals, hospital bed capacity, Barangay Health Stations (BHS), and Rural Health Units (RHUs) by region. |
-| **3.4 Regional Health Workers** | `Region_Health_Workers/` | Regional distribution of government doctors, nurses, midwives, dentists, and medical technologists. |
-| **3.5 Regional Vital & Mortality** | `Region_Vital_Mortality/` | Registered live births, deaths, infant/maternal mortality rates, and life expectancy by region. |
-
----
-
-### Dataset 4: Poverty and Income Statistics Data (PSA)
-
-This suite consolidates official **Small Area Estimates (SAE)**, **Official Poverty Statistics**, and **Family Income and Expenditure Survey (FIES)** tables (`data/PSA/Poverty/`) across national, regional, provincial, and city/municipal tiers, enabling direct joins with BLGF fiscal panels (`lgu_key`) and PSA sectoral datasets (`region`).
-
-| Module | Raw Folder (`data/PSA/Poverty/`) | Primary Focus |
-| --- | --- | --- |
-| **4.1 Official Poverty & Subsistence Incidence** | `Poverty/` | Poverty and subsistence incidence, magnitude of poor families/population, and annual per capita poverty/food thresholds across regions and provinces. |
-| **4.2 Small Area Poverty Estimates (SAE)** | `Poverty/` | City- and municipal-level poverty incidence, standard errors, coefficients of variation, and poor population headcounts (`PSA–World Bank` SAE releases). |
-| **4.3 Family Income, Expenditure & Inequality** | `Poverty/` | Average family income, expenditure, savings, Gini coefficients, and income decile shares by region. |
-
----
-
-### Dataset 5: Environment and Natural Resources Data (PSA / DENR)
-
-This suite consolidates official **Chapter 4 (Environment and Natural Resources)** and environmental economic accounts tables (`data/PSA/Environment/`, sourced from DENR-FMB, DENR-EMB, DENR-MGB, PAGASA, and PSA) across 5 thematic modules.
-
-| Module | Raw Folder (`data/PSA/Environment/`) | Primary Focus |
-| --- | --- | --- |
-| **5.1 Forestry & Land Classification** | `Environment/` | Forest cover, land classification (Alienable & Disposable vs. Forestland), reforestation, and log/lumber production by region. |
-| **5.2 Mineral Resources & Mining** | `Environment/` | Metallic and non-metallic mineral production volume and value, mining tenements, and extractive royalties. |
-| **5.3 Air, Water & Solid Waste Quality** | `Environment/` | Ambient air quality (`TSP` / `PM10` / `PM2.5`), classified water bodies, and municipal solid waste generation/diversion. |
-| **5.4 Climate, Rainfall & Extreme Events** | `Environment/` | Synoptic station rainfall, temperature anomalies, tropical cyclone tracks, and extreme weather damages. |
-| **5.5 Environmental Expenditures & Protected Areas** | `Environment/` | NIPAS protected areas, watershed reserves, and government environmental protection expenditures. |
-
----
-
-### Dataset 6: Agriculture and Crops Production Data (PSA)
-
-This suite consolidates 19 official **PSA OpenSTAT Crops Statistics Division** tables (`data/PSA/Crop/`, covering `1980–2026` for stocks and `2010–2026` for subnational crop panels) into 9 normalized national, regional, and provincial datasets. All subnational panels share standardized `region` codes (`PHL`, `NCR`, `CAR`, `Region I`–`XIII`, `MIMAROPA`, `NIR`, `BARMM`), `geo_level` (`National`, `Region`, `Province`), `fiscal_year`, and `period` (`Quarter 1`–`4`, `Semester 1`–`2`, `Annual`) keys.
-
-| Sub-Dataset | Raw Folder (`data/PSA/Crop/`) | File Prefix (`output/`) | Coverage | Dimensions | Primary Focus |
-| --- | --- | --- | --- | --- | --- |
-| **6.1 Palay & Corn Production & Area** | `Palay_Corn_Production_Area/` | `subnational_palay_corn_production_area_2010_2026` | 2010–2026 | 183,120 × 15 | Provincial/regional Palay & Corn harvest volume (`MT`), area harvested (`ha`), and yield (`MT/ha`) by ecosystem/type (`Irrigated`, `Rainfed`, `White`, `Yellow`). |
-| **6.2 Palay & Corn Fertilizer Use** | `Palay_Corn_Fertilizer/` | `regional_palay_corn_fertilizer_2010_2024` | 2010–2024 | 730 × 13 | Regional inorganic fertilizer application rates (`bags/ha`) and grade shares (`Urea`, `Complete`, `Ammonium Sulfate`, `Ammonium Phosphate`, `Muriate of Potash`). |
-| **6.3 Rice & Corn Inventory Stocks** | `Rice_Corn_Stocks/` | `national_rice_corn_stocks_1980_2026` & `regional_rice_corn_stocks_2024_2026` | 1980–2026 | 1,124 × 12 / 380 × 15 | Monthly Rice & Corn stock inventories (`MT`) across Household, Commercial, and NFA sectors. |
-| **6.4 Non-Food & Industrial Crops** | `NonFood_Industrial_Crops/` | `subnational_nonfood_industrial_crops_2010_2026` | 2010–2026 | 485,037 × 15 | Provincial/regional production (`MT`), area (`ha`), bearing trees (`Coconut`, `Coffee`, `Cacao`, `Rubber`, `Oil Palm`), and yield across `149` product lines and `126` base crops (`Abaca`, `Tobacco`, `Sugarcane`, fibers, ornamentals). |
-| **6.5 Fruit Crops Panel** | `Fruit_Crops/` | `subnational_fruit_crops_2010_2026` | 2010–2026 | 489,946 × 16 | Provincial/regional production (`MT`), orchard area (`ha`), bearing trees/hills/vines, `yield_mt_per_ha`, and `kg_per_bearing_tree` across `83` fruit species/cultivars (`Banana`, `Mango`, `Pineapple`, `Durian`, `Calamansi`, `Papaya`). |
-| **6.6 Vegetables & Root Crops** | `Vegetables_Root_Crops/` | `subnational_vegetables_root_crops_2010_2026` | 2010–2026 | 1,652,081 × 16 | Provincial/regional production (`MT`), area (`ha`), and yield (`MT/ha`) across `142` vegetable, spice, and staple root crop lines (`Cassava`, `Camote`, `Onion`, `Garlic`, `Tomato`, `Potato`, `Cabbage`, `Eggplant`). *(Tracked via Git LFS due to 160.8 MB CSV size.)* |
-| **6.7 Major Crops & Seasonally Adjusted** | `Major_Crops_and_Seasonally_Adjusted/` | `regional_major_crops_2010_2026` & `national_seasonally_adjusted_crops_2016_2026` | 2010–2026 | 114,538 × 16 / 100 × 7 | Regional non-cereal major crops (`49` base crops, `58` product forms, including `NIR`) plus national quarterly seasonally adjusted `Palay`, `Corn`, `Onion`, and `Tomato` volumes and `QoQ` growth rates. |
-
----
-
-### Dataset 7: Public Infrastructure, Elections & National Budget Data (BetterGovPH)
-
-This suite consolidates 4 public accountability data modules from **BetterGov.PH** (`CC0 1.0 Universal` — derived from DPWH, Sumbong sa Pangulo, COMELEC/Ateneo Policy Center, and DBM/COA UACS) into 11 analysis-ready contract, project, political dynasty, and line-item budget datasets. All regional and provincial panels share standardized `region` (`NCR`, `CAR`, `Region I`–`XIII`, `MIMAROPA`, `NIR`, `BARMM`), `province`, and `fiscal_year` keys for direct joins with BLGF and PSA datasets. *(Note: Multi-gigabyte raw archives in `data/BetterGov/*/raw/` are excluded from Git tracking to keep repository clones lightweight and are reproducible from BetterGov.PH).*
-
-| Sub-Dataset | Module Folder | File Prefix (`output/BetterGov_*/`) | Coverage | Dimensions | Primary Focus |
-| --- | --- | --- | --- | --- | --- |
-| **7.1 DPWH Civil Works Contracts** | `BetterGov_DPWH` | `dpwh_contracts_2016_2026` & `dpwh_region_year_panel_2016_2026` | 2016–2026 | 248,220 × 27 / 187 × 14 | Contract-level DPWH infrastructure procurements, ABC vs. award amounts, winning contractors, District Engineering Offices (DEOs), physical accomplishment rates, and regional yearly rollups. |
-| **7.2 Flood Control Projects** | `BetterGov_Flood_Control` | `bettergov_flood_control_projects` & `bettergov_flood_control_region_panel` | 2016–2025 | 9,855 × 29 / ~160 × 14 | Geocoded flood mitigation projects (dikes, river walls, drainage, pumping stations) with coordinates (`lat`/`lon`), legislative districts, contractors, contract costs, and regional aggregates. |
-| **7.3 OpenHalalan Elections & Dynasties** | `BetterGov_OpenHalalan` | `openhalalan_nle_winners_2001_2025`, `openhalalan_political_dynasty_2004_2022`, & `openhalalan_province_election_panel` | 2001–2025 | 157,333 × 18 / 122,367 × 22 / 1,001 × 15 | National and local election winners (`2001–2025`), Ateneo Policy Center dynasty classifications (`fat`/`thin` dynasty flags, clan size, HHI concentration, `2004–2022`), and province-level election panels. |
-| **7.4 Open Budget (GAA & NEP)** | `BetterGov_Open_Budget` | `open_budget_gaa_2020_2026`, `open_budget_gaa_agency_region_panel_2020_2026`, `open_budget_gaa_region_panel_2020_2026`, & `open_budget_nep_vs_gaa_fpap_2020_2026` | 2020–2026 | 4,538,396 × 26 / 7,342 × 14 / 127 × 12 / 835,987 × 13 | Enacted GAA UACS line items (`PS`, `MOOE`, `FinEx`, `CO`), agency-by-region and macro-regional appropriation panels, and PREXC FPAP comparisons between Executive NEP proposals and Enacted GAA budgets. |
-
-👉 *See the `docs/` folder (and `output/BetterGov_*/DATA_DICTIONARY_*.md`) for the official Data Dictionary of each consolidated sub-dataset before running any analysis.*
-
----
-
-## 🛠️ Decision Support Applications (The 2026 Goal)
-
-The core objective of the ICARE 2026 Hackathon is to move beyond descriptive analysis and build **Decision Support Tools**. Participants are challenged to use these datasets to build concrete artifacts—scorecards, early-warning flags, index rankings, and peer-comparison engines.
-
-Depending on the datasets you choose to combine, you can build:
-
-- **Fiscal Autonomy & Mandanas-Garcia Scorecards:** Classify LGUs by structural dependence on national transfers and evaluate pre/post-2022 NTA shifts (`ARI` + `SRE`).
-- **Disaster Fund Readiness & Flood Infrastructure Audits:** Flag LGUs with frozen Quick Response Funds or underutilized mitigation budgets alongside geocoded DPWH flood control project placements and extreme weather damages (`LDRRMF` + `ARI`/`SRE` + `Environment` + `BetterGov_Flood_Control`).
-- **Education Spending Quality & Learning Outcome Indexes:** Link LGU Special Education Fund (`SEF`) burn rates and public school resource inputs (`teachers`, `schools`) with regional NAT mastery and Senior High/TVET absorption (`SEF` + `region_basic_ed` + `region_learning_literacy` + `region_tvet`).
-- **Skills Mismatch & Licensure Quality Monitors:** Benchmark higher education discipline growth and TVET sectoral certifications against PRC licensure pass rates and regional workforce needs (`national_ched_disciplines` + `national_prc_licensure` + `national_tvet_sectors`).
-- **Extractive Revenue Transparency & Utilization Audits:** Track national wealth share disclosures and flag unspent or payroll-heavy mining funds (`ENRD` + `ARI` + `Environment`).
-- **Health Equity & Service Delivery Trackers:** Combine LGU health spending (`SRE` Health/Nutrition/Population sector) with regional hospital bed capacity, health worker density, and vital mortality outcomes (`Dataset 1` + `Dataset 3`).
-- **Poverty Targeting & Spatial Equity Monitors:** Cross-reference municipal/provincial Small Area Poverty Estimates (`SAE`) with LGU fiscal capacity (`ARI`/`SRE`) and basic service delivery (`Education`, `Health`, `Crops`) (`Dataset 1` + `Dataset 4`).
-- **Food Security, Inflation Early-Warning & Agricultural Productivity Indexes:** Combine provincial crop yields (`Palay`, `Corn`, `Onion`, `Tomato`, `Coconut`, `Banana`) and rice/corn buffer stocks with fertilizer intensity, seasonal weather shocks, and rural poverty incidence (`Dataset 6` + `Dataset 4` + `Dataset 5`).
-- **Budget Absorption, Procurement & Political Economy Monitors:** Reconcile enacted DBM GAA infrastructure appropriations against procured DPWH civil-works contracts, contractor concentration, and provincial political dynasty continuity (`BetterGov_Open_Budget` + `BetterGov_DPWH` + `BetterGov_OpenHalalan` + `Dataset 4`).
-
----
-
-## 📂 Repository Structure
-
-```text
-├── data/
-│   ├── LGF/                                       # Dataset 1: Raw BLGF Excel Files
-│   │   ├── ARI/
-│   │   ├── ENR/
-│   │   ├── LDRRMF/
-│   │   ├── SEF/
-│   │   └── SRE/
-│   ├── PSA/
-│   │   ├── Education/                             # Dataset 2: Raw PSA Chapter 10 CSV Files
-│   │   │   ├── National_Edu_Finance/
-│   │   │   ├── National_High_Ed_Skills/
-│   │   │   ├── Regional_Learning_Literacy/
-│   │   │   ├── Region_Basic_Ed/
-│   │   │   └── Region_TVET/
-│   │   ├── Health/                                # Dataset 3: Raw PSA Chapter 9 CSV Files
-│   │   │   ├── Health_Finance/
-│   │   │   ├── Health_Outcome/
-│   │   │   ├── Region_Health_Infra/
-│   │   │   ├── Region_Health_Workers/
-│   │   │   └── Region_Vital_Mortality/
-│   │   ├── Poverty/                               # Dataset 4: Raw PSA Poverty & FIES Files
-│   │   ├── Environment/                           # Dataset 5: Raw PSA Chapter 4 / DENR Files
-│   │   └── Crop/                                  # Dataset 6: Raw PSA OpenSTAT Crops CSV Files
-│   │       ├── Fruit_Crops/
-│   │       ├── Major_Crops_and_Seasonally_Adjusted/
-│   │       ├── NonFood_Industrial_Crops/
-│   │       ├── Palay_Corn_Fertilizer/
-│   │       ├── Palay_Corn_Production_Area/
-│   │       ├── Rice_Corn_Stocks/
-│   │       └── Vegetables_Root_Crops/
-│   └── BetterGov/                                 # Dataset 7: BetterGov.PH Suites (raw/ gitignored)
-│       ├── DPWH_Projects/
-│       ├── Flood_Control/
-│       ├── OpenHalalan/
-│       └── Open_Budget_Data/
-├── docs/                                          # Official Data Dictionaries & Hackathon Materials
-└── requirements.txt                               # Recommended Python dependencies for data analysis
-
-```
-
----
-
-## 🚀 Getting Started
-
-1. **Clone the repository (with Git LFS for large CSVs) and install the recommended data science libraries:**
+**3. Start it**
 
 ```bash
-git lfs install
-git clone [https://github.com/ncpag-gritlabs-upd/ICARE-2026-Policy-Hackathon.git](https://github.com/ncpag-gritlabs-upd/ICARE-2026-Policy-Hackathon.git)
-cd ICARE-2026-Policy-Hackathon
+npm run dev
+```
 
+**4. Open <http://localhost:5173>** in your browser. To stop the app, press `Ctrl+C` in the terminal.
+
+### Optional: recalculate the scores or run the tests
+
+This needs the Python packages. Create a virtual environment and turn it on:
+
+```powershell
+# Windows (PowerShell)
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+```bash
+# macOS or Linux
 python3 -m venv .venv
-source .venv/bin/activate  # On Windows: .\.venv\Scripts\Activate.ps1
+source .venv/bin/activate
+```
+
+Then, on any system:
+
+```bash
 python -m pip install -r requirements.txt
-
+python -m risk.run     # recalculate the scores
+npm test               # run every check
 ```
 
-2. **Load the Data (Recommended):**
-Each sub-dataset is distributed in `.parquet`, `.csv`, and `.xlsx` formats in `output/` (with `.parquet` + `.csv` or `.parquet`-only for multi-million-row tables exceeding Excel's 1.04M-row ceiling). Use Parquet for high-performance analysis in pandas, polars, or DuckDB:
+Rebuilding the cleaned data from the original sources takes about 5.3 GB of downloads, plus some files saved by hand. See [docs/TYPHOON_ETL.md](docs/TYPHOON_ETL.md).
 
-```python
-import pandas as pd
+### If something goes wrong
 
-# Dataset 1: BLGF LGU Fiscal Panels
-df_sre = pd.read_parquet("output/lgu_finance_1992_2025.parquet")
-df_sef = pd.read_parquet("output/lgu_sef_2009_2025.parquet")
+| Problem | Fix |
+|---|---|
+| `npm.ps1 cannot be loaded because running scripts is disabled` | Type `npm.cmd` instead of `npm` |
+| `Activate.ps1 cannot be loaded` | Run `Set-ExecutionPolicy -Scope Process RemoteSigned`, then try again |
+| `No usable Python 3.12+ found` | Install Python, then open a new terminal |
+| The page says the backend is unavailable | Start the app with `npm run dev` from the main project folder, not from `frontend` |
+| Port 8000 is already in use | Choose another port before `npm run dev`. PowerShell: `$env:ICARE_API_PORT=8010`. macOS/Linux: `export ICARE_API_PORT=8010` |
 
-# Dataset 2: PSA Education & Manpower Panels
-df_ed = pd.read_parquet("output/region_basic_ed_2004_2023.parquet")
-df_lit = pd.read_parquet("output/region_learning_literacy_2013_2024.parquet")
+### Project folders
 
-# Dataset 6: PSA Agriculture & Crops Panels
-df_palay = pd.read_parquet("output/Palay_Corn_Production_Area/subnational_palay_corn_production_area_2010_2026.parquet")
-df_stocks = pd.read_parquet("output/Rice_Corn_Stocks/national_rice_corn_stocks_1980_2026.parquet")
+| Folder | Contents |
+|---|---|
+| `data/` | Hackathon datasets, plus our cleaned tables (`clean/`), lookup tables (`reference/`) and map files (`ui/`) |
+| `etl/` | Cleans and joins the data |
+| `risk/` | Calculates and checks the scores |
+| `outputs/` | Final results, as JSON and CSV |
+| `api/` | Serves the results to the app ([endpoints](frontend/API_CONTRACT.md)) |
+| `frontend/` | The web app ([details](frontend/README.md)) |
+| `docs/` | Method notes and data dictionaries |
+| `tests/` | Automated tests |
 
-# Dataset 7: BetterGov Public Infrastructure, Elections & Open Budget
-df_dpwh = pd.read_parquet("output/BetterGov_DPWH/dpwh_contracts_2016_2026.parquet")
-df_flood = pd.read_parquet("output/BetterGov_Flood_Control/bettergov_flood_control_projects.parquet")
-df_dynasty = pd.read_parquet("output/BetterGov_OpenHalalan/openhalalan_political_dynasty_2004_2022.parquet")
-df_gaa = pd.read_parquet("output/BetterGov_Open_Budget/open_budget_gaa_region_panel_2020_2026.parquet")
+## 8. Data Source(s)
 
-```
+### Provided by the hackathon
 
-3. **Review Critical Data Dictionary Caveats Before Modeling:**
+From the [ICARE 2026 Open Data Repository](https://github.com/ncpag-gritlabs-upd/ICARE-2026-Policy-Hackathon):
 
-* **Summary Row & Hierarchy Filtering (`is_national_total`, `is_crop_total`, `crop_hierarchy_level`, `is_line_item`):**
-* In PSA regional/provincial panels, always filter `is_national_total == 0` (excluding `region == "PHL"`) and `is_regional_total == 0` when summing across subnational units.
-* In Crop panels, filter `is_crop_total == 0` (or `crop_hierarchy_level == 0` in `Vegetables_Root_Crops`) and `is_subprovince_split == 0` (to avoid double-counting `Maguindanao` alongside `Maguindanao del Norte`/`Sur`).
-* In `open_budget_gaa_2020_2026.parquet`, always filter `is_line_item == 1` to exclude structural PREXC header/rollup rows (`amount_thousand_php = 0.0`).
+| Dataset | Used for | File |
+|---|---|---|
+| Philippine Statistics Authority (PSA), poverty incidence, 2018–2023 | Poverty (C1); number of families (B1 and funds per family) | [`subnational_poverty_incidence_2018_2023`](data/PSA/Poverty/Poverty_Thresholds_Incidence/) |
+| PSA, number of poor families, 2018–2023 | Number of families (B1 and funds per family) | [`subnational_poverty_magnitudes_2018_2023`](data/PSA/Poverty/Poverty_Magnitudes/) |
+| Bureau of Local Government Finance (BLGF), Local Disaster Risk Reduction and Management Fund, 2018–2025 | Funding comparison only, not the score. 2025 figures are preliminary | [`lgu_ldrrmf_2018_2025`](data/LGF/LDRRMF/) |
 
+- Philippine Statistics Authority. *Official poverty statistics of the Philippines, 2018–2023* [Data set]. OpenSTAT. https://openstat.psa.gov.ph
+- Bureau of Local Government Finance. *Local Disaster Risk Reduction and Management Fund, FY 2018–2025* [Data set]. https://blgf.gov.ph/lgu-fiscal-data/
 
-* **Multi-Product Area & Bearing Tree Deduplication:** In `NonFood_Industrial_Crops` and `regional_major_crops`, crops with multiple harvested forms (e.g., `Coconut`, `Coffee`, `Rubber`) repeat `area_planted_harvested_ha` and `bearing_trees_hills_vines` across product lines. Deduplicate by `(crop_base, geo_name, fiscal_year, period)`—or filter `is_primary_product == 1`—before summing area or tree counts.
-* **Long/Sparse Stacking (`SEF` & `ENRD`):** Both BLGF datasets stack multiple source sheets vertically. Always filter by `source_sheet` (e.g., `Income` vs. `Expenditures` in SEF) before aggregating, and avoid blanket `.dropna()` calls.
-* **Unit Scaling (`ARI`, `SRE`, PSA & BetterGov UACS Currency Scales):** `ARI` values are stored in raw nominal pesos despite `"In Php Million"` title headers, whereas `SRE` units vary across eras (`source_units`). In `national_edu_finance`, public budgets (`budget_*_k_php`) are in **thousands of PhP** while household education outlays (`fam_edu_exp_total_m_php`) are in **millions of PhP**. In `BetterGov_Open_Budget`, native DBM UACS columns (`*_thousand_php`) are in **thousands of PhP** (`₱'000`) while `*_php` columns express exact nominal pesos.
-* **Structural Breaks & Granularity Caveats:** Account for the 2022 IRA-to-NTA transition (Mandanas-Garcia ruling), the 2025 `ARI` taxonomy expansion, the 2016–2017 K–12 Senior High School rollout, the 2019 DBM cash-budgeting shift (`Table 10.27`), the 2024 FLEMMS functional literacy methodological revision (`Tables 10.13–10.15`), `2026` partial-year crop releases (`Semester 1` / `Q1–Q3` only), and PREXC parent subtotal rows present in `2020` and `2023–2026` NEP JSON extracts (`open_budget_nep_vs_gaa_fpap_2020_2026`).
+### Public sources we added
 
----
+All were accessed on December 7, 2026. Links, licences and checksums for the source files are in [`source_manifest.csv`](data/reference/source_manifest.csv).
 
-## ⚖️ Ethical and Responsible Use
+**Storm tracks (A1, A2, B1 and the storm replay)**
 
-* All data here is aggregated at the LGU, provincial, regional, or national level and represents public sector information.
-* Interpret results responsibly and avoid making allegations of wrongdoing against specific individuals, schools, farmers, contractors, or LGUs.
-* When building predictive or scoring tools (e.g., "Fiscal Stress", "Learning Poverty Risk", or "Corruption Vulnerability"), the **decision rules** (weights, thresholds, baselines) must be transparently published alongside the tool.
-* Please see `ETHICAL_USE.md` for full guidelines.
+- Gahtan, J., Knapp, K. R., Schreck, C. J., Diamond, H. J., Kossin, J. P., & Kruk, M. C. (2024). *International Best Track Archive for Climate Stewardship (IBTrACS) Project, Version 4r01* [Western Pacific subset; Data set]. NOAA National Centers for Environmental Information. https://doi.org/10.25921/82ty-9e16
+- Knapp, K. R., Kruk, M. C., Levinson, D. H., Diamond, H. J., & Neumann, C. J. (2010). The International Best Track Archive for Climate Stewardship (IBTrACS): Unifying tropical cyclone best track data. *Bulletin of the American Meteorological Society, 91*(3), 363–376. https://doi.org/10.1175/2009BAMS2755.1
 
----
+**Rainfall, housing and damage, 2006–2020 (A3, C2, D1)**
 
-## 📚 Sources & Citation
+- Masinde, B., Gevaert, C., & van den Homberg, M. (2026). *DSWD Philippines' Municipality Tropical Cyclone Dataset* (Version 1.0) [Data set]. DANS Data Station Social Sciences and Humanities. https://doi.org/10.17026/SS/LTZMW8 (CC BY 4.0). Called "Red Cross 510" in this project, after 510, the Netherlands Red Cross initiative that prepared it.
 
-* **Dataset 1 (BLGF):** Derived from official publications of the **Bureau of Local Government Finance (BLGF)** via the eSRE, LIFT System, and ENRD Management Tool (`https://blgf.gov.ph/lgu-fiscal-data/`).
-* **Dataset 2 (PSA Education):** Derived from the **Philippine Statistics Authority (PSA)** *Philippine Statistical Yearbook, Chapter 10: Education and Manpower Development* via OpenSTAT (`https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__3S__C10/?tablelist=true`).
-* **Dataset 3 (PSA Health):** Derived from the **Philippine Statistics Authority (PSA)** *Philippine Statistical Yearbook, Chapter 9: Vital, Health and Nutrition Statistics* via OpenSTAT (`https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__3S__C09/?tablelist=true`).
-* **Dataset 4 (PSA Poverty):** Derived from the **Philippine Statistics Authority (PSA)** *Official Poverty Statistics, Small Area Estimates (SAE), and Family Income and Expenditure Survey (FIES)* via OpenSTAT (`https://openstat.psa.gov.ph`).
-* **Dataset 5 (PSA Environment):** Derived from the **Philippine Statistics Authority (PSA)** *Philippine Statistical Yearbook, Chapter 4: Environment and Natural Resources* and DENR OpenSTAT releases (`https://openstat.psa.gov.ph`).
-* **Dataset 6 (PSA Agriculture & Crops):** Derived from the **Philippine Statistics Authority (PSA)** *OpenSTAT Crops Statistics Database* (`https://openstat.psa.gov.ph`).
-* **Dataset 7 (BetterGov.PH):** Derived from **BetterGov.PH** (`https://bettergov.ph`, `CC0 1.0 Universal`), compiling public records from the Department of Public Works and Highways (`DPWH`), Sumbong sa Pangulo, the Commission on Elections (`COMELEC`), the Ateneo Policy Center Political Dynasties Dataset, the Department of Budget and Management (`DBM`), and the Commission on Audit (`COA` UACS).
+**Storm surge hazard (A4)**
 
----
+- University of the Philippines, Project NOAH. *Project NOAH hazard maps: Storm Surge Advisory 4 and 100-year flood* [Data set]. Distributed by BetterGov.PH on Hugging Face. https://huggingface.co/datasets/bettergovph/project-noah-hazard-maps (ODbL 1.0). We also processed the flood maps, but they are not in the score.
+- Lapidez, J. P., Tablazon, J., Dasallas, L., Gonzalo, L. A., Cabacaba, K. M., Ramos, M. M. A., Suarez, J. K., Santiago, J., Lagmay, A. M. F., & Malano, V. (2015). Identification of storm surge vulnerable areas in the Philippines through the simulation of Typhoon Haiyan-induced storm surge levels over historical storm tracks. *Natural Hazards and Earth System Sciences, 15*, 1473–1481. https://doi.org/10.5194/nhess-15-1473-2015
 
-## 📞 Contact
+**Housing damage, 2021–2024 (D1)**
 
-**UP-NCPAG / GRIT Labs**
+- Department of Social Welfare and Development, Disaster Response Operations Monitoring and Information Center. *DSWD DROMIC terminal reports* on Maring (2021); Henry, Karding and Neneng (2022); Dodong, Falcon, and Goring, Hanna and Ineng (2023); and Butchoy (2024). https://dromic.dswd.gov.ph. Each report is listed in [`dromic_events.csv`](data/reference/dromic_events.csv). Reports on Quinta, Rolly and Ulysses (2020) were also processed, but they are not in the score.
 
-For questions regarding the datasets or hackathon mechanics, please contact the ICARE 2026 Organizing Committee.
+**Region and province boundaries**
+
+- OCHA Field Information Services Section, National Mapping and Resource Information Authority, & Philippine Statistics Authority. *Philippines – Subnational administrative boundaries (COD-AB)* [Data set]. Humanitarian Data Exchange. https://data.humdata.org/dataset/cod-ab-phl (CC BY-IGO)
+
+**Map background only**
+
+- Mapzen & Amazon Web Services. *Terrain Tiles* [Data set; includes SRTM, GMTED2010 and ETOPO1]. Registry of Open Data on AWS. https://registry.opendata.aws/terrain-tiles/
+
+**Checks and context only, not in the score**
+
+- Netherlands Red Cross 510. (2022). *The Philippines – Typhoon impact data 2014–2020* [Data set]. Humanitarian Data Exchange. https://data.humdata.org/dataset/philippines-typhoon-impact-data-2014-2020 (CC BY)
+- Department of Budget and Management. (2020–2025). *Status of National Disaster Risk Reduction and Management Fund (NDRRMF)* [Reports]. https://www.dbm.gov.ph
+
+## 9. Video Pitch Presentation Link
+
+<!-- TODO: add the unlisted YouTube link (5 minutes maximum) -->
