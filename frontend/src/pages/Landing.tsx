@@ -67,6 +67,8 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<(typeof STORM_SPEEDS)[number]>(1);
+  // the bar shrinks to a pill once a storm is picked, so the map stays in view; it expands on demand
+  const [barMin, setBarMin] = useState(false);
   const end = storm ? storm.hours[storm.hours.length - 1] : 0;
   const now = storm ? frameAt(storm, t) : null;
   // regions the storm has come within 100 km of so far (backend: regions[].first_within_100km)
@@ -130,7 +132,7 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
   }, [playing, speed, end, storm]);
 
   const toggleStorm = useCallback(() => {
-    if (stormOn) { setStormOn(false); setPlaying(false); setSid(null); if (window.location.hash.startsWith('#/storm')) window.history.replaceState(null, '', '#/'); return; }
+    if (stormOn) { setStormOn(false); setPlaying(false); setSid(null); setBarMin(false); if (window.location.hash.startsWith('#/storm')) window.history.replaceState(null, '', '#/'); return; }
     setStormOn(true); setPhase('explore'); setAbout(false);
   }, [stormOn]);
   const togglePlay = useCallback(() => {
@@ -258,10 +260,11 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
 
       {stormOn && (
         <StormBar
-          storms={storms} seasons={index.data?.seasons ?? []} regionNames={regionNames} selected={summary} onStorm={(s) => setSid(s)}
+          storms={storms} seasons={index.data?.seasons ?? []} regionNames={regionNames} selected={summary} onStorm={(s) => { setSid(s); setBarMin(true); }}
           storm={storm} loading={stormRes.status === 'loading'} error={stormRes.status === 'error' ? stormRes.error?.message ?? 'Storm file unavailable' : null}
           t={t} end={end} onScrub={(v) => { setPlaying(false); setT(v); }} playing={playing} onPlay={togglePlay}
           speed={speed} onSpeed={setSpeed} now={now} reached={reached.length} onClose={toggleStorm}
+          minimized={barMin} onMinimize={setBarMin}
         />
       )}
 
@@ -403,16 +406,39 @@ function CycloneIcon({ spinning }: { spinning: boolean }) {
 /**
  * Cyclone control bar (Law of Common Region: status, playback and legend in one container).
  * Fitts's Law: 44 px play button and a full-width scrubber.
+ * Once a storm is picked the bar minimises to a pill (progressive disclosure): the map, which is
+ * what the user came to watch, stays in view, while the pill keeps what changes (class, wind,
+ * time, progress) and play/pause. A click on the pill brings the full controls back.
  */
-function StormBar({ storms, seasons, regionNames, selected, onStorm, storm, loading, error, t, end, onScrub, playing, onPlay, speed, onSpeed, now, reached, onClose }: {
+function StormBar({ storms, seasons, regionNames, selected, onStorm, storm, loading, error, t, end, onScrub, playing, onPlay, speed, onSpeed, now, reached, onClose, minimized, onMinimize }: {
   storms: Parameters<typeof StormSearch>[0]['storms']; seasons: number[]; regionNames: Map<string, string>; selected: Parameters<typeof StormSearch>[0]['selected'];
   onStorm: (sid: string) => void; storm: StormResponse | null; loading: boolean; error: string | null;
   t: number; end: number; onScrub: (t: number) => void; playing: boolean; onPlay: () => void;
   speed: (typeof STORM_SPEEDS)[number]; onSpeed: (s: (typeof STORM_SPEEDS)[number]) => void;
   now: ReturnType<typeof frameAt> | null; reached: number; onClose: () => void;
+  minimized: boolean; onMinimize: (v: boolean) => void;
 }) {
   const color = categoryColor(now?.category);
   const start = storm?.hours[0] ?? 0;
+  const progress = `${((t - start) / Math.max(1, end - start)) * 100}%`;
+  if (minimized && storm && !error) {
+    return (
+      <section className="storm-mini" aria-label="Cyclone simulation, minimised" style={{ '--cat': color, '--p': progress } as React.CSSProperties}>
+        <button type="button" className="storm-play storm-play--sm" onClick={onPlay} aria-label={playing ? 'Pause the storm' : 'Play the storm'}>
+          {playing
+            ? <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.5v9M10 2.5v9" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+            : <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2v10l8-5z" fill="currentColor" /></svg>}
+        </button>
+        <button type="button" className="storm-mini__open" onClick={() => onMinimize(false)} aria-expanded="false" aria-label={`Show the cyclone controls (${stormTitle(storm)})`}>
+          <span className="storm-mini__cat" aria-live="polite"><i aria-hidden="true" />{now?.category ?? 'No class'}{now?.wind != null && <b>{now.wind} km/h</b>}</span>
+          <span className="storm-mini__name">{stormTitle(storm)}</span>
+          <span className="storm-mini__time">{now ? fmtDate(now.time).replace(/, \d{4}/, '') : ''}</span>
+          <svg className="storm-mini__chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 9l4-4 4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+        </button>
+        <span className="storm-mini__progress" aria-hidden="true" />
+      </section>
+    );
+  }
   return (
     <section className="storm-bar" aria-label="Cyclone simulation controls">
       <div className="storm-bar__row storm-bar__row--head">
@@ -422,6 +448,11 @@ function StormBar({ storms, seasons, regionNames, selected, onStorm, storm, load
           </span>
         )}
         <StormSearch storms={storms} seasons={seasons} regionNames={regionNames} selected={selected} onSelect={onStorm} />
+        {storm && (
+          <button type="button" className="storm-bar__close" onClick={() => onMinimize(true)} aria-label="Minimise the cyclone controls" title="Minimise">
+            <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          </button>
+        )}
         <button type="button" className="storm-bar__close" onClick={onClose} aria-label="Turn the cyclone simulation off">
           <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
         </button>

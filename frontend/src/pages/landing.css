@@ -589,3 +589,34 @@
 .storm-palette__close { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.08); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .storm-palette__close:hover { background: rgba(255, 255, 255, 0.18); }
 @media (prefers-reduced-motion: reduce) { .storm-palette, .storm-palette .storm-search__pop { animation: none; } }
+
+/* ---------- minimised cyclone bar: one pill, bottom centre, the map stays in view ---------- */
+.storm-mini {
+  position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 4;
+  display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 999px; color: #fff; max-width: calc(100vw - 140px);
+  background: var(--glass-sheen), var(--glass-tint-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow); isolation: isolate; overflow: hidden;
+  animation: mini-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes mini-in { from { opacity: 0; transform: translate(-50%, 10px) scale(0.96); } to { opacity: 1; transform: translateX(-50%); } }
+.storm-play--sm { width: 40px; height: 40px; }
+.storm-mini__open {
+  display: flex; align-items: center; gap: 10px; min-height: 40px; min-width: 0; padding: 0 12px 0 6px; border: 0; border-radius: 999px;
+  background: transparent; color: inherit; font: 600 0.86rem var(--font); cursor: pointer; white-space: nowrap;
+}
+.storm-mini__open:hover { background: rgba(255, 255, 255, 0.1); }
+.storm-mini__cat { display: inline-flex; align-items: center; gap: 6px; font-weight: 750; }
+.storm-mini__cat i { width: 10px; height: 10px; border-radius: 50%; background: var(--cat); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cat) 35%, transparent); }
+.storm-mini__cat b { font-weight: 600; color: #d5ddfa; font-variant-numeric: tabular-nums; }
+.storm-mini__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-left: 10px; border-left: 1px solid rgba(255, 255, 255, 0.18); }
+.storm-mini__time { color: #c3cdf2; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.storm-mini__chev { flex: none; color: #c3cdf2; }
+/* how far through the storm: a thin line along the bottom edge in the current class colour */
+.storm-mini__progress { position: absolute; left: 22px; right: 22px; bottom: 0; height: 3px; border-radius: 2px; pointer-events: none; background: linear-gradient(90deg, var(--cat) var(--p), rgba(255, 255, 255, 0.14) var(--p)); }
+@media (min-width: 721px) { .landing.has-card .storm-mini { left: 476px; transform: none; animation: none; } }
+@media (max-width: 720px) {
+  .storm-mini { bottom: 12px; max-width: calc(100vw - 24px); }
+  .storm-mini__time { display: none; }
+  .landing.has-card .storm-mini { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .storm-mini { animation: none; } }
