@@ -6,6 +6,12 @@
   .no-print, .app-header, .footer, .demo-overlay { display: none !important; }
   main { padding: 0; max-width: none; }
   .card, .takeaway { box-shadow: none; break-inside: avoid; }
+  .card { border-color: #ccd; }
+  /* the insight card prints as a plain bordered box: saves ink, stays legible in greyscale */
+  .takeaway { background: #fff; color: #101521; border: 2px solid #00317c; }
+  .takeaway::before { display: none; }
+  .takeaway .eyebrow, .takeaway .badge--data { color: #00317c; background: #e9efff; border-color: transparent; }
+  .takeaway__meta, .takeaway a { color: #3d4454; }
   .summary-sheet { gap: 10px !important; }
   a { color: inherit; text-decoration: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

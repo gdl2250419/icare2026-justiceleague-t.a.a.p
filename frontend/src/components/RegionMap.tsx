@@ -4,8 +4,8 @@
  * backend's region boundaries; the colours are its classes. Nothing is computed here.
  */
 import { useMemo } from 'react';
-import { geoMercator, geoPath } from 'd3-geo';
-import type { FeatureCollection } from 'geojson';
+import { geoArea, geoMercator, geoPath } from 'd3-geo';
+import type { Feature, FeatureCollection, Geometry, Position } from 'geojson';
 import { CLASS_STYLE, type RegionView } from '../api/model';
 import type { RegionsResponse } from '../api/contract.gen';
 
@@ -13,7 +13,7 @@ export function RegionMap({ geo, regions, height = 420, onPick }: { geo: Regions
   const width = Math.round(height * 0.72);
   const byId = useMemo(() => new Map(regions.map((r) => [r.psgc, r])), [regions]);
   const paths = useMemo(() => {
-    const fc = geo as unknown as FeatureCollection;
+    const fc: FeatureCollection = { type: 'FeatureCollection', features: (geo as unknown as FeatureCollection).features.map(d3Winding) };
     const proj = geoMercator().fitSize([width, height], fc);
     const path = geoPath(proj);
     return geo.features.map((f, i) => ({ id: f.properties.region_psgc, short: f.properties.region_short, d: path(fc.features[i]) ?? '' }));
@@ -32,4 +32,18 @@ export function RegionMap({ geo, regions, height = 420, onPick }: { geo: Regions
       })}
     </svg>
   );
+}
+
+/**
+ * d3-geo reads a ring's winding as its inside: a polygon wound the RFC 7946 way (counter-clockwise)
+ * becomes "the whole globe minus the region", which wrecks fitSize. Rings are reversed for drawing
+ * only, per polygon, when the polygon covers more than a hemisphere. Coordinates are unchanged.
+ */
+function d3Winding(f: Feature): Feature {
+  const fix = (rings: Position[][]): Position[][] =>
+    geoArea({ type: 'Polygon', coordinates: rings }) > 2 * Math.PI ? rings.map((r) => [...r].reverse()) : rings;
+  const g = f.geometry as Geometry;
+  if (g?.type === 'Polygon') return { ...f, geometry: { ...g, coordinates: fix(g.coordinates) } };
+  if (g?.type === 'MultiPolygon') return { ...f, geometry: { ...g, coordinates: g.coordinates.map(fix) } };
+  return f;
 }

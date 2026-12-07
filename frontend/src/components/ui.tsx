@@ -89,11 +89,20 @@ export function ScoreBar({ score, thresholds, color, label }: { score: number | 
   );
 }
 
-export function Kpi({ label, value, note, badge }: { label: string; value: ReactNode; note?: ReactNode; badge?: ReactNode }) {
+export function Kpi({ label, value, note, badge, dots }: {
+  label: string; value: ReactNode; note?: ReactNode; badge?: ReactNode;
+  /** Dot matrix: `total` dots, the first `filled` in `color` (a part of a whole, counted, not estimated). */
+  dots?: { total: number; filled: number; color: string };
+}) {
   return (
     <div className="card kpi">
       <span className="kpi__label">{label}</span>
       <span className="kpi__value">{value}</span>
+      {dots && (
+        <span className="dots" aria-hidden="true" style={{ ['--cols' as string]: Math.ceil(dots.total / Math.ceil(dots.total / 12)) }}>
+          {Array.from({ length: dots.total }, (_, i) => <i key={i} style={i < dots.filled ? { background: dots.color } : undefined} />)}
+        </span>
+      )}
       {note && <span className="kpi__note">{note}</span>}
       {badge}
     </div>
