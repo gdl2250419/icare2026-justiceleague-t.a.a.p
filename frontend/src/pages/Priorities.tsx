@@ -21,9 +21,7 @@ export default function Priorities() {
   return (
     <>
       <PageHead eyebrow="Regional typhoon priority" title="Which regions need typhoon preparedness first"
-        intro={m.methodology
-          ? <>The backend ranks the 18 regions with {m.methodology.formula.replace('priority_score', 'score')} (Hazard, Exposure, Vulnerability, Past damage), each factor scored 0–100 by rank among regions. Scores compare regions with each other; they are not probabilities.</>
-          : 'Loading the model from the backend…'} />
+        intro={<>Regions ranked from most to least urgent. Scores compare regions with each other; they are not the chance of a disaster. <a href={href({ page: 'method' })}>How it's scored</a></>} />
       <BackendState {...m} onRetry={m.retry} height={480}>
         {() => <Body m={m} />}
       </BackendState>
@@ -47,7 +45,7 @@ function Body({ m }: { m: ReturnType<typeof useModel> }) {
         {high.length
           ? <>{high.length} of {m.regions.length} regions are classed <strong>High Priority</strong>: {high.map((r) => r.priority.region_short).join(', ')}.</>
           : <>No region is classed High Priority in this run.</>}
-        {' '}Use the ranking to decide where to look first, not to allocate funds by formula.
+        {' '}Use this to decide where to look first, not how to split funds.
       </Takeaway>
 
       {/* Class counts as a ranked row: card size steps down with priority (size = importance, read
@@ -57,7 +55,7 @@ function Body({ m }: { m: ReturnType<typeof useModel> }) {
         {CLASS_ORDER.filter((c) => c !== 'Unclassified' || counts[c].length).map((c, i) => (
           <Kpi key={c} label={c} value={counts[c].length} tier={TIERS[i]}
             tone={{ bg: CLASS_STYLE[c].color, ink: CLASS_STYLE[c].ink }}
-            note={m.methodology?.thresholds[c] != null ? `score ≥ ${m.methodology.thresholds[c]}` : c === 'Unclassified' ? 'missing factors, no score' : undefined}
+            note={m.methodology?.thresholds[c] != null ? `score ≥ ${m.methodology.thresholds[c]}` : c === 'Unclassified' ? 'not enough data to score' : undefined}
             dots={{ total: m.regions.length, filled: counts[c].length, color: 'currentColor' }} />
         ))}
       </div>
@@ -66,7 +64,7 @@ function Body({ m }: { m: ReturnType<typeof useModel> }) {
         <div className="card__head">
           <div>
             <h2 id="rank-h">Ranking of the {m.regions.length} regions</h2>
-            <p className="card__sub">Ticks on the bars mark the class thresholds ({thresholds.filter((t) => t > 0).join(' and ')}). Factor columns are 0–100 (higher = riskier).</p>
+            <p className="card__sub">Higher score = more urgent. Ticks on each bar mark the class cut-offs ({thresholds.filter((t) => t > 0).join(' and ')}).</p>
           </div>
           <button className="btn" onClick={() => exportCsv(m.regions, factorIds)}>Export CSV</button>
         </div>
@@ -86,12 +84,12 @@ function Body({ m }: { m: ReturnType<typeof useModel> }) {
           </table>
         </div>
         <p className="card__sub" style={{ marginTop: 8 }}>
-          {factorIds.map((f) => `${f} ${factorNames[f].name} (${factorNames[f].weight})`).join(' · ')}. Weights in points out of {factorIds.reduce((s, f) => s + factorNames[f].weight, 0)}.
+          Columns {factorIds[0]} to {factorIds[factorIds.length - 1]}, scored 0–100: {factorIds.map((f) => `${f} ${factorNames[f].name}`).join(' · ')}.
         </p>
       </section>
 
       <p className="note" style={{ marginTop: 'var(--s5)' }}>
-        <strong>Sensitivity:</strong> a region is flagged when its class changes, or its rank moves by 3 or more, in any of the backend's alternative weightings and methods. <strong>Provisional</strong> means at least one factor lacks data; the backend then gives the range the score could take. See <a href={href({ page: 'method' })}>Method &amp; limits</a>.
+        <strong>Method-sensitive</strong>: the rank changes if the method changes. <strong>Provisional</strong>: some data is missing. <a href={href({ page: 'method' })}>More on these checks</a>
       </p>
     </>
   );

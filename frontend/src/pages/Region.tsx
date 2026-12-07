@@ -23,7 +23,7 @@ export default function Region({ id }: { id?: string }) {
   return (
     <>
       <PageHead eyebrow="Region profile" title={r ? r.priority.region_name : 'Region profiles'}
-        intro="Everything the backend computed for one region: the priority result, the factors and indicators behind it, and the disaster funds reported by its LGUs." />
+        intro="One region's priority, what drives it, and its local disaster funds." />
       <BackendState {...m} onRetry={m.retry} height={420}>
         {() => (
           <>
@@ -49,20 +49,20 @@ function Profile({ r, m }: { r: RegionView; m: ReturnType<typeof useModel> }) {
   return (
     <>
       <div className="grid grid-4">
-        <Kpi label="Priority rank" value={p.priority_rank != null ? <>#{p.priority_rank}<small style={{ fontSize: '1rem', color: 'var(--muted)' }}> of {m.regions.filter((x) => x.priority.priority_rank != null).length}</small></> : '—'} note={p.priority_rank == null ? 'Not ranked: missing factors' : '1 = highest priority'} />
+        <Kpi label="Priority rank" value={p.priority_rank != null ? <>#{p.priority_rank}<small style={{ fontSize: '1rem', color: 'var(--muted)' }}> of {m.regions.filter((x) => x.priority.priority_rank != null).length}</small></> : '—'} note={p.priority_rank == null ? 'Not ranked: missing factors' : '1 = most urgent'} />
         <Kpi label="Priority score" value={fmtScore(p.priority_score)}
-          note={p.priority_score == null ? `Range ${fmtScore(p.score_if_missing_factors_lowest)}–${fmtScore(p.score_if_missing_factors_highest)} if the missing factors were known` : '0–100, relative to the other regions'}
+          note={p.priority_score == null ? `Could be ${fmtScore(p.score_if_missing_factors_lowest)}–${fmtScore(p.score_if_missing_factors_highest)} once missing data is in` : '0–100, compared with other regions'}
           badge={<ScoreBar score={p.priority_score} thresholds={thresholds} color={style.color} label="Priority score" />} />
-        <Kpi label="Class" value={<ClassBadge value={p.priority_classification} />} note={p.calculation_status === 'definitive' ? 'Definitive: all factors have data' : 'Provisional: some factors lack data'} />
+        <Kpi label="Class" value={<ClassBadge value={p.priority_classification} />} note={p.calculation_status === 'definitive' ? 'All data in' : 'Some data missing'} />
         <Kpi label="Robustness" value={p.method_sensitive == null ? '—' : p.method_sensitive ? 'Sensitive' : 'Stable'}
-          note={p.largest_rank_shift != null ? `Rank moves up to ${p.largest_rank_shift} places across method variants; class changes in ${fmtScore(p.share_of_variants_with_class_change_pct)}%` : 'Not tested: no score'} />
+          note={p.largest_rank_shift != null ? `Rank can move up to ${p.largest_rank_shift} place${p.largest_rank_shift === 1 ? '' : 's'} under other methods` : 'Not tested: no score'} />
       </div>
       {p.warnings.length > 0 && <ul className="note note--warn" style={{ marginTop: 'var(--s4)', paddingLeft: '2em' }}>{p.warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
 
       <div className="grid grid-2" style={{ marginTop: 'var(--s5)' }}>
         <section className="card" aria-labelledby="fac-h">
           <h2 id="fac-h">Factors</h2>
-          <p className="card__sub" style={{ marginBottom: 'var(--s4)' }}>0–100, higher = riskier. Weight is each factor's share of the score.</p>
+          <p className="card__sub" style={{ marginBottom: 'var(--s4)' }}>0–100. Higher = more risk.</p>
           <div className="bars">
             {r.factors.map((f) => (
               <div key={f.factor_id}>
@@ -85,7 +85,7 @@ function Profile({ r, m }: { r: RegionView; m: ReturnType<typeof useModel> }) {
 
       <section className="card" style={{ marginTop: 'var(--s5)' }} aria-labelledby="ind-h">
         <h2 id="ind-h">Indicators</h2>
-        <p className="card__sub" style={{ marginBottom: 'var(--s4)' }}>Raw values in the backend's units. The 0–100 score is the region's rank among the regions with a value.</p>
+        <p className="card__sub" style={{ marginBottom: 'var(--s4)' }}>The measured value, and how it ranks among regions (0–100).</p>
         <div className="table-wrap">
           <table>
             <thead><tr><th>Indicator</th><th className="num">Raw value</th><th className="num">Score</th><th className="num">Weight</th><th>Data</th></tr></thead>
@@ -121,7 +121,7 @@ function Funding({ r }: { r: RegionView }) {
   return (
     <section className="card" aria-labelledby="fund-h">
       <h2 id="fund-h">LGU disaster funds per family</h2>
-      <p className="card__sub" style={{ marginBottom: 'var(--s4)' }}>Approved LDRRMF appropriations, nominal pesos. Context only: the backend never uses funding in the score.</p>
+      <p className="card__sub" style={{ marginBottom: 'var(--s4)' }}>Pesos per family. Shown for context; not part of the score.</p>
       {!rows.length ? <Empty>The backend has no funding rows for this region.</Empty> : (
         <>
           <div className="bars" role="list">
@@ -171,7 +171,7 @@ function Storms({ psgc }: { psgc: string }) {
       <BackendState {...idx} onRetry={idx.retry} height={160}>
         {() => crossed.length === 0 ? <Empty>No storm in the backend's storm data ({idx.data!.seasons.join('–')}) crossed this region.</Empty> : (
           <>
-            <p className="card__sub" style={{ marginBottom: 'var(--s3)' }}>{crossed.length} storms, {idx.data!.seasons.join('–')}, strongest first. Peak wind is at the storm centre over the whole track.</p>
+            <p className="card__sub" style={{ marginBottom: 'var(--s3)' }}>{crossed.length} storms, {idx.data!.seasons.join('–')}, strongest first.</p>
             <ul className="storm-list">
               {crossed.slice(0, 12).map((s) => (
                 <li key={s.sid}>

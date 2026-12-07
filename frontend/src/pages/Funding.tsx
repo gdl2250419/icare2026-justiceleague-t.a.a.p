@@ -18,7 +18,7 @@ export default function Funding() {
   return (
     <>
       <PageHead eyebrow="Disaster funds" title="Local disaster funds beside typhoon priority"
-        intro={m.methodology?.funding_method ?? 'Loading from the backend…'} />
+        intro="How much each region's local governments set aside for disasters, per family, next to its typhoon priority." />
       <BackendState {...m} onRetry={m.retry} height={420}>
         {() => <Body m={m} />}
       </BackendState>
@@ -48,7 +48,7 @@ function Body({ m }: { m: ReturnType<typeof useModel> }) {
         <div className="card__head">
           <div>
             <h2 id="fy-h">Approved LGU disaster funds per family, FY {year}</h2>
-            <p className="card__sub">Nominal pesos. Bars are ordered by funds per family; colour is the region's priority class.</p>
+            <p className="card__sub">Pesos per family, highest first. Bar colour shows the priority class.</p>
           </div>
           {years.length <= 4
             ? <Segmented label="Fiscal year" value={String(year)} onChange={(v) => setYear(+v)} options={years.map((y) => ({ value: String(y), label: String(y) }))} />
@@ -64,7 +64,7 @@ function Body({ m }: { m: ReturnType<typeof useModel> }) {
         </div>
       </section>
       <p className="note" style={{ marginTop: 'var(--s5)' }}>
-        "Lowest third" is relative to the other regions in the same fiscal year and describes the figures only; it is not a measure of need or a funding gap. National funds are not included. Zero appropriations count as not reported. See <a href={href({ page: 'method' })}>Method &amp; limits</a>.
+        "Lowest third" only compares regions in the same year; it does not measure need. National funds are not included, and zero means not reported. <a href={href({ page: 'method' })}>More on the data</a>
       </p>
     </>
   );

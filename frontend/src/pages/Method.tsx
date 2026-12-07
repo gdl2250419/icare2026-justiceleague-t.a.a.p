@@ -21,7 +21,7 @@ export default function Method() {
   return (
     <>
       <PageHead eyebrow="Method & limits" title={m.methodology?.model_name ?? 'How the priority is computed'}
-        intro={m.header ? <>Model {m.header.model}, schema {m.header.schema}, computed {fmtDate(m.header.at)}. Everything on this page comes from the backend's published method and validation report.</> : undefined} />
+        intro={m.header ? <>How the score is built, how it was checked, and what it can't tell you. Model {m.header.model}, computed {fmtDate(m.header.at)}.</> : undefined} />
       <BackendState {...state} onRetry={state.retry} height={480}>
         {() => <Body m={m} v={v.data!.data} />}
       </BackendState>
@@ -38,7 +38,7 @@ function Body({ m, v }: { m: ReturnType<typeof useModel>; v: Validation }) {
   return (
     <div className="grid" style={{ gap: 'var(--s5)' }}>
       <section className="card note--warn" aria-labelledby="lim-h">
-        <h2 id="lim-h">Limits to state when showing results</h2>
+        <h2 id="lim-h">Keep these limits in mind</h2>
         <ul>{v.limitations.map((l) => <li key={l}>{l}</li>)}</ul>
       </section>
 
@@ -93,7 +93,7 @@ function Body({ m, v }: { m: ReturnType<typeof useModel>; v: Validation }) {
         </section>
         <section className="card" aria-labelledby="cor-h">
           <h2 id="cor-h">Do the indicators repeat each other?</h2>
-          <p className="card__sub">Spearman rank correlation across regions, as reported by the backend. Flagged pairs may double-count the same thing.</p>
+          <p className="card__sub">How closely each pair moves together. Strongly linked pairs may count the same thing twice.</p>
           <Correlations v={v} ids={indicatorIds} />
           {(v.overlapping_pairs ?? []).length > 0 && (
             <details style={{ marginTop: 'var(--s3)' }}>

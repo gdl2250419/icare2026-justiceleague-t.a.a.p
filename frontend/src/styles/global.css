@@ -124,7 +124,8 @@ img, svg, canvas { display: block; max-width: 100%; }
 
 main { max-width: var(--maxw); margin: 0 auto; padding: var(--s5) var(--s5) var(--s8); }
 .page-head { display: grid; gap: var(--s2); margin: var(--s3) 0 var(--s6); }
-.page-head p { color: var(--muted) !important; max-width: 78ch; font-size: 0.92rem; }
+/* intros: one or two plain sentences, short line length */
+.page-head p { color: var(--muted) !important; max-width: 60ch; font-size: 0.95rem; }
 .eyebrow { font-size: 0.78rem; font-weight: 500; color: var(--muted); letter-spacing: 0.01em; }
 
 /* ---------- the insight card: one brand gradient per page, for the key takeaway ---------- */
