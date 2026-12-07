@@ -12,15 +12,15 @@
 
 :root {
   /* surfaces */
-  --bg: #eceef2;
+  --bg: #edf0f4;           /* one soft cool grey for the whole canvas: low contrast against white, easy on the eyes */
   --surface: #ffffff;
   --surface-2: #f3f4f7;
   --surface-3: #e8eaef;
   --line: rgba(16, 24, 40, 0.08);
   --line-strong: rgba(16, 24, 40, 0.14);
   /* frosted glass: translucent white over a blurred colour wash; opaque enough that text keeps AA contrast */
-  --glass: rgba(255, 255, 255, 0.42);
-  --glass-strong: rgba(255, 255, 255, 0.62);
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-strong: rgba(255, 255, 255, 0.72);
   --glass-edge: rgba(255, 255, 255, 0.8);
   --glass-blur: blur(26px) saturate(1.7);
   --glass-hover: rgba(16, 24, 40, 0.04);
@@ -68,15 +68,6 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   font-feature-settings: 'tnum' 1, 'cv11' 1; /* tabular numbers line up in tables */
-}
-/* colour wash behind the glass: brand blue, mark teal and a warm accent, fixed so cards frost over it as they scroll */
-body::before {
-  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(42vw 42vw at 8% 12%, rgba(31, 86, 201, 0.32), transparent 70%),
-    radial-gradient(38vw 38vw at 92% 30%, rgba(127, 211, 200, 0.42), transparent 70%),
-    radial-gradient(46vw 40vw at 70% 96%, rgba(255, 170, 102, 0.32), transparent 70%),
-    radial-gradient(36vw 36vw at 18% 88%, rgba(91, 140, 255, 0.24), transparent 70%);
 }
 /* no backdrop-filter support: solid cards rather than see-through ones */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -208,9 +199,17 @@ main { max-width: var(--maxw); margin: 0 auto; padding: var(--s5) var(--s5) var(
 
 /* Solid class-coloured card: opaque, flat colour, the class's own text colour (contrast set in model.ts). */
 .kpi--solid {
-  background: var(--tone); color: var(--tone-ink); border-color: transparent;
-  -webkit-backdrop-filter: none; backdrop-filter: none;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 18px 36px -22px color-mix(in srgb, var(--tone) 80%, #000);
+  /* coloured glass: the class colour at 86% (a flat tint, no gradient), frosted, with a bright rim
+     and a soft inner glow so it reads as glass rather than paint */
+  background: color-mix(in srgb, var(--tone) 86%, transparent); color: var(--tone-ink);
+  border: 1px solid color-mix(in srgb, #fff 38%, transparent);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 18px 32px -22px rgba(255, 255, 255, 0.55),
+    0 1px 2px rgba(16, 24, 40, 0.06),
+    0 18px 36px -22px color-mix(in srgb, var(--tone) 80%, #000);
 }
 .kpi--solid .kpi__label, .kpi--solid .kpi__note { color: inherit; }
 .kpi--solid .kpi__note { opacity: 0.85; }
