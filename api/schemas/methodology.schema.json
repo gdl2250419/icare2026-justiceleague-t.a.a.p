@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "methodology",
+  "description": "GET /api/methodology = methodology.json (risk/run.py). Fields the UI reads",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "calculation_timestamp": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "model_name": {
+          "type": "string"
+        },
+        "model_version": {
+          "type": "string"
+        },
+        "assessment_period": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "coverage_threshold_pct": {
+          "type": "number"
+        },
+        "thresholds": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "normalization": {
+          "type": "string"
+        },
+        "normalization_formula": {
+          "type": "string"
+        },
+        "formula": {
+          "type": "string"
+        },
+        "exposure_radius_km": {
+          "type": "number"
+        },
+        "factors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "weight": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "name",
+              "weight"
+            ]
+          }
+        },
+        "factor_weight_pct": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "indicators": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "factor": {
+                "type": "string"
+              },
+              "weight": {
+                "type": "number"
+              },
+              "name": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "higher_is_riskier": {
+                "type": "boolean"
+              },
+              "reference_period": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "factor",
+              "weight",
+              "name",
+              "unit",
+              "higher_is_riskier",
+              "reference_period",
+              "source"
+            ]
+          }
+        },
+        "removed_from_spec_2_0": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "geographic_reference": {
+          "type": "string"
+        },
+        "funding_method": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "model_name",
+        "model_version",
+        "assessment_period",
+        "coverage_threshold_pct",
+        "thresholds",
+        "normalization",
+        "normalization_formula",
+        "formula",
+        "exposure_radius_km",
+        "factors",
+        "factor_weight_pct",
+        "indicators",
+        "removed_from_spec_2_0",
+        "geographic_reference",
+        "funding_method"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "model_version",
+    "calculation_timestamp",
+    "data"
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "funding_comparison",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "calculation_timestamp": {
+      "type": "string"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "region_psgc": {
+            "type": "string",
+            "pattern": "^[0-9]{10}$"
+          },
+          "region_name": {
+            "type": "string"
+          },
+          "fiscal_year": {
+            "type": "integer"
+          },
+          "approved_funding_php": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "price_basis": {
+            "type": "string"
+          },
+          "funding_source": {
+            "type": "string"
+          },
+          "program_category": {
+            "type": "string"
+          },
+          "funding_scope": {
+            "type": "string"
+          },
+          "regional_attribution_status": {
+            "type": "string",
+            "enum": [
+              "attributed_by_province",
+              "missing"
+            ]
+          },
+          "lgus_reporting": {
+            "type": "integer"
+          },
+          "lgus_expected": {
+            "type": "integer"
+          },
+          "funding_per_family_php": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "families": {
+            "type": "number"
+          },
+          "family_reference_year": {
+            "type": "integer"
+          },
+          "funding_per_exposed_family_php": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exposed_families_per_year": {
+            "type": "number"
+          },
+          "priority_score": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priority_classification": {
+            "type": "string",
+            "enum": [
+              "High Priority",
+              "Moderate Priority",
+              "Lower Priority",
+              "Unclassified"
+            ]
+          },
+          "relative_funding_status": {
+            "type": "string",
+            "enum": [
+              "compared",
+              "priority_unclassified",
+              "funding_unattributed",
+              "funding_missing",
+              "not_assessable"
+            ]
+          },
+          "relatively_low_funded": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "relatively_low_funded_high_priority": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "region_psgc",
+          "region_name",
+          "fiscal_year",
+          "approved_funding_php",
+          "price_basis",
+          "funding_source",
+          "program_category",
+          "funding_scope",
+          "regional_attribution_status",
+          "lgus_reporting",
+          "lgus_expected",
+          "funding_per_family_php",
+          "families",
+          "family_reference_year",
+          "funding_per_exposed_family_php",
+          "exposed_families_per_year",
+          "priority_score",
+          "priority_classification",
+          "relative_funding_status",
+          "relatively_low_funded",
+          "relatively_low_funded_high_priority",
+          "warnings"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 18
+    }
+  },
+  "required": [
+    "schema_version",
+    "model_version",
+    "calculation_timestamp",
+    "data"
+  ],
+  "additionalProperties": false
+}

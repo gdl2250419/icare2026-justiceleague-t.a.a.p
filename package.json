@@ -1,0 +1,15 @@
+{
+  "name": "taaap",
+  "private": true,
+  "description": "Backend (Python: etl/, risk/, api/) and front end (frontend/, React + Vite). See README.md, section 'Run the app'.",
+  "scripts": {
+    "dev": "node frontend/tools/dev-all.mjs",
+    "api": "python -m api.server",
+    "web": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix frontend run lint",
+    "contract": "node frontend/tools/contract.mjs --check",
+    "smoke": "node frontend/tools/smoke.mjs",
+    "test": "python -m pytest && npm run contract && npm run smoke"
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "indicator_results",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "calculation_timestamp": {
+      "type": "string"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "region_psgc": {
+            "type": "string",
+            "pattern": "^[0-9]{10}$"
+          },
+          "indicator_id": {
+            "type": "string"
+          },
+          "indicator_name": {
+            "type": "string"
+          },
+          "factor_id": {
+            "type": "string"
+          },
+          "raw_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "normalized_score": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "direction_of_risk": {
+            "type": "string",
+            "enum": [
+              "higher_is_riskier",
+              "lower_is_riskier"
+            ]
+          },
+          "original_weight": {
+            "type": "number"
+          },
+          "adjusted_weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "availability_status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "missing",
+              "not_applicable",
+              "insufficient_n",
+              "non_discriminating"
+            ]
+          },
+          "reference_period": {
+            "type": "string"
+          },
+          "source_dataset": {
+            "type": "string"
+          },
+          "transformation_method": {
+            "type": "string"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "region_psgc",
+          "indicator_id",
+          "indicator_name",
+          "factor_id",
+          "raw_value",
+          "unit",
+          "normalized_score",
+          "direction_of_risk",
+          "original_weight",
+          "adjusted_weight",
+          "availability_status",
+          "reference_period",
+          "source_dataset",
+          "transformation_method",
+          "warnings"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 18
+    }
+  },
+  "required": [
+    "schema_version",
+    "model_version",
+    "calculation_timestamp",
+    "data"
+  ],
+  "additionalProperties": false
+}

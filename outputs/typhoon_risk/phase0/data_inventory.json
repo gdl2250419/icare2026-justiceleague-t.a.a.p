@@ -1,0 +1,4393 @@
+[
+  {
+    "name": "dpwh_contracts_2016_2026",
+    "file": "data/BetterGov/DPWH_Projects/dpwh_contracts_2016_2026.parquet",
+    "format": "parquet",
+    "bytes": 19291828,
+    "sha256": "c97651c8cb261a49d0d25f85fdd77747ad105cda88439df3a1325cf460b90422",
+    "records": 248220,
+    "columns": {
+      "contract_id": "string",
+      "fiscal_year": "Int64",
+      "status": "string",
+      "program_name": "string",
+      "source_of_funds": "string",
+      "category_raw": "string",
+      "component_categories": "string",
+      "infra_sector": "str",
+      "description": "string",
+      "region_raw": "string",
+      "region": "string",
+      "deo_name": "string",
+      "province_norm": "string",
+      "contractor_raw": "string",
+      "contractor_name": "string",
+      "pcab_license_no": "string",
+      "is_joint_venture": "Int64",
+      "budget_php": "float64",
+      "amount_paid_php": "int64",
+      "progress_pct": "float64",
+      "is_negative_progress_anomaly": "Int64",
+      "start_date": "string",
+      "completion_date": "string",
+      "duration_days": "Int64",
+      "latitude": "float64",
+      "longitude": "float64",
+      "has_valid_coords": "Int64",
+      "has_satellite_image": "Int64",
+      "report_count": "Int64",
+      "is_live": "Int64",
+      "livestream_url": "string",
+      "livestream_video_id": "string",
+      "livestream_detected_at": "string"
+    },
+    "geographic_columns": [
+      "region_raw",
+      "region",
+      "province_norm",
+      "latitude",
+      "longitude"
+    ],
+    "time_columns": [
+      "fiscal_year",
+      "start_date",
+      "completion_date"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2016",
+        "2026"
+      ]
+    },
+    "temporal_class": "annual fiscal data",
+    "unit_note": "PHP",
+    "unit_by_column_suffix": {
+      "budget_php": "PHP",
+      "amount_paid_php": "PHP",
+      "progress_pct": "%"
+    },
+    "missing_by_column": {
+      "program_name": 6599,
+      "source_of_funds": 6599,
+      "component_categories": 6592,
+      "contractor_raw": 6607,
+      "contractor_name": 6607,
+      "pcab_license_no": 10265,
+      "start_date": 7468,
+      "completion_date": 42194,
+      "duration_days": 42210,
+      "latitude": 33473,
+      "longitude": 33473,
+      "livestream_url": 248036,
+      "livestream_video_id": 248036,
+      "livestream_detected_at": 248031
+    },
+    "duplicate_rows": 0,
+    "known_limitations": "Contracts, not shelter capacity or damage. No BARMM evacuation contracts",
+    "supports_indicators": [],
+    "relevance": "context or funding"
+  },
+  {
+    "name": "dpwh_region_year_panel_2016_2026",
+    "file": "data/BetterGov/DPWH_Projects/dpwh_region_year_panel_2016_2026.parquet",
+    "format": "parquet",
+    "bytes": 31228,
+    "sha256": "53f9258b165a9d84bdec08e5646b15c11c39d7617d56b7845de5fc9b56b30755",
+    "records": 193,
+    "columns": {
+      "region": "string",
+      "fiscal_year": "Int64",
+      "contract_count": "int64",
+      "completed_count": "int64",
+      "ongoing_count": "int64",
+      "terminated_count": "int64",
+      "for_procurement_count": "int64",
+      "unique_contractors": "int64",
+      "total_budget_php": "float64",
+      "median_budget_php": "float64",
+      "mean_progress_pct": "float64",
+      "geotagged_contracts": "Int64",
+      "budget_roads_php": "float64",
+      "budget_buildings_php": "float64",
+      "budget_flood_php": "float64",
+      "budget_bridges_php": "float64",
+      "budget_water_php": "float64",
+      "completion_rate_pct": "float64",
+      "geotag_coverage_pct": "Float64"
+    },
+    "geographic_columns": [
+      "region"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2016",
+        "2026"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "total_budget_php": "PHP",
+      "median_budget_php": "PHP",
+      "mean_progress_pct": "%",
+      "budget_roads_php": "PHP",
+      "budget_buildings_php": "PHP",
+      "budget_flood_php": "PHP",
+      "budget_bridges_php": "PHP",
+      "budget_water_php": "PHP",
+      "completion_rate_pct": "%",
+      "geotag_coverage_pct": "%"
+    },
+    "missing_by_column": {},
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "bettergov_flood_control_projects",
+    "file": "data/BetterGov/Flood_Control/bettergov_flood_control_projects.parquet",
+    "format": "parquet",
+    "bytes": 1835119,
+    "sha256": "a437087b05a6c9450b4ff0eeda625953ce642d00e959f322a94b977ca8ef54ee",
+    "records": 9855,
+    "columns": {
+      "infra_year": "int64",
+      "region": "string",
+      "province": "string",
+      "municipality": "string",
+      "implementing_office": "string",
+      "project_id": "string",
+      "project_description": "string",
+      "project_component_id": "string",
+      "project_component_description": "string",
+      "program": "string",
+      "typeof_work": "string",
+      "infra_type": "string",
+      "longitude": "float64",
+      "latitude": "float64",
+      "contract_id": "string",
+      "abc": "float64",
+      "contract_cost": "float64",
+      "completion_date_original": "string",
+      "completion_year": "int64",
+      "contractor": "string",
+      "object_id": "int64",
+      "creation_date": "string",
+      "creator": "string",
+      "edit_date": "string",
+      "editor": "string",
+      "funding_year": "string",
+      "legislative_district": "string",
+      "district_engineering_office": "string",
+      "global_id": "string",
+      "abc_string": "string",
+      "contract_cost_string": "string",
+      "completion_date_actual": "string",
+      "start_date": "string",
+      "has_valid_coords": "Int64",
+      "fiscal_year": "Int64",
+      "region_raw": "string"
+    },
+    "geographic_columns": [
+      "region",
+      "province",
+      "municipality",
+      "longitude",
+      "latitude",
+      "region_raw"
+    ],
+    "time_columns": [
+      "infra_year",
+      "completion_date_original",
+      "completion_year",
+      "creation_date",
+      "edit_date",
+      "funding_year",
+      "completion_date_actual",
+      "start_date",
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2018",
+        "2025"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "municipality": 666,
+      "program": 9855,
+      "completion_date_original": 4
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "bettergov_flood_control_region_panel",
+    "file": "data/BetterGov/Flood_Control/bettergov_flood_control_region_panel.parquet",
+    "format": "parquet",
+    "bytes": 6166,
+    "sha256": "fa4da522ae401c30e9b612a10c0cc2c5c15957616cddfbf6296150a39996cef0",
+    "records": 89,
+    "columns": {
+      "region": "string",
+      "fiscal_year": "Int64",
+      "project_count": "Int64",
+      "geotagged_projects": "Int64",
+      "total_cost_php": "float64",
+      "median_cost_php": "float64"
+    },
+    "geographic_columns": [
+      "region"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2018",
+        "2025"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "total_cost_php": "PHP",
+      "median_cost_php": "PHP"
+    },
+    "missing_by_column": {},
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "open_budget_gaa_2020_2026",
+    "file": "data/BetterGov/Open_Budget_Data/open_budget_gaa_2020_2026.parquet",
+    "format": "parquet",
+    "bytes": 87739580,
+    "sha256": "bb2a02a188149b5e49b6a614c91ef99d29a7bd7afa997af1489c5cf9db7302a3",
+    "records": 4538396,
+    "columns": {
+      "gaa_row_id": "Int64",
+      "fiscal_year": "Int64",
+      "department_code": "string",
+      "department_name": "string",
+      "agency_code": "string",
+      "agency_name": "string",
+      "prexc_fpap_id": "string",
+      "prexc_level": "string",
+      "sorder": "string",
+      "description": "string",
+      "operunit_code": "string",
+      "operunit_name": "string",
+      "operdiv_code": "string",
+      "operdiv_name": "string",
+      "uacs_region_code": "string",
+      "region": "string",
+      "fund_code": "string",
+      "fund_subcat_name": "string",
+      "expense_class_code": "string",
+      "expense_class_name": "string",
+      "expense_class_short": "string",
+      "object_code": "string",
+      "object_name": "string",
+      "amount_thousand_php": "float64",
+      "amount_php": "float64",
+      "is_line_item": "Int64"
+    },
+    "geographic_columns": [
+      "uacs_region_code",
+      "region"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2020",
+        "2026"
+      ]
+    },
+    "temporal_class": "annual fiscal data",
+    "unit_note": "thousand PHP and PHP",
+    "unit_by_column_suffix": {
+      "amount_thousand_php": "thousand PHP",
+      "amount_php": "PHP"
+    },
+    "missing_by_column": {
+      "department_code": 11,
+      "department_name": 376,
+      "agency_code": 11,
+      "agency_name": 376,
+      "prexc_fpap_id": 11,
+      "prexc_level": 1091844,
+      "sorder": 3126425,
+      "description": 11,
+      "operunit_code": 816701,
+      "operunit_name": 1115384,
+      "operdiv_code": 3885264,
+      "operdiv_name": 3885264,
+      "uacs_region_code": 816275,
+      "fund_code": 816226,
+      "fund_subcat_name": 816409,
+      "expense_class_code": 816258,
+      "expense_class_name": 816258,
+      "expense_class_short": 816258,
+      "object_code": 816226,
+      "object_name": 816258
+    },
+    "duplicate_rows": 4688,
+    "known_limitations": "Disaster funds are nearly all Central/Nationwide or head office (NCR), so not attributable to regions",
+    "supports_indicators": [],
+    "relevance": "context or funding"
+  },
+  {
+    "name": "open_budget_gaa_agency_region_panel_2020_2026",
+    "file": "data/BetterGov/Open_Budget_Data/open_budget_gaa_agency_region_panel_2020_2026.parquet",
+    "format": "parquet",
+    "bytes": 266189,
+    "sha256": "1c0c052206d00d767877ae133cb0e91103bb18e6151a3e2fbc94acf9dbbfe671",
+    "records": 7342,
+    "columns": {
+      "fiscal_year": "Int64",
+      "department_code": "string",
+      "department_name": "string",
+      "agency_code": "string",
+      "agency_name": "string",
+      "region": "string",
+      "line_item_count": "Int64",
+      "unique_fpap_programs": "int64",
+      "gaa_total_thousand_php": "float64",
+      "ps_thousand_php": "float64",
+      "mooe_thousand_php": "float64",
+      "finex_thousand_php": "float64",
+      "co_thousand_php": "float64",
+      "gaa_total_php": "float64"
+    },
+    "geographic_columns": [
+      "region"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2020",
+        "2026"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "gaa_total_thousand_php": "thousand PHP",
+      "ps_thousand_php": "thousand PHP",
+      "mooe_thousand_php": "thousand PHP",
+      "finex_thousand_php": "thousand PHP",
+      "co_thousand_php": "thousand PHP",
+      "gaa_total_php": "PHP"
+    },
+    "missing_by_column": {},
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "open_budget_gaa_region_panel_2020_2026",
+    "file": "data/BetterGov/Open_Budget_Data/open_budget_gaa_region_panel_2020_2026.parquet",
+    "format": "parquet",
+    "bytes": 15202,
+    "sha256": "b8cd49c9b420bee80e51bf7e642a4ab8c31b964524559005271db1899fdfe0cf",
+    "records": 127,
+    "columns": {
+      "region": "string",
+      "fiscal_year": "Int64",
+      "line_item_count": "Int64",
+      "active_departments": "int64",
+      "active_agencies": "int64",
+      "gaa_total_thousand_php": "float64",
+      "ps_thousand_php": "float64",
+      "mooe_thousand_php": "float64",
+      "finex_thousand_php": "float64",
+      "co_thousand_php": "float64",
+      "gaa_total_php": "float64",
+      "co_share_pct": "float64"
+    },
+    "geographic_columns": [
+      "region"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2020",
+        "2026"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "gaa_total_thousand_php": "thousand PHP",
+      "ps_thousand_php": "thousand PHP",
+      "mooe_thousand_php": "thousand PHP",
+      "finex_thousand_php": "thousand PHP",
+      "co_thousand_php": "thousand PHP",
+      "gaa_total_php": "PHP",
+      "co_share_pct": "%"
+    },
+    "missing_by_column": {},
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "open_budget_nep_vs_gaa_fpap_2020_2026",
+    "file": "data/BetterGov/Open_Budget_Data/open_budget_nep_vs_gaa_fpap_2020_2026.parquet",
+    "format": "parquet",
+    "bytes": 30998449,
+    "sha256": "fd32211485e35b15d097ff73683cb94c504c7fc64d2fa528b66121b68ac0c54e",
+    "records": 835987,
+    "columns": {
+      "fiscal_year": "Int64",
+      "department_code": "string",
+      "department_name": "string",
+      "agency_code": "string",
+      "agency_name": "string",
+      "prexc_fpap_id": "string",
+      "description": "string",
+      "nep_records": "Int64",
+      "gaa_line_items": "Int64",
+      "nep_amount_thousand_php": "float64",
+      "gaa_amount_thousand_php": "float64",
+      "congressional_delta_thousand_php": "float64",
+      "congressional_delta_pct": "float64"
+    },
+    "geographic_columns": [],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2020",
+        "2026"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "nep_amount_thousand_php": "thousand PHP",
+      "gaa_amount_thousand_php": "thousand PHP",
+      "congressional_delta_thousand_php": "thousand PHP",
+      "congressional_delta_pct": "%"
+    },
+    "missing_by_column": {
+      "department_code": 6760,
+      "department_name": 6944,
+      "agency_code": 6760,
+      "agency_name": 6944,
+      "description": 6760,
+      "congressional_delta_pct": 825371
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "openhalalan_nle_winners_2001_2025",
+    "file": "data/BetterGov/OpenHalalan/openhalalan_nle_winners_2001_2025.parquet",
+    "format": "parquet",
+    "bytes": 6219567,
+    "sha256": "e2ca46d0c99b54066bd776286b976b23275cdbbd146df650dc738808190681d2",
+    "records": 157333,
+    "columns": {
+      "election_year": "Int64",
+      "position": "string",
+      "office_tier": "string",
+      "is_national_office": "Int64",
+      "party": "string",
+      "last_name": "string",
+      "first_name": "string",
+      "middle_name": "string",
+      "middle_name_source": "string",
+      "honorific_title": "string",
+      "full_name": "string",
+      "person_key": "string",
+      "sex": "string",
+      "sex_source": "string",
+      "province_norm": "string",
+      "city_municipality": "string",
+      "region": "string",
+      "terms_won_cum": "int64",
+      "is_reelected_same_office": "Int64",
+      "community_id": "Int64",
+      "community_year_size": "Int64",
+      "position_weight": "Int64",
+      "is_dynasty_network": "Int64"
+    },
+    "geographic_columns": [
+      "province_norm",
+      "city_municipality",
+      "region"
+    ],
+    "time_columns": [
+      "election_year",
+      "community_year_size"
+    ],
+    "coverage": {
+      "election_year": [
+        "2001",
+        "2025"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "party": 130,
+      "last_name": 7,
+      "first_name": 82,
+      "middle_name": 17460,
+      "middle_name_source": 27640,
+      "honorific_title": 156193,
+      "sex": 8652,
+      "sex_source": 8652,
+      "province_norm": 52,
+      "city_municipality": 13589,
+      "community_id": 74780,
+      "community_year_size": 74780,
+      "position_weight": 74780,
+      "is_dynasty_network": 74780
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "openhalalan_political_dynasty_2004_2022",
+    "file": "data/BetterGov/OpenHalalan/openhalalan_political_dynasty_2004_2022.parquet",
+    "format": "parquet",
+    "bytes": 6153384,
+    "sha256": "c1571521716fda0d0ecb014796484f48702e02350fa2c47b197ee28bb7c71041",
+    "records": 122367,
+    "columns": {
+      "election_year": "Int64",
+      "position": "string",
+      "office_tier": "string",
+      "position_weight": "Int64",
+      "party": "string",
+      "last_name": "string",
+      "first_name": "string",
+      "middle_name": "string",
+      "full_name_raw": "string",
+      "full_name_std": "string",
+      "person_key": "string",
+      "province_norm": "string",
+      "region": "string",
+      "community_id": "Int64",
+      "community_year_size": "Int64",
+      "is_dynasty_network": "Int64"
+    },
+    "geographic_columns": [
+      "province_norm",
+      "region"
+    ],
+    "time_columns": [
+      "election_year",
+      "community_year_size"
+    ],
+    "coverage": {
+      "election_year": [
+        "2004",
+        "2022"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "party": 1130,
+      "middle_name": 13346,
+      "region": 18134
+    },
+    "duplicate_rows": 958,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "openhalalan_province_election_panel_2001_2025",
+    "file": "data/BetterGov/OpenHalalan/openhalalan_province_election_panel_2001_2025.parquet",
+    "format": "parquet",
+    "bytes": 49859,
+    "sha256": "19c835c0d77a3e4355ccd018692ec151a4c5684d623af9a5f5d6ae83edd1161d",
+    "records": 1001,
+    "columns": {
+      "region": "string",
+      "province_norm": "string",
+      "election_year": "Int64",
+      "total_winners": "int64",
+      "municipalities_covered": "int64",
+      "female_winners": "int64",
+      "known_sex_winners": "int64",
+      "reelected_incumbents": "Int64",
+      "dynasty_network_winners": "int64",
+      "unique_dynasty_communities": "int64",
+      "unique_surnames": "int64",
+      "surname_hhi": "float64",
+      "dominant_party": "string",
+      "female_share_pct": "float64",
+      "reelection_rate_pct": "float64",
+      "dominant_party_share_pct": "float64",
+      "dynasty_seat_share_pct": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "province_norm"
+    ],
+    "time_columns": [
+      "election_year"
+    ],
+    "coverage": {
+      "election_year": [
+        "2001",
+        "2025"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "female_share_pct": "%",
+      "reelection_rate_pct": "%",
+      "dominant_party_share_pct": "%",
+      "dynasty_seat_share_pct": "%"
+    },
+    "missing_by_column": {
+      "female_share_pct": 2,
+      "reelection_rate_pct": 83,
+      "dynasty_seat_share_pct": 170
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "aid_validation",
+    "file": "data/clean/aid_validation.parquet",
+    "format": "parquet",
+    "bytes": 7386,
+    "sha256": "7f193fbd9502885ff171b98616b07eab32973cf33006b77a404878266520e963",
+    "records": 680,
+    "columns": {
+      "source": "str",
+      "event": "str",
+      "year": "int64",
+      "geo": "str",
+      "metric": "str",
+      "value": "float64"
+    },
+    "geographic_columns": [],
+    "time_columns": [
+      "year"
+    ],
+    "coverage": {
+      "year": [
+        "2014",
+        "2020"
+      ]
+    },
+    "temporal_class": "historical disaster impact data",
+    "unit_note": "mixed",
+    "unit_by_column_suffix": {},
+    "missing_by_column": {},
+    "duplicate_rows": 0,
+    "known_limitations": "Validation only",
+    "supports_indicators": [],
+    "relevance": "context or funding"
+  },
+  {
+    "name": "dim_region",
+    "file": "data/clean/dim_region.parquet",
+    "format": "parquet",
+    "bytes": 4619,
+    "sha256": "86124e69ccae4e9734511ab78ba40eea5a1435c9fb4d58cb8834ce7d558e41fc",
+    "records": 18,
+    "columns": {
+      "region_psgc": "str",
+      "region_short": "str",
+      "region_name": "str",
+      "land_area_km2": "float64",
+      "land_area_km2_equal_area": "float64"
+    },
+    "geographic_columns": [
+      "region_psgc",
+      "region_short",
+      "region_name"
+    ],
+    "time_columns": [],
+    "coverage": {},
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "land_area_km2": "km2"
+    },
+    "missing_by_column": {},
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "dromic_region_event",
+    "file": "data/clean/dromic_region_event.parquet",
+    "format": "parquet",
+    "bytes": 14860,
+    "sha256": "b596ee5bcba54c71a6d5f1bd7e5995ec31697d451e38624782ee775633b30830",
+    "records": 75,
+    "columns": {
+      "report_id": "str",
+      "region_psgc": "str",
+      "affected_families": "Int64",
+      "affected_persons": "Int64",
+      "displaced_families_cum": "Int64",
+      "displaced_persons_cum": "Int64",
+      "houses_total_damaged": "Int64",
+      "houses_partial_damaged": "Int64",
+      "aid_dswd_php": "float64",
+      "aid_lgu_php": "float64",
+      "aid_ngo_php": "float64",
+      "aid_other_php": "float64",
+      "aid_total_php": "float64",
+      "event_year": "int64",
+      "sids": "str",
+      "is_terminal": "bool",
+      "entry_method": "str"
+    },
+    "geographic_columns": [
+      "region_psgc"
+    ],
+    "time_columns": [
+      "event_year"
+    ],
+    "coverage": {
+      "event_year": [
+        "2020",
+        "2024"
+      ]
+    },
+    "temporal_class": "historical disaster impact data",
+    "unit_note": "persons, families, houses, nominal PHP",
+    "unit_by_column_suffix": {
+      "aid_dswd_php": "PHP",
+      "aid_lgu_php": "PHP",
+      "aid_ngo_php": "PHP",
+      "aid_other_php": "PHP",
+      "aid_total_php": "PHP"
+    },
+    "missing_by_column": {},
+    "duplicate_rows": 0,
+    "known_limitations": "11 terminal reports, 2020-2024. Two logged source errors. A region with no row is unreported, not zero",
+    "supports_indicators": [
+      "D1",
+      "D2"
+    ],
+    "relevance": "indicator source"
+  },
+  {
+    "name": "geo_region",
+    "file": "data/clean/geo_region.geoparquet",
+    "format": "geoparquet",
+    "bytes": 733610,
+    "sha256": "9dc68a0097a7114fdc474a8c0b3c44dcbf7572ef27a9ab3f358ae15a9822e648",
+    "records": 18,
+    "columns": {
+      "region_psgc": "str",
+      "region_short": "str",
+      "region_name": "str",
+      "geometry": "object"
+    },
+    "geographic_columns": [
+      "region_psgc",
+      "region_short",
+      "region_name",
+      "geometry"
+    ],
+    "time_columns": [],
+    "coverage": {},
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {},
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "hazard_region",
+    "file": "data/clean/hazard_region.parquet",
+    "format": "parquet",
+    "bytes": 7231,
+    "sha256": "f9da6692717488bb6c0686878af2ff7d01a5c1ecfb57c4e883fd0a26736dd50b",
+    "records": 108,
+    "columns": {
+      "hazard": "str",
+      "region_psgc": "str",
+      "mapped_km2": "float64",
+      "mapped_pct": "float64",
+      "hazard_class": "str",
+      "area_km2": "float64",
+      "pct_mapped_land": "float64"
+    },
+    "geographic_columns": [
+      "region_psgc"
+    ],
+    "time_columns": [],
+    "coverage": {},
+    "temporal_class": "modelled hazard scenario",
+    "unit_note": "km2 and % of mapped land",
+    "unit_by_column_suffix": {
+      "mapped_km2": "km2",
+      "mapped_pct": "%",
+      "area_km2": "km2"
+    },
+    "missing_by_column": {},
+    "duplicate_rows": 0,
+    "known_limitations": "Scenario maps, not dated events. Four provinces have no flood map",
+    "supports_indicators": [
+      "A4"
+    ],
+    "relevance": "indicator source"
+  },
+  {
+    "name": "ndrrmf_releases",
+    "file": "data/clean/ndrrmf_releases.parquet",
+    "format": "parquet",
+    "bytes": 29991,
+    "sha256": "4e99126edf18dd8182ec39e0ba476dbd6b725d7c415d7813d21d2ae3c8ed58c7",
+    "records": 203,
+    "columns": {
+      "release_id": "str",
+      "file": "str",
+      "page": "int64",
+      "programme": "str",
+      "agency": "str",
+      "saro": "str",
+      "purpose": "str",
+      "disaster": "str",
+      "mooe_php": "float64",
+      "co_php": "float64",
+      "total_php": "float64",
+      "printed_programme_total_php": "float64",
+      "saro_date": "object",
+      "is_qrf": "bool",
+      "hazard": "str",
+      "phase": "str",
+      "storms": "str",
+      "regions_named": "str",
+      "note": "str",
+      "n_regions_named": "int16",
+      "regions_named_psgc": "str",
+      "region_psgc": "str",
+      "region_scope": "str"
+    },
+    "geographic_columns": [
+      "regions_named",
+      "n_regions_named",
+      "regions_named_psgc",
+      "region_psgc",
+      "region_scope"
+    ],
+    "time_columns": [
+      "saro_date"
+    ],
+    "coverage": {
+      "saro_date": [
+        "2020-01-15",
+        "2025-11-12"
+      ]
+    },
+    "temporal_class": "annual fiscal data",
+    "unit_note": "nominal PHP",
+    "unit_by_column_suffix": {
+      "mooe_php": "PHP",
+      "co_php": "PHP",
+      "total_php": "PHP",
+      "printed_programme_total_php": "PHP"
+    },
+    "missing_by_column": {
+      "region_psgc": 143
+    },
+    "duplicate_rows": 0,
+    "known_limitations": "Releases, not appropriations: must not be mixed with approved funding",
+    "supports_indicators": [],
+    "relevance": "context or funding"
+  },
+  {
+    "name": "poverty_region_year",
+    "file": "data/clean/poverty_region_year.parquet",
+    "format": "parquet",
+    "bytes": 6904,
+    "sha256": "9dca1901d918da7d740e5a3b8c636b44b1164c6ec058e70c2a90b08101e87229",
+    "records": 54,
+    "columns": {
+      "region_psgc": "str",
+      "year": "int16",
+      "fam_pov_pct": "float64",
+      "fam_pov_se": "float64",
+      "fam_pov_cv_pct": "float64",
+      "fam_pov_ci_low": "float64",
+      "fam_pov_ci_high": "float64",
+      "poor_fam_k": "float64"
+    },
+    "geographic_columns": [
+      "region_psgc"
+    ],
+    "time_columns": [
+      "year"
+    ],
+    "coverage": {
+      "year": [
+        "2018",
+        "2023"
+      ]
+    },
+    "temporal_class": "historical socioeconomic data",
+    "unit_note": "% of families",
+    "unit_by_column_suffix": {
+      "fam_pov_pct": "%",
+      "fam_pov_cv_pct": "%",
+      "poor_fam_k": "thousands"
+    },
+    "missing_by_column": {},
+    "duplicate_rows": 0,
+    "known_limitations": "2018, 2021 and 2023",
+    "supports_indicators": [],
+    "relevance": "context or funding"
+  },
+  {
+    "name": "region_features",
+    "file": "data/clean/region_features.parquet",
+    "format": "parquet",
+    "bytes": 28769,
+    "sha256": "219187d094b5ef80b033a29344446f8b9d24d337371a38b2faf661bd542d651b",
+    "records": 18,
+    "columns": {
+      "region_psgc": "str",
+      "region_name": "str",
+      "region_short": "str",
+      "land_area_km2": "float64",
+      "fam_pov_pct_2023": "float64",
+      "fam_pov_cv_pct_2023": "float64",
+      "fam_pov_ci_low_2023": "float64",
+      "fam_pov_ci_high_2023": "float64",
+      "poor_fam_k_2023": "float64",
+      "n_storms_100km_1980_2025": "int32",
+      "n_storms_crossing_1980_2025": "int32",
+      "n_typhoons_100km_1980_2025": "int32",
+      "max_center_wind_10min_kt": "float64",
+      "flood100_med_km2": "float64",
+      "flood100_high_km2": "float64",
+      "flood100_medhigh_pct": "float64",
+      "flood_mapped_pct": "float64",
+      "surge4_med_km2": "float64",
+      "surge4_high_km2": "float64",
+      "surge4_medhigh_pct": "float64",
+      "surge_mapped_pct": "float64",
+      "n_dromic_reports": "int16",
+      "affected_families": "Int64",
+      "affected_persons": "Int64",
+      "displaced_families_cum": "Int64",
+      "displaced_persons_cum": "Int64",
+      "houses_total_damaged": "Int64",
+      "houses_partial_damaged": "Int64",
+      "aid_dswd_php": "float64",
+      "aid_lgu_php": "float64",
+      "aid_ngo_php": "float64",
+      "aid_other_php": "float64",
+      "aid_total_php": "float64",
+      "n_ndrrmf_typhoon_single_region": "int16",
+      "ndrrmf_typhoon_single_region_php": "float64",
+      "ndrrmf_typhoon_and_other_single_region_php": "float64",
+      "n_ndrrmf_typhoon_shared_releases": "int16"
+    },
+    "geographic_columns": [
+      "region_psgc",
+      "region_name",
+      "region_short",
+      "n_ndrrmf_typhoon_single_region",
+      "ndrrmf_typhoon_single_region_php",
+      "ndrrmf_typhoon_and_other_single_region_php"
+    ],
+    "time_columns": [],
+    "coverage": {},
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "land_area_km2": "km2",
+      "max_center_wind_10min_kt": "knots",
+      "flood100_med_km2": "km2",
+      "flood100_high_km2": "km2",
+      "flood100_medhigh_pct": "%",
+      "flood_mapped_pct": "%",
+      "surge4_med_km2": "km2",
+      "surge4_high_km2": "km2",
+      "surge4_medhigh_pct": "%",
+      "surge_mapped_pct": "%",
+      "aid_dswd_php": "PHP",
+      "aid_lgu_php": "PHP",
+      "aid_ngo_php": "PHP",
+      "aid_other_php": "PHP",
+      "aid_total_php": "PHP",
+      "ndrrmf_typhoon_single_region_php": "PHP",
+      "ndrrmf_typhoon_and_other_single_region_php": "PHP"
+    },
+    "missing_by_column": {},
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "storm_region_event",
+    "file": "data/clean/storm_region_event.parquet",
+    "format": "parquet",
+    "bytes": 43067,
+    "sha256": "d395fd3e69bc5540c2f058b1c939bf9bfbc708df2c566c2508ffb3f30a82fd60",
+    "records": 2209,
+    "columns": {
+      "region_psgc": "str",
+      "sid": "str",
+      "name": "str",
+      "season": "int64",
+      "min_dist_km": "float64",
+      "max_center_wind_10min_kt": "float64",
+      "wind_interpolated": "bool",
+      "first_time": "datetime64[us]",
+      "crossed": "bool"
+    },
+    "geographic_columns": [
+      "region_psgc"
+    ],
+    "time_columns": [
+      "season",
+      "first_time"
+    ],
+    "coverage": {
+      "season": [
+        "1980",
+        "2025"
+      ]
+    },
+    "temporal_class": "historical event data",
+    "unit_note": "wind in knots, 10-minute equivalent",
+    "unit_by_column_suffix": {
+      "min_dist_km": "km",
+      "max_center_wind_10min_kt": "knots"
+    },
+    "missing_by_column": {
+      "max_center_wind_10min_kt": 214
+    },
+    "duplicate_rows": 0,
+    "known_limitations": "1980-2025; filter to 2006-2025. Wind is at the storm centre",
+    "supports_indicators": [
+      "A1",
+      "A2"
+    ],
+    "relevance": "indicator source"
+  },
+  {
+    "name": "storm_tracks_par",
+    "file": "data/clean/storm_tracks_par.geoparquet",
+    "format": "geoparquet",
+    "bytes": 619216,
+    "sha256": "ae3933472f985c82a9071c6f0ab6c673ec88b45c1a7403dd59989bb644d262e5",
+    "records": 27311,
+    "columns": {
+      "sid": "str",
+      "season": "int64",
+      "name": "str",
+      "iso_time": "datetime64[us]",
+      "nature": "str",
+      "track_type": "str",
+      "usa_wind": "float64",
+      "wmo_wind": "float64",
+      "wmo_pres": "float64",
+      "dist2land": "int64",
+      "landfall": "float64",
+      "wind_10min_kt": "float64",
+      "wind_10min_kph": "float64",
+      "wind_interpolated": "bool",
+      "geometry": "object"
+    },
+    "geographic_columns": [
+      "geometry"
+    ],
+    "time_columns": [
+      "season",
+      "iso_time"
+    ],
+    "coverage": {
+      "season": [
+        "1980",
+        "2025"
+      ],
+      "iso_time": [
+        "1980-03-20 12:00:00",
+        "2025-12-07 12:00:00"
+      ]
+    },
+    "temporal_class": "historical event data",
+    "unit_note": "wind in knots",
+    "unit_by_column_suffix": {
+      "wind_10min_kt": "knots",
+      "wind_10min_kph": "km/h"
+    },
+    "missing_by_column": {
+      "usa_wind": 2755,
+      "wmo_wind": 18822,
+      "wmo_pres": 15711,
+      "wind_10min_kt": 2577,
+      "wind_10min_kph": 2577
+    },
+    "duplicate_rows": 0,
+    "known_limitations": "USA_WIND covers 89.8% of 6-hourly points; gaps are weak systems",
+    "supports_indicators": [],
+    "relevance": "context or funding"
+  },
+  {
+    "name": "lgu_ari_2009_2025",
+    "file": "data/LGF/ARI/lgu_ari_2009_2025.parquet",
+    "format": "parquet",
+    "bytes": 4086030,
+    "sha256": "9c6e39f353f42bb7cb9ec7b7310809e340080dbe10e3ab8a14430bb4ba711dba",
+    "records": 29107,
+    "columns": {
+      "fiscal_year": "int64",
+      "source_file": "string",
+      "source_sheet": "string",
+      "source_units": "string",
+      "col_0": "float64",
+      "REGION": "string",
+      "PROVINCE": "string",
+      "LGU NAME": "string",
+      "LGU TYPE": "string",
+      "INCOME CLASS": "string",
+      "LOCALLY SOURCED REVENUE (LSR) | TAX REVENUE | Real Property Tax \n(General Fund)": "float64",
+      "LOCALLY SOURCED REVENUE (LSR) | TAX REVENUE | Tax On Business": "float64",
+      "LOCALLY SOURCED REVENUE (LSR) | TAX REVENUE | Other Taxes": "float64",
+      "LOCALLY SOURCED REVENUE (LSR) | TAX REVENUE | Total Tax Revenue": "float64",
+      "LOCALLY SOURCED REVENUE (LSR) | NON-TAX REVENUE | Regulatory Fees": "float64",
+      "LOCALLY SOURCED REVENUE (LSR) | NON-TAX REVENUE | Service/User Charges": "float64",
+      "LOCALLY SOURCED REVENUE (LSR) | NON-TAX REVENUE | Receipts From Economic Enterprises": "float64",
+      "LOCALLY SOURCED REVENUE (LSR) | NON-TAX REVENUE | Total Non-Tax Revenue": "float64",
+      "LOCALLY SOURCED REVENUE (LSR) | TOTAL LOCALLY - SOURCED REVENUE (LSR)": "float64",
+      "INTEREST INCOME | TOTAL LOCALLY - SOURCED REVENUE (LSR)": "float64",
+      "INTERNAL REVENUE ALLOTMENT (IRA) | TOTAL LOCALLY - SOURCED REVENUE (LSR)": "float64",
+      "OTHER SHARES FROM NATIONAL TAX COLLECTION | Share From Economic Zone \n(RA 7227)": "float64",
+      "OTHER SHARES FROM NATIONAL TAX COLLECTION | Share From EVAT": "float64",
+      "OTHER SHARES FROM NATIONAL TAX COLLECTION | Share From National Wealth": "float64",
+      "OTHER SHARES FROM NATIONAL TAX COLLECTION | Share From Pagcor/PCSO/Lotto": "float64",
+      "OTHER SHARES FROM NATIONAL TAX COLLECTION | Share From Tobacco Excise Tax (RA 7171)": "float64",
+      "OTHER SHARES FROM NATIONAL TAX COLLECTION | Others": "float64",
+      "OTHER SHARES FROM NATIONAL TAX COLLECTION | TOTAL OTHER SHARES FROM NATIONAL TAX COLLECTION": "float64",
+      "ANNUAL REGULAR INCOME (ARI) | TOTAL OTHER SHARES FROM NATIONAL TAX COLLECTION": "float64",
+      "LSR DEPENDENCY | TOTAL OTHER SHARES FROM NATIONAL TAX COLLECTION": "float64",
+      "IRA DEPENDENCY | TOTAL OTHER SHARES FROM NATIONAL TAX COLLECTION": "float64",
+      "OTHER SHARES FROM NATIONAL TAX DEPENDENCY | TOTAL OTHER SHARES FROM NATIONAL TAX COLLECTION": "float64",
+      "NATIONAL TAX ALLOTMENT\n(NTA) | TOTAL LOCALLY - SOURCED REVENUE (LSR)": "float64",
+      "LOCALLY SOURCED REVENUE (LSR) | TOTAL LSR": "float64",
+      "INTEREST INCOME | TOTAL LSR": "float64",
+      "NATIONAL TAX ALLOTMENT\n(NTA) | TOTAL LSR": "float64",
+      "NTA DEPENDENCY | TOTAL OTHER SHARES FROM NATIONAL TAX COLLECTION": "float64"
+    },
+    "geographic_columns": [
+      "REGION",
+      "PROVINCE",
+      "LGU NAME",
+      "LGU TYPE"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2009",
+        "2025"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "col_0": 29107,
+      "REGION": 2,
+      "PROVINCE": 24,
+      "LGU NAME": 24,
+      "LGU TYPE": 24,
+      "INCOME CLASS": 5172,
+      "LOCALLY SOURCED REVENUE (LSR) | TAX REVENUE | Real Property Tax \n(General Fund)": 24,
+      "LOCALLY SOURCED REVENUE (LSR) | TAX REVENUE | Tax On Business": 24,
+      "LOCALLY SOURCED REVENUE (LSR) | TAX REVENUE | Other Taxes": 24,
+      "LOCALLY SOURCED REVENUE (LSR) | TAX REVENUE | Total Tax Revenue": 24,
+      "LOCALLY SOURCED REVENUE (LSR) | NON-TAX REVENUE | Regulatory Fees": 24,
+      "LOCALLY SOURCED REVENUE (LSR) | NON-TAX REVENUE | Service/User Charges": 24,
+      "LOCALLY SOURCED REVENUE (LSR) | NON-TAX REVENUE | Receipts From Economic Enterprises": 24,
+      "LOCALLY SOURCED REVENUE (LSR) | NON-TAX REVENUE | Total Non-Tax Revenue": 24,
+      "LOCALLY SOURCED REVENUE (LSR) | TOTAL LOCALLY - SOURCED REVENUE (LSR)": 3456,
+      "INTEREST INCOME | TOTAL LOCALLY - SOURCED REVENUE (LSR)": 3456,
+      "INTERNAL REVENUE ALLOTMENT (IRA) | TOTAL LOCALLY - SOURCED REVENUE (LSR)": 5172,
+      "OTHER SHARES FROM NATIONAL TAX COLLECTION | Share From Economic Zone \n(RA 7227)": 24,
+      "OTHER SHARES FROM NATIONAL TAX COLLECTION | Share From EVAT": 24,
+      "OTHER SHARES FROM NATIONAL TAX COLLECTION | Share From National Wealth": 24,
+      "OTHER SHARES FROM NATIONAL TAX COLLECTION | Share From Pagcor/PCSO/Lotto": 24,
+      "OTHER SHARES FROM NATIONAL TAX COLLECTION | Share From Tobacco Excise Tax (RA 7171)": 24,
+      "OTHER SHARES FROM NATIONAL TAX COLLECTION | Others": 24,
+      "OTHER SHARES FROM NATIONAL TAX COLLECTION | TOTAL OTHER SHARES FROM NATIONAL TAX COLLECTION": 24,
+      "ANNUAL REGULAR INCOME (ARI) | TOTAL OTHER SHARES FROM NATIONAL TAX COLLECTION": 24,
+      "LSR DEPENDENCY | TOTAL OTHER SHARES FROM NATIONAL TAX COLLECTION": 214,
+      "IRA DEPENDENCY | TOTAL OTHER SHARES FROM NATIONAL TAX COLLECTION": 3646,
+      "OTHER SHARES FROM NATIONAL TAX DEPENDENCY | TOTAL OTHER SHARES FROM NATIONAL TAX COLLECTION": 214,
+      "NATIONAL TAX ALLOTMENT\n(NTA) | TOTAL LOCALLY - SOURCED REVENUE (LSR)": 27391,
+      "LOCALLY SOURCED REVENUE (LSR) | TOTAL LSR": 25675,
+      "INTEREST INCOME | TOTAL LSR": 25675,
+      "NATIONAL TAX ALLOTMENT\n(NTA) | TOTAL LSR": 25675,
+      "NTA DEPENDENCY | TOTAL OTHER SHARES FROM NATIONAL TAX COLLECTION": 25675
+    },
+    "duplicate_rows": 1,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "lgu_enr_2018_2023",
+    "file": "data/LGF/ENR/lgu_enr_2018_2023.parquet",
+    "format": "parquet",
+    "bytes": 106536,
+    "sha256": "a097af4c7538514e7836e532cda10949ae0af358e06c42c39a42e3bf8c6fecb4",
+    "records": 3008,
+    "columns": {
+      "fiscal_year": "int64",
+      "source_file": "string",
+      "source_sheet": "string",
+      "source_units": "string",
+      "LGU TYPE": "string",
+      "REGION": "string",
+      "PROVINCE": "string",
+      "LGU NAME": "string",
+      "General Collection | TOTAL LOCAL COLLECTION": "float64",
+      "Corporate Programs and Projects | TOTAL COST OF PROJECTS": "float64",
+      "Grants and Donations | AMOUNT OF CASH DONATIONS": "float64",
+      "Grants and Donations | AMOUNT OF IN KIND DONATIONS": "float64",
+      "Grants and Donations | TOTAL AMOUNT OF DONATIONS": "float64",
+      "Shares from National Wealth | SHARES FROM NATIONAL WEALTH": "float64",
+      "Utilization of Collection | PS": "float64",
+      "Utilization of Collection | MOOE": "float64",
+      "Utilization of Collection | CO": "float64",
+      "Utilization of Collection | Total": "float64",
+      "GENERAL COLLECTIONS | TOTAL LOCAL COLLECTION": "float64",
+      "SHARES FROM NATIONAL WEALTH | SHARES FROM NATIONAL WEALTH": "float64",
+      "UTILIZATION OF COLLECTION | PS": "float64",
+      "UTILIZATION OF COLLECTION | MOOE": "float64",
+      "UTILIZATION OF COLLECTION | CO": "float64",
+      "UTILIZATION OF COLLECTION | Total": "float64",
+      "CORPORATE PROGRAMS AND PROJECTS | TOTAL COST OF PROJECTS": "float64",
+      "GRANTS AND DONATIONS | AMOUNT OF CASH DONATIONS": "float64",
+      "GRANTS AND DONATIONS | AMOUNT OF IN KIND DONATIONS": "float64",
+      "GRANTS AND DONATIONS | TOTAL AMOUNT OF DONATIONS": "float64",
+      "INCOME CLASS": "string",
+      "General Collections | GENERAL COLLECTION": "float64",
+      "Shares from National Wealth | SHARES FROM  NATIONAL WEALTH": "float64",
+      "Grants and Donations | AMOUNT OF IN  KIND DONATIONS": "float64",
+      "Corporate Programs and Projects | TOTAL COST  OF PROJECTS": "float64",
+      "Utilization of Collection | PERSONAL SERVICES": "float64",
+      "Utilization of Collection | MAINTENANCE AND OTHER OPERATING EXPENSES": "float64",
+      "Utilization of Collection | CAPITAL OUTLAY": "float64",
+      "Utilization of Collection | TOTAL": "float64",
+      "General Collections | GENERAL COLLECTION (Advance Payment)": "float64",
+      "Share from National Wealth | col_0": "object",
+      "Region": "string",
+      "Province": "string",
+      "LGU Name": "string",
+      "LGU Type": "string",
+      "Share from National Wealth | Amount": "float64",
+      "Grants and Donations | col_0": "object",
+      "Grants and Donations | Amount": "float64",
+      "Corporate Programs and Projects | col_0": "object",
+      "Corporate Programs and Projects | Total Cost of Project": "float64",
+      "Utilization of Collections | col_0": "object",
+      "Utilization of Collections | PS": "float64",
+      "Utilization of Collections | MOOE": "float64",
+      "Utilization of Collections | CO": "float64",
+      "Utilization of Collections | Total Amount Used": "float64",
+      "Summary | General Collections | (w/o advance payment)": "float64",
+      "Summary | Grants and Donations": "float64",
+      "Summary | Corporate Programs and Projects": "float64",
+      "Summary | Share from Nat'l Wealth": "float64",
+      "Summary | Gross Sales from Operations": "float64",
+      "Summary | Utilization of Collections | (PS+MOOE+CO)": "float64",
+      "General Collections | General Collections": "float64",
+      "General Collections | General Collections (Advance Payment)": "float64",
+      "Grants and Donations | Grants and Donations": "float64",
+      "Corporate Programs and Projects | Cost of Project": "float64",
+      "Receipt of Shares from NW | Receipt of Shares from National Wealth": "float64",
+      "Gross Sales from Operations | Gross Sales from Operations": "float64",
+      "Utilization of Collection | Total Amount Used": "float64"
+    },
+    "geographic_columns": [
+      "LGU TYPE",
+      "REGION",
+      "PROVINCE",
+      "LGU NAME",
+      "Region",
+      "Province",
+      "LGU Name",
+      "LGU Type"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2018",
+        "2023"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "LGU TYPE": 1125,
+      "REGION": 1125,
+      "PROVINCE": 1125,
+      "LGU NAME": 1125,
+      "General Collection | TOTAL LOCAL COLLECTION": 2906,
+      "Corporate Programs and Projects | TOTAL COST OF PROJECTS": 3004,
+      "Grants and Donations | AMOUNT OF CASH DONATIONS": 2964,
+      "Grants and Donations | AMOUNT OF IN KIND DONATIONS": 2996,
+      "Grants and Donations | TOTAL AMOUNT OF DONATIONS": 2964,
+      "Shares from National Wealth | SHARES FROM NATIONAL WEALTH": 2799,
+      "Utilization of Collection | PS": 2876,
+      "Utilization of Collection | MOOE": 2876,
+      "Utilization of Collection | CO": 2876,
+      "Utilization of Collection | Total": 2946,
+      "GENERAL COLLECTIONS | TOTAL LOCAL COLLECTION": 2891,
+      "SHARES FROM NATIONAL WEALTH | SHARES FROM NATIONAL WEALTH": 2770,
+      "UTILIZATION OF COLLECTION | PS": 2934,
+      "UTILIZATION OF COLLECTION | MOOE": 2934,
+      "UTILIZATION OF COLLECTION | CO": 2934,
+      "UTILIZATION OF COLLECTION | Total": 2934,
+      "CORPORATE PROGRAMS AND PROJECTS | TOTAL COST OF PROJECTS": 3002,
+      "GRANTS AND DONATIONS | AMOUNT OF CASH DONATIONS": 2996,
+      "GRANTS AND DONATIONS | AMOUNT OF IN KIND DONATIONS": 2996,
+      "GRANTS AND DONATIONS | TOTAL AMOUNT OF DONATIONS": 2996,
+      "INCOME CLASS": 2088,
+      "General Collections | GENERAL COLLECTION": 2638,
+      "Shares from National Wealth | SHARES FROM  NATIONAL WEALTH": 2523,
+      "Grants and Donations | AMOUNT OF IN  KIND DONATIONS": 2976,
+      "Corporate Programs and Projects | TOTAL COST  OF PROJECTS": 3000,
+      "Utilization of Collection | PERSONAL SERVICES": 2856,
+      "Utilization of Collection | MAINTENANCE AND OTHER OPERATING EXPENSES": 2856,
+      "Utilization of Collection | CAPITAL OUTLAY": 2856,
+      "Utilization of Collection | TOTAL": 2856,
+      "General Collections | GENERAL COLLECTION (Advance Payment)": 2753,
+      "Share from National Wealth | col_0": 3008,
+      "Region": 1887,
+      "Province": 1887,
+      "LGU Name": 1887,
+      "LGU Type": 1883,
+      "Share from National Wealth | Amount": 2653,
+      "Grants and Donations | col_0": 3008,
+      "Grants and Donations | Amount": 2993,
+      "Corporate Programs and Projects | col_0": 3008,
+      "Corporate Programs and Projects | Total Cost of Project": 3002,
+      "Utilization of Collections | col_0": 3008,
+      "Utilization of Collections | PS": 2914,
+      "Utilization of Collections | MOOE": 2914,
+      "Utilization of Collections | CO": 2914,
+      "Utilization of Collections | Total Amount Used": 2914,
+      "Summary | General Collections | (w/o advance payment)": 3004,
+      "Summary | Grants and Donations": 3004,
+      "Summary | Corporate Programs and Projects": 3004,
+      "Summary | Share from Nat'l Wealth": 3004,
+      "Summary | Gross Sales from Operations": 3004,
+      "Summary | Utilization of Collections | (PS+MOOE+CO)": 3004,
+      "General Collections | General Collections": 2883,
+      "General Collections | General Collections (Advance Payment)": 3006,
+      "Grants and Donations | Grants and Donations": 2993,
+      "Corporate Programs and Projects | Cost of Project": 3004,
+      "Receipt of Shares from NW | Receipt of Shares from National Wealth": 2601,
+      "Gross Sales from Operations | Gross Sales from Operations": 2978,
+      "Utilization of Collection | Total Amount Used": 2938
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "lgu_ldrrmf_2018_2025",
+    "file": "data/LGF/LDRRMF/lgu_ldrrmf_2018_2025.parquet",
+    "format": "parquet",
+    "bytes": 648829,
+    "sha256": "ef1f375e65a5411ae0df8e83128de8a0bb5cc3de529099c0ddf7e544fd9f5e26",
+    "records": 13150,
+    "columns": {
+      "fiscal_year": "int64",
+      "source_file": "string",
+      "source_sheet": "string",
+      "source_units": "string",
+      "col_0": "string",
+      "REGION": "string",
+      "PROVINCE": "string",
+      "LGU NAME": "string",
+      "LGU TYPE": "string",
+      "70% LDRRMF | Budget Appropriation": "float64",
+      "70% LDRRMF | Expenditures": "float64",
+      "30% QUICK RESPONSE FUND | Budget Appropriation": "float64",
+      "30% QUICK RESPONSE FUND | Expenditures": "float64",
+      "TOTAL | Budget Appropriation": "float64",
+      "TOTAL | Expenditures": "float64",
+      "LGU CODE": "string"
+    },
+    "geographic_columns": [
+      "REGION",
+      "PROVINCE",
+      "LGU NAME",
+      "LGU TYPE",
+      "LGU CODE"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2018",
+        "2025"
+      ]
+    },
+    "temporal_class": "annual fiscal data",
+    "unit_note": "nominal PHP",
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "col_0": 13150,
+      "LGU TYPE": 1637,
+      "LGU CODE": 11513
+    },
+    "duplicate_rows": 0,
+    "known_limitations": "LGU-level appropriations and spending. BARMM absent in 2018 and 2021; fewer LGUs in early years; NIR named only in 2025; Barili, Cebu 2022 (PHP 8.29B) looks like a data error",
+    "supports_indicators": [],
+    "relevance": "context or funding"
+  },
+  {
+    "name": "lgu_sef_2009_2025",
+    "file": "data/LGF/SEF/lgu_sef_2009_2025.parquet",
+    "format": "parquet",
+    "bytes": 962972,
+    "sha256": "77671f264a5e47c96473b2f50856048002693cfc98325c213cf0767b4efd0b96",
+    "records": 57848,
+    "columns": {
+      "fiscal_year": "int64",
+      "source_file": "string",
+      "source_sheet": "string",
+      "source_units": "string",
+      "Income | col_0": "string",
+      "Region": "string",
+      "Province": "string",
+      "LGU Name": "string",
+      "LGU Type": "string",
+      "Income | RPT Collections (SEF)": "float64",
+      "Expenditures | col_0": "string",
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | General Administration": "float64",
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Education Subsidiary Services": "float64",
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Elementary School": "float64",
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Secondary School": "float64",
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Vocational/Technical School": "float64",
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | University/College Education School": "float64",
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Adult Education": "float64",
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Maintenance Of Sports Center, Athletic Fields, Playground": "float64",
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Manpower Development Management Tool": "float64",
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Others": "float64",
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Loan Amortization-Domestic(Debt Service-Principal)": "float64",
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Interest Payment-Domestic(Debt Service-Interest)": "float64",
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Total Expenditures": "float64"
+    },
+    "geographic_columns": [
+      "Region",
+      "Province",
+      "LGU Name",
+      "LGU Type"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2009",
+        "2025"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "Income | col_0": 57848,
+      "Income | RPT Collections (SEF)": 28924,
+      "Expenditures | col_0": 57848,
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | General Administration": 28924,
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Education Subsidiary Services": 28924,
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Elementary School": 28924,
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Secondary School": 28924,
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Vocational/Technical School": 28924,
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | University/College Education School": 28924,
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Adult Education": 28924,
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Maintenance Of Sports Center, Athletic Fields, Playground": 28924,
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Manpower Development Management Tool": 28924,
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Others": 28924,
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Loan Amortization-Domestic(Debt Service-Principal)": 28924,
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Interest Payment-Domestic(Debt Service-Interest)": 28924,
+      "Expenditures | Expenditures on Education, Culture & Sports/Manpower Development from the Special Education Fund by Office | Total Expenditures": 28924
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "lgu_finance_1992_2025",
+    "file": "data/LGF/SRE/lgu_finance_1992_2025.parquet",
+    "format": "parquet",
+    "bytes": 18541271,
+    "sha256": "98606e461d138ebd4e58e23c3a719437e82237eb56396f00ff8e7ec4a7f4b393",
+    "records": 57826,
+    "columns": {
+      "fiscal_year": "int64",
+      "source_file": "str",
+      "source_units": "str",
+      "REGION": "str",
+      "PROVINCE": "str",
+      "LGU NAME": "str",
+      "LGU TYPE": "str",
+      "INCOME | TAX REVENUE | Real Property Tax": "str",
+      "INCOME | TAX REVENUE | Business Tax": "str",
+      "INCOME | TAX REVENUE | Total Tax Revenue": "str",
+      "INCOME | NON-TAX REVENUE | Receipts from Economic Enterprise": "str",
+      "INCOME | NON-TAX REVENUE | Fees/Charges": "str",
+      "INCOME | NON-TAX REVENUE | Loans and Borrowings": "str",
+      "INCOME | NON-TAX REVENUE | Other Receipts": "str",
+      "INCOME | NON-TAX REVENUE | Total Non-Tax Revenue": "str",
+      "INCOME | Total Local Sources | Total Non-Tax Revenue": "str",
+      "INCOME | AIDS AND ALLOTMENTS | Internal Revenue Allotment": "str",
+      "INCOME | AIDS AND ALLOTMENTS | National Aids": "str",
+      "INCOME | AIDS AND ALLOTMENTS | National Wealth": "str",
+      "INCOME | AIDS AND ALLOTMENTS | Aids and Allotments": "str",
+      "INCOME | Total Income | Aids and Allotments": "str",
+      "EXPENDITURES | General Government | Aids and Allotments": "str",
+      "EXPENDITURES | Public Welfare & Internal Safety | Aids and Allotments": "str",
+      "EXPENDITURES | Economic Development | Aids and Allotments": "str",
+      "EXPENDITURES | Operation of Economic Enterprise | Aids and Allotments": "str",
+      "EXPENDITURES | Other Charges | Aids and Allotments": "str",
+      "EXPENDITURES | Current Expenditures | Aids and Allotments": "str",
+      "EXPENDITURES | Capital Outlay | Aids and Allotments": "str",
+      "EXPENDITURES | Total Expenditures | Aids and Allotments": "str",
+      "Excess (deficit) of Income over Expenditures | Total Expenditures | Aids and Allotments": "str",
+      "INCOME | TAX REVENUE | Other Taxes": "str",
+      "INCOME | TAX REVENUE | Regulatory Fees": "str",
+      "INCOME | TAX REVENUE | Service/User Charges": "str",
+      "INCOME | NON-TAX REVENUE | Toll Fees": "str",
+      "INCOME | Total Shares from National Tax Collections | Internal Revenue Allotment": "str",
+      "INCOME | Total Shares from National Tax Collections | Other Shares": "str",
+      "INCOME | Total Shares from National Tax Collections | Other Shares__1": "str",
+      "INCOME | Inter-Local Transfers | Other Shares": "str",
+      "INCOME | Loans & Borrowings | Other Shares": "str",
+      "INCOME | Extraordinary Recipts/ Aids | Other Shares": "str",
+      "INCOME | Total Income | Other Shares": "str",
+      "EXPENDITURES | General Public Services | Other Shares": "str",
+      "EXPENDITURES | Education, Culture & Sports/ Manpower Development | Other Shares": "str",
+      "EXPENDITURES | Health, Nutrition & Population Control | Other Shares": "str",
+      "EXPENDITURES | Labor and Employment | Other Shares": "str",
+      "EXPENDITURES | Housing and Community Development | Other Shares": "str",
+      "EXPENDITURES | Social Security /Social Services & Welfare | Other Shares": "str",
+      "EXPENDITURES | Economic Services | Other Shares": "str",
+      "EXPENDITURES | Debt Service | Other Shares": "str",
+      "EXPENDITURES | Other Purposes | Other Shares": "str",
+      "EXPENDITURES | Total Expenditures | Other Shares": "str",
+      "Excess (deficit) of Income over Expenditures | Total Expenditures | Other Shares": "str",
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | TAX REVENUE | Real Property Tax | General Fund": "str",
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | TAX REVENUE | Real Property Tax | Special Education Fund": "str",
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | TAX REVENUE | Real Property Tax | Total": "str",
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | TAX REVENUE | Tax on Business | Total": "str",
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | TAX REVENUE | Other Taxes | Total": "str",
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | TAX REVENUE | Total Tax Revenue | Total": "str",
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | NON-TAX REVENUE | Regulatory Fees | Total": "str",
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | NON-TAX REVENUE | Service/ User Charges | Total": "str",
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | NON-TAX REVENUE | Receipts from Economic Enterprises | Total": "str",
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | NON-TAX REVENUE | Other Receipts (Other General Income) | Total": "str",
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | NON-TAX REVENUE | Total Non-Tax Revenue | Total": "str",
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | TOTAL LOCAL SOURCES | Total Non-Tax Revenue | Total": "str",
+      "CURRENT OPERATING INCOME | EXTERNAL SOURCES | Internal Revenue Allotment | Total Non-Tax Revenue | Total": "str",
+      "CURRENT OPERATING INCOME | EXTERNAL SOURCES | Other Shares from National Tax Collections | Total Non-Tax Revenue | Total": "str",
+      "CURRENT OPERATING INCOME | EXTERNAL SOURCES | Inter-Local Transfers | Total Non-Tax Revenue | Total": "str",
+      "CURRENT OPERATING INCOME | EXTERNAL SOURCES | Extraordinary Receipts/ Grants/ Donations/ Aids | Total Non-Tax Revenue | Total": "str",
+      "CURRENT OPERATING INCOME | EXTERNAL SOURCES | TOTAL EXTERNAL SOURCES | Total Non-Tax Revenue | Total": "str",
+      "CURRENT OPERATING INCOME | TOTAL CURRENT OPERATING INCOME | TOTAL EXTERNAL SOURCES | Total Non-Tax Revenue | Total": "str",
+      "CURRENT OPERATING INCOME | GENERAL PUBLIC SERVICES | TOTAL EXTERNAL SOURCES | Total Non-Tax Revenue | Total": "str",
+      "TOTAL CURRENT OPERATING EXPENDITURES | SOCIAL SERVICES | TOTAL EXTERNAL SOURCES | Education, Culture & Sports/ Manpower Development | Total": "str",
+      "TOTAL CURRENT OPERATING EXPENDITURES | SOCIAL SERVICES | TOTAL EXTERNAL SOURCES | Health, Nutrition & Population Control | Total": "str",
+      "TOTAL CURRENT OPERATING EXPENDITURES | SOCIAL SERVICES | TOTAL EXTERNAL SOURCES | Labor and Employment | Total": "str",
+      "TOTAL CURRENT OPERATING EXPENDITURES | SOCIAL SERVICES | TOTAL EXTERNAL SOURCES | Housing and Community Development | Total": "str",
+      "TOTAL CURRENT OPERATING EXPENDITURES | SOCIAL SERVICES | TOTAL EXTERNAL SOURCES | Social Services and Social Welfare | Total": "str",
+      "TOTAL CURRENT OPERATING EXPENDITURES | SOCIAL SERVICES | TOTAL EXTERNAL SOURCES | TOTAL SOCIAL SERVICES | Total": "str",
+      "TOTAL CURRENT OPERATING EXPENDITURES | ECONOMIC SERVICES | TOTAL EXTERNAL SOURCES | TOTAL SOCIAL SERVICES | Total": "str",
+      "TOTAL CURRENT OPERATING EXPENDITURES | DEBT SERVICE (Interest Expense & Other Charges) | TOTAL EXTERNAL SOURCES | TOTAL SOCIAL SERVICES | Total": "str",
+      "TOTAL CURRENT OPERATING EXPENDITURES | TOTAL EXTERNAL SOURCES | TOTAL SOCIAL SERVICES | Total": "str",
+      "NET OPERATING INCOME/ (LOSS) FROM CURRENT OPERATIONS | TOTAL CURRENT OPERATING EXPENDITURES | TOTAL EXTERNAL SOURCES | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-INCOME RECEIPTS | CAPITAL/ INVESTMENT RECEIPTS | Proceeds from Sale of Assets | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-INCOME RECEIPTS | CAPITAL/ INVESTMENT RECEIPTS | Proceeds from Sale of Debt Securities of Other Entities | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-INCOME RECEIPTS | CAPITAL/ INVESTMENT RECEIPTS | Collection of Loans Receivables | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-INCOME RECEIPTS | CAPITAL/ INVESTMENT RECEIPTS | TOTAL CAPITAL/INVESTMENT RECEIPTS | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-INCOME RECEIPTS | RECEIPTS FROM LOANS AND BORROWINGS | Acquisition of Loans | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-INCOME RECEIPTS | RECEIPTS FROM LOANS AND BORROWINGS | Issuance of Bonds | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-INCOME RECEIPTS | RECEIPTS FROM LOANS AND BORROWINGS | TOTAL RECEIPTS FROM LOANS AND BORROWINGS | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-INCOME RECEIPTS | Other Non-Income Receipts | TOTAL RECEIPTS FROM LOANS AND BORROWINGS | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-INCOME RECEIPTS | TOTAL NON-INCOME RECEIPTS | TOTAL RECEIPTS FROM LOANS AND BORROWINGS | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-OPERATING EXPENDITURES | CAPITAL/ INVESTMENT EXPENDITURES | Purchase/ Construct of Property Plant and Equipment  (Assets/ Capital Outlay) | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-OPERATING EXPENDITURES | CAPITAL/ INVESTMENT EXPENDITURES | Purchase of Debt Securities of Other Entities (Investment Outlay) | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-OPERATING EXPENDITURES | CAPITAL/ INVESTMENT EXPENDITURES | Grant/ Make Loan to Other Entities (Investment Outlay) | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-OPERATING EXPENDITURES | CAPITAL/ INVESTMENT EXPENDITURES | TOTAL CAPITAL/ INVESTMENT EXPENDITURES | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-OPERATING EXPENDITURES | DEBT SERVICE (Principal Cost) | Payment of Loan Amortization | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-OPERATING EXPENDITURES | DEBT SERVICE (Principal Cost) | Retirement/ Redemption of Bonds/ Debt Securities | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-OPERATING EXPENDITURES | DEBT SERVICE (Principal Cost) | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-OPERATING EXPENDITURES | Other Non-Operating Expenditures | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-OPERATING EXPENDITURES | TOTAL NON-OPERATING EXPENDITURES | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total": "str",
+      "NET INCREASE/ (DECREASE) IN FUNDS | TOTAL NON-OPERATING EXPENDITURES | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total": "str",
+      "ADD: CASH BALANCE, BEGINNING | TOTAL NON-OPERATING EXPENDITURES | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total": "str",
+      "FUND/ CASH AVAILABLE | TOTAL NON-OPERATING EXPENDITURES | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total": "str",
+      "Less: Payment of Prior Year/s Accounts Payable | TOTAL NON-OPERATING EXPENDITURES | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total": "str",
+      "CONTINUING  APPROPRIATION | TOTAL NON-OPERATING EXPENDITURES | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total": "str",
+      "FUND/ CASH BALANCE, END | TOTAL NON-OPERATING EXPENDITURES | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-INCOME RECEIPTS | CAPITAL/ INVESTMENT RECEIPTS | TOTAL CAPITAL / INVESTMENT RECEIPTS | TOTAL SOCIAL SERVICES | Total": "str",
+      "NON-INCOME RECEIPTS | CAPITAL/ INVESTMENT RECEIPTS | TOTAL CAPITAL/ INVESTMENT RECEIPTS | TOTAL SOCIAL SERVICES | Total": "str",
+      "CURRENT OPERATING INCOME | EXTERNAL SOURCES | National Tax Allotment | Total Non-Tax Revenue | Total": "str",
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | NON-TAX REVENUE | Other Receipts (General Income) | Total": "str",
+      "CURRENT OPERATING INCOME | EXTERNAL SOURCES | Other Shares From National Tax Collections | Total Non-Tax Revenue | Total": "str",
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | NON-TAX REVENUE | Other Receipts | Total": "str",
+      "CURRENT OPERATING INCOME | EXTERNAL SOURCES | Other Shares from National Tax Collection | Total Non-Tax Revenue | Total": "str"
+    },
+    "geographic_columns": [
+      "REGION",
+      "PROVINCE",
+      "LGU NAME",
+      "LGU TYPE"
+    ],
+    "time_columns": [
+      "fiscal_year",
+      "Less: Payment of Prior Year/s Accounts Payable | TOTAL NON-OPERATING EXPENDITURES | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "1992",
+        "2025"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "PROVINCE": 2,
+      "LGU NAME": 2,
+      "LGU TYPE": 2,
+      "INCOME | TAX REVENUE | Real Property Tax": 29116,
+      "INCOME | TAX REVENUE | Business Tax": 29116,
+      "INCOME | TAX REVENUE | Total Tax Revenue": 29116,
+      "INCOME | NON-TAX REVENUE | Receipts from Economic Enterprise": 29116,
+      "INCOME | NON-TAX REVENUE | Fees/Charges": 42714,
+      "INCOME | NON-TAX REVENUE | Loans and Borrowings": 42714,
+      "INCOME | NON-TAX REVENUE | Other Receipts": 29116,
+      "INCOME | NON-TAX REVENUE | Total Non-Tax Revenue": 29116,
+      "INCOME | Total Local Sources | Total Non-Tax Revenue": 29116,
+      "INCOME | AIDS AND ALLOTMENTS | Internal Revenue Allotment": 42714,
+      "INCOME | AIDS AND ALLOTMENTS | National Aids": 42714,
+      "INCOME | AIDS AND ALLOTMENTS | National Wealth": 42714,
+      "INCOME | AIDS AND ALLOTMENTS | Aids and Allotments": 42714,
+      "INCOME | Total Income | Aids and Allotments": 42714,
+      "EXPENDITURES | General Government | Aids and Allotments": 42714,
+      "EXPENDITURES | Public Welfare & Internal Safety | Aids and Allotments": 42714,
+      "EXPENDITURES | Economic Development | Aids and Allotments": 42714,
+      "EXPENDITURES | Operation of Economic Enterprise | Aids and Allotments": 42714,
+      "EXPENDITURES | Other Charges | Aids and Allotments": 42714,
+      "EXPENDITURES | Current Expenditures | Aids and Allotments": 42714,
+      "EXPENDITURES | Capital Outlay | Aids and Allotments": 42714,
+      "EXPENDITURES | Total Expenditures | Aids and Allotments": 42714,
+      "Excess (deficit) of Income over Expenditures | Total Expenditures | Aids and Allotments": 42714,
+      "INCOME | TAX REVENUE | Other Taxes": 44228,
+      "INCOME | TAX REVENUE | Regulatory Fees": 44228,
+      "INCOME | TAX REVENUE | Service/User Charges": 44228,
+      "INCOME | NON-TAX REVENUE | Toll Fees": 44228,
+      "INCOME | Total Shares from National Tax Collections | Internal Revenue Allotment": 44228,
+      "INCOME | Total Shares from National Tax Collections | Other Shares": 44228,
+      "INCOME | Total Shares from National Tax Collections | Other Shares__1": 44228,
+      "INCOME | Inter-Local Transfers | Other Shares": 44228,
+      "INCOME | Loans & Borrowings | Other Shares": 44228,
+      "INCOME | Extraordinary Recipts/ Aids | Other Shares": 44228,
+      "INCOME | Total Income | Other Shares": 44228,
+      "EXPENDITURES | General Public Services | Other Shares": 44228,
+      "EXPENDITURES | Education, Culture & Sports/ Manpower Development | Other Shares": 44228,
+      "EXPENDITURES | Health, Nutrition & Population Control | Other Shares": 44228,
+      "EXPENDITURES | Labor and Employment | Other Shares": 44228,
+      "EXPENDITURES | Housing and Community Development | Other Shares": 44228,
+      "EXPENDITURES | Social Security /Social Services & Welfare | Other Shares": 44228,
+      "EXPENDITURES | Economic Services | Other Shares": 44228,
+      "EXPENDITURES | Debt Service | Other Shares": 44228,
+      "EXPENDITURES | Other Purposes | Other Shares": 44228,
+      "EXPENDITURES | Total Expenditures | Other Shares": 44228,
+      "Excess (deficit) of Income over Expenditures | Total Expenditures | Other Shares": 44228,
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | TAX REVENUE | Real Property Tax | General Fund": 28712,
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | TAX REVENUE | Real Property Tax | Special Education Fund": 28712,
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | TAX REVENUE | Real Property Tax | Total": 28712,
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | TAX REVENUE | Tax on Business | Total": 28712,
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | TAX REVENUE | Other Taxes | Total": 28712,
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | TAX REVENUE | Total Tax Revenue | Total": 28712,
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | NON-TAX REVENUE | Regulatory Fees | Total": 28712,
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | NON-TAX REVENUE | Service/ User Charges | Total": 28712,
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | NON-TAX REVENUE | Receipts from Economic Enterprises | Total": 28712,
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | NON-TAX REVENUE | Other Receipts (Other General Income) | Total": 33860,
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | NON-TAX REVENUE | Total Non-Tax Revenue | Total": 28712,
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | TOTAL LOCAL SOURCES | Total Non-Tax Revenue | Total": 28712,
+      "CURRENT OPERATING INCOME | EXTERNAL SOURCES | Internal Revenue Allotment | Total Non-Tax Revenue | Total": 35575,
+      "CURRENT OPERATING INCOME | EXTERNAL SOURCES | Other Shares from National Tax Collections | Total Non-Tax Revenue | Total": 33860,
+      "CURRENT OPERATING INCOME | EXTERNAL SOURCES | Inter-Local Transfers | Total Non-Tax Revenue | Total": 28712,
+      "CURRENT OPERATING INCOME | EXTERNAL SOURCES | Extraordinary Receipts/ Grants/ Donations/ Aids | Total Non-Tax Revenue | Total": 28712,
+      "CURRENT OPERATING INCOME | EXTERNAL SOURCES | TOTAL EXTERNAL SOURCES | Total Non-Tax Revenue | Total": 28712,
+      "CURRENT OPERATING INCOME | TOTAL CURRENT OPERATING INCOME | TOTAL EXTERNAL SOURCES | Total Non-Tax Revenue | Total": 28712,
+      "CURRENT OPERATING INCOME | GENERAL PUBLIC SERVICES | TOTAL EXTERNAL SOURCES | Total Non-Tax Revenue | Total": 28712,
+      "TOTAL CURRENT OPERATING EXPENDITURES | SOCIAL SERVICES | TOTAL EXTERNAL SOURCES | Education, Culture & Sports/ Manpower Development | Total": 28712,
+      "TOTAL CURRENT OPERATING EXPENDITURES | SOCIAL SERVICES | TOTAL EXTERNAL SOURCES | Health, Nutrition & Population Control | Total": 28712,
+      "TOTAL CURRENT OPERATING EXPENDITURES | SOCIAL SERVICES | TOTAL EXTERNAL SOURCES | Labor and Employment | Total": 28712,
+      "TOTAL CURRENT OPERATING EXPENDITURES | SOCIAL SERVICES | TOTAL EXTERNAL SOURCES | Housing and Community Development | Total": 28712,
+      "TOTAL CURRENT OPERATING EXPENDITURES | SOCIAL SERVICES | TOTAL EXTERNAL SOURCES | Social Services and Social Welfare | Total": 28712,
+      "TOTAL CURRENT OPERATING EXPENDITURES | SOCIAL SERVICES | TOTAL EXTERNAL SOURCES | TOTAL SOCIAL SERVICES | Total": 28712,
+      "TOTAL CURRENT OPERATING EXPENDITURES | ECONOMIC SERVICES | TOTAL EXTERNAL SOURCES | TOTAL SOCIAL SERVICES | Total": 28712,
+      "TOTAL CURRENT OPERATING EXPENDITURES | DEBT SERVICE (Interest Expense & Other Charges) | TOTAL EXTERNAL SOURCES | TOTAL SOCIAL SERVICES | Total": 28712,
+      "TOTAL CURRENT OPERATING EXPENDITURES | TOTAL EXTERNAL SOURCES | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NET OPERATING INCOME/ (LOSS) FROM CURRENT OPERATIONS | TOTAL CURRENT OPERATING EXPENDITURES | TOTAL EXTERNAL SOURCES | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NON-INCOME RECEIPTS | CAPITAL/ INVESTMENT RECEIPTS | Proceeds from Sale of Assets | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NON-INCOME RECEIPTS | CAPITAL/ INVESTMENT RECEIPTS | Proceeds from Sale of Debt Securities of Other Entities | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NON-INCOME RECEIPTS | CAPITAL/ INVESTMENT RECEIPTS | Collection of Loans Receivables | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NON-INCOME RECEIPTS | CAPITAL/ INVESTMENT RECEIPTS | TOTAL CAPITAL/INVESTMENT RECEIPTS | TOTAL SOCIAL SERVICES | Total": 42395,
+      "NON-INCOME RECEIPTS | RECEIPTS FROM LOANS AND BORROWINGS | Acquisition of Loans | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NON-INCOME RECEIPTS | RECEIPTS FROM LOANS AND BORROWINGS | Issuance of Bonds | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NON-INCOME RECEIPTS | RECEIPTS FROM LOANS AND BORROWINGS | TOTAL RECEIPTS FROM LOANS AND BORROWINGS | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NON-INCOME RECEIPTS | Other Non-Income Receipts | TOTAL RECEIPTS FROM LOANS AND BORROWINGS | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NON-INCOME RECEIPTS | TOTAL NON-INCOME RECEIPTS | TOTAL RECEIPTS FROM LOANS AND BORROWINGS | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NON-OPERATING EXPENDITURES | CAPITAL/ INVESTMENT EXPENDITURES | Purchase/ Construct of Property Plant and Equipment  (Assets/ Capital Outlay) | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NON-OPERATING EXPENDITURES | CAPITAL/ INVESTMENT EXPENDITURES | Purchase of Debt Securities of Other Entities (Investment Outlay) | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NON-OPERATING EXPENDITURES | CAPITAL/ INVESTMENT EXPENDITURES | Grant/ Make Loan to Other Entities (Investment Outlay) | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NON-OPERATING EXPENDITURES | CAPITAL/ INVESTMENT EXPENDITURES | TOTAL CAPITAL/ INVESTMENT EXPENDITURES | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NON-OPERATING EXPENDITURES | DEBT SERVICE (Principal Cost) | Payment of Loan Amortization | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NON-OPERATING EXPENDITURES | DEBT SERVICE (Principal Cost) | Retirement/ Redemption of Bonds/ Debt Securities | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NON-OPERATING EXPENDITURES | DEBT SERVICE (Principal Cost) | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NON-OPERATING EXPENDITURES | Other Non-Operating Expenditures | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NON-OPERATING EXPENDITURES | TOTAL NON-OPERATING EXPENDITURES | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NET INCREASE/ (DECREASE) IN FUNDS | TOTAL NON-OPERATING EXPENDITURES | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total": 28712,
+      "ADD: CASH BALANCE, BEGINNING | TOTAL NON-OPERATING EXPENDITURES | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total": 28712,
+      "FUND/ CASH AVAILABLE | TOTAL NON-OPERATING EXPENDITURES | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total": 28712,
+      "Less: Payment of Prior Year/s Accounts Payable | TOTAL NON-OPERATING EXPENDITURES | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total": 28712,
+      "CONTINUING  APPROPRIATION | TOTAL NON-OPERATING EXPENDITURES | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total": 28712,
+      "FUND/ CASH BALANCE, END | TOTAL NON-OPERATING EXPENDITURES | TOTAL DEBT SERVICE (Principal Cost) | TOTAL SOCIAL SERVICES | Total": 28712,
+      "NON-INCOME RECEIPTS | CAPITAL/ INVESTMENT RECEIPTS | TOTAL CAPITAL / INVESTMENT RECEIPTS | TOTAL SOCIAL SERVICES | Total": 51003,
+      "NON-INCOME RECEIPTS | CAPITAL/ INVESTMENT RECEIPTS | TOTAL CAPITAL/ INVESTMENT RECEIPTS | TOTAL SOCIAL SERVICES | Total": 50966,
+      "CURRENT OPERATING INCOME | EXTERNAL SOURCES | National Tax Allotment | Total Non-Tax Revenue | Total": 50963,
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | NON-TAX REVENUE | Other Receipts (General Income) | Total": 56110,
+      "CURRENT OPERATING INCOME | EXTERNAL SOURCES | Other Shares From National Tax Collections | Total Non-Tax Revenue | Total": 56110,
+      "CURRENT OPERATING INCOME | LOCAL SOURCES | NON-TAX REVENUE | Other Receipts | Total": 54394,
+      "CURRENT OPERATING INCOME | EXTERNAL SOURCES | Other Shares from National Tax Collection | Total Non-Tax Revenue | Total": 54394
+    },
+    "duplicate_rows": 1,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "subnational_fruit_crops_2010_2026",
+    "file": "data/PSA/Crop/Fruit_Crops/subnational_fruit_crops_2010_2026.parquet",
+    "format": "parquet",
+    "bytes": 5101924,
+    "sha256": "1a5fd65555d6e7245ff83c49806846cfca2815f651708d8a21d9739093f492c5",
+    "records": 489946,
+    "columns": {
+      "crop_group": "str",
+      "crop": "str",
+      "is_crop_total": "Int64",
+      "region": "str",
+      "geo_name": "str",
+      "geo_level": "str",
+      "is_national_total": "Int64",
+      "is_regional_total": "Int64",
+      "fiscal_year": "Int64",
+      "period_type": "str",
+      "period": "str",
+      "production_mt": "float64",
+      "area_planted_harvested_ha": "float64",
+      "bearing_trees_hills_vines": "float64",
+      "yield_mt_per_ha": "float64",
+      "kg_per_bearing_tree": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "geo_name",
+      "is_regional_total"
+    ],
+    "time_columns": [
+      "fiscal_year",
+      "period_type",
+      "period"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2010",
+        "2026"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "production_mt": "metric tons",
+      "area_planted_harvested_ha": "hectares",
+      "yield_mt_per_ha": "hectares"
+    },
+    "missing_by_column": {
+      "production_mt": 23399,
+      "area_planted_harvested_ha": 224599,
+      "bearing_trees_hills_vines": 244687,
+      "yield_mt_per_ha": 247839,
+      "kg_per_bearing_tree": 266168
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "national_seasonally_adjusted_crops_2016_2026",
+    "file": "data/PSA/Crop/Major_Crops_and_Seasonally_Adjusted/national_seasonally_adjusted_crops_2016_2026.parquet",
+    "format": "parquet",
+    "bytes": 6685,
+    "sha256": "1b3f883cc829a20bc068c1cc84c3135da07b14cf1b6290ddac797a9a964f1f35",
+    "records": 100,
+    "columns": {
+      "crop_category": "str",
+      "commodity": "str",
+      "fiscal_year": "Int64",
+      "quarter_num": "Int64",
+      "year_quarter": "str",
+      "sa_production_mt": "float64",
+      "qoq_growth_pct": "float64"
+    },
+    "geographic_columns": [],
+    "time_columns": [
+      "fiscal_year",
+      "quarter_num",
+      "year_quarter"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2016",
+        "2026"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "sa_production_mt": "metric tons",
+      "qoq_growth_pct": "%"
+    },
+    "missing_by_column": {
+      "qoq_growth_pct": 4
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "regional_major_crops_2010_2026",
+    "file": "data/PSA/Crop/Major_Crops_and_Seasonally_Adjusted/regional_major_crops_2010_2026.parquet",
+    "format": "parquet",
+    "bytes": 1195643,
+    "sha256": "824c8ca08866915ccd3e746e6abe94b911e030e1329bd632dbb65cda6b675752",
+    "records": 114538,
+    "columns": {
+      "crop_group": "str",
+      "crop_base": "str",
+      "crop_product": "str",
+      "is_crop_total": "Int64",
+      "is_primary_product": "Int64",
+      "region": "str",
+      "geo_name": "str",
+      "is_national_total": "Int64",
+      "fiscal_year": "Int64",
+      "period_type": "str",
+      "period": "str",
+      "production_mt": "float64",
+      "area_planted_harvested_ha": "float64",
+      "bearing_trees_hills_vines": "float64",
+      "yield_mt_per_ha": "float64",
+      "kg_per_bearing_tree": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "geo_name"
+    ],
+    "time_columns": [
+      "fiscal_year",
+      "period_type",
+      "period"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2010",
+        "2026"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "production_mt": "metric tons",
+      "area_planted_harvested_ha": "hectares",
+      "yield_mt_per_ha": "hectares"
+    },
+    "missing_by_column": {
+      "area_planted_harvested_ha": 60340,
+      "bearing_trees_hills_vines": 86394,
+      "yield_mt_per_ha": 79309,
+      "kg_per_bearing_tree": 96399
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "subnational_nonfood_industrial_crops_2010_2026",
+    "file": "data/PSA/Crop/NonFood_Industrial_Crops/subnational_nonfood_industrial_crops_2010_2026.parquet",
+    "format": "parquet",
+    "bytes": 2759836,
+    "sha256": "b76f09a7e63a55dede4afc4379136a84d8131ed9d7abf0626dc3699c2131a87a",
+    "records": 485037,
+    "columns": {
+      "crop_base": "str",
+      "crop_product": "str",
+      "is_primary_product": "Int64",
+      "region": "str",
+      "geo_name": "str",
+      "geo_level": "str",
+      "is_national_total": "Int64",
+      "is_regional_total": "Int64",
+      "fiscal_year": "Int64",
+      "period_type": "str",
+      "period": "str",
+      "production_mt": "float64",
+      "area_planted_harvested_ha": "float64",
+      "bearing_trees_hills_vines": "float64",
+      "yield_mt_per_ha": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "geo_name",
+      "is_regional_total"
+    ],
+    "time_columns": [
+      "fiscal_year",
+      "period_type",
+      "period"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2010",
+        "2026"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "production_mt": "metric tons",
+      "area_planted_harvested_ha": "hectares",
+      "yield_mt_per_ha": "hectares"
+    },
+    "missing_by_column": {
+      "production_mt": 15949,
+      "area_planted_harvested_ha": 249341,
+      "bearing_trees_hills_vines": 396157,
+      "yield_mt_per_ha": 322580
+    },
+    "duplicate_rows": 180,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "regional_palay_corn_fertilizer_2003_2025",
+    "file": "data/PSA/Crop/Palay_Corn_Fertilizer/regional_palay_corn_fertilizer_2003_2025.parquet",
+    "format": "parquet",
+    "bytes": 36500,
+    "sha256": "b4f8405c7b4ab508d56a53cfceadd5518c6af42b7f30d8a2d7e2f447b1a34b83",
+    "records": 730,
+    "columns": {
+      "commodity": "str",
+      "region": "str",
+      "region_name": "str",
+      "fiscal_year": "Int64",
+      "area_applied_ha": "float64",
+      "all_grades_bags_per_ha": "float64",
+      "urea_bags_per_ha": "float64",
+      "ammosul_bags_per_ha": "float64",
+      "ammophos_bags_per_ha": "float64",
+      "complete_bags_per_ha": "float64",
+      "others_bags_per_ha": "float64",
+      "est_total_bags_50kg": "float64",
+      "est_total_fertilizer_mt": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "region_name"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2003",
+        "2025"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "area_applied_ha": "hectares",
+      "all_grades_bags_per_ha": "hectares",
+      "urea_bags_per_ha": "hectares",
+      "ammosul_bags_per_ha": "hectares",
+      "ammophos_bags_per_ha": "hectares",
+      "complete_bags_per_ha": "hectares",
+      "others_bags_per_ha": "hectares",
+      "est_total_fertilizer_mt": "metric tons"
+    },
+    "missing_by_column": {
+      "urea_bags_per_ha": 1,
+      "ammosul_bags_per_ha": 4,
+      "ammophos_bags_per_ha": 10,
+      "complete_bags_per_ha": 1,
+      "others_bags_per_ha": 263
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "subnational_palay_corn_1987_2026",
+    "file": "data/PSA/Crop/Palay_Corn_Production_Area/subnational_palay_corn_1987_2026.parquet",
+    "format": "parquet",
+    "bytes": 1890041,
+    "sha256": "3b6174a1ff2d8d290a593d08d6e72e3be3d0db2e60bc88dec28b341a6d217911",
+    "records": 183120,
+    "columns": {
+      "commodity": "str",
+      "ecosystem_croptype": "str",
+      "croptype_detail": "str",
+      "is_crop_total": "Int64",
+      "region": "str",
+      "geo_name": "str",
+      "geo_level": "str",
+      "is_national_total": "Int64",
+      "is_regional_total": "Int64",
+      "fiscal_year": "Int64",
+      "period_type": "str",
+      "period": "str",
+      "production_mt": "float64",
+      "area_harvested_ha": "float64",
+      "yield_mt_per_ha": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "geo_name",
+      "is_regional_total"
+    ],
+    "time_columns": [
+      "fiscal_year",
+      "period_type",
+      "period"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "1987",
+        "2026"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "production_mt": "metric tons",
+      "area_harvested_ha": "hectares",
+      "yield_mt_per_ha": "hectares"
+    },
+    "missing_by_column": {
+      "production_mt": 16599,
+      "area_harvested_ha": 16608,
+      "yield_mt_per_ha": 32666
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "national_rice_corn_stocks_1980_2026",
+    "file": "data/PSA/Crop/Rice_Corn_Stocks/national_rice_corn_stocks_1980_2026.parquet",
+    "format": "parquet",
+    "bytes": 56648,
+    "sha256": "7064803a8dbb238be9078573acbe28d2bb715b2a11a69dc64164ef8ee84dadba",
+    "records": 1124,
+    "columns": {
+      "commodity": "str",
+      "fiscal_year": "Int64",
+      "month_num": "Int64",
+      "month": "str",
+      "year_month": "str",
+      "total_stock_mt": "float64",
+      "household_stock_mt": "float64",
+      "commercial_stock_mt": "float64",
+      "nfa_stock_mt": "float64",
+      "household_share_pct": "float64",
+      "commercial_share_pct": "float64",
+      "nfa_share_pct": "float64"
+    },
+    "geographic_columns": [],
+    "time_columns": [
+      "fiscal_year",
+      "month_num",
+      "month",
+      "year_month"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "1980",
+        "2026"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "total_stock_mt": "metric tons",
+      "household_stock_mt": "metric tons",
+      "commercial_stock_mt": "metric tons",
+      "nfa_stock_mt": "metric tons",
+      "household_share_pct": "%",
+      "commercial_share_pct": "%",
+      "nfa_share_pct": "%"
+    },
+    "missing_by_column": {},
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "regional_rice_corn_stocks_2026",
+    "file": "data/PSA/Crop/Rice_Corn_Stocks/regional_rice_corn_stocks_2026.parquet",
+    "format": "parquet",
+    "bytes": 25605,
+    "sha256": "f41b7d5b515b22a0068b6d0af07b67dabfd27a8325a9bf39c7bb2ace1ef5da5c",
+    "records": 380,
+    "columns": {
+      "commodity": "str",
+      "region": "str",
+      "geo_name": "str",
+      "is_national_total": "Int64",
+      "fiscal_year": "Int64",
+      "month_num": "Int64",
+      "month": "str",
+      "year_month": "str",
+      "total_stock_mt": "float64",
+      "household_stock_mt": "float64",
+      "commercial_stock_mt": "float64",
+      "nfa_stock_mt": "float64",
+      "household_share_pct": "float64",
+      "commercial_share_pct": "float64",
+      "nfa_share_pct": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "geo_name"
+    ],
+    "time_columns": [
+      "fiscal_year",
+      "month_num",
+      "month",
+      "year_month"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2026",
+        "2026"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "total_stock_mt": "metric tons",
+      "household_stock_mt": "metric tons",
+      "commercial_stock_mt": "metric tons",
+      "nfa_stock_mt": "metric tons",
+      "household_share_pct": "%",
+      "commercial_share_pct": "%",
+      "nfa_share_pct": "%"
+    },
+    "missing_by_column": {},
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "subnational_vegetables_root_crops_2010_2026",
+    "file": "data/PSA/Crop/Vegetables_Root_Crops/subnational_vegetables_root_crops_2010_2026.parquet",
+    "format": "parquet",
+    "bytes": 4710434,
+    "sha256": "2940f2c77a6b23b7952c36cbc5aa2356fb4e52f1853a6ccf7650d94b73e4cc21",
+    "records": 1652081,
+    "columns": {
+      "crop_group": "str",
+      "crop": "str",
+      "crop_hierarchy_level": "Int64",
+      "is_crop_total": "Int64",
+      "region": "str",
+      "geo_name": "str",
+      "geo_level": "str",
+      "is_national_total": "Int64",
+      "is_regional_total": "Int64",
+      "is_subprovince_split": "Int64",
+      "fiscal_year": "Int64",
+      "period_type": "str",
+      "period": "str",
+      "production_mt": "float64",
+      "area_planted_harvested_ha": "float64",
+      "yield_mt_per_ha": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "geo_name",
+      "is_regional_total",
+      "is_subprovince_split"
+    ],
+    "time_columns": [
+      "fiscal_year",
+      "period_type",
+      "period"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2010",
+        "2026"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "production_mt": "metric tons",
+      "area_planted_harvested_ha": "hectares",
+      "yield_mt_per_ha": "hectares"
+    },
+    "missing_by_column": {
+      "production_mt": 1760,
+      "area_planted_harvested_ha": 974279,
+      "yield_mt_per_ha": 1369531
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "national_edu_finance_2000_2024",
+    "file": "data/PSA/Education/National_Edu_Finance/national_edu_finance_2000_2024.parquet",
+    "format": "parquet",
+    "bytes": 33513,
+    "sha256": "66c61b9ae5dd6eb032c444d2a2b7ff4ad14af4bef8f081f3aa55b96abb18dbe1",
+    "records": 25,
+    "columns": {
+      "region": "str",
+      "region_name": "str",
+      "is_national_total": "Int64",
+      "fiscal_year": "Int64",
+      "school_year": "str",
+      "enrol_preschool_total": "Int64",
+      "enrol_preschool_public": "Int64",
+      "enrol_preschool_private": "Int64",
+      "enrol_preschool_sucs_lucs": "Int64",
+      "enrol_preschool_pso": "Int64",
+      "enrol_elem_total": "Int64",
+      "enrol_elem_public": "Int64",
+      "enrol_elem_private": "Int64",
+      "enrol_elem_sucs_lucs": "Int64",
+      "enrol_elem_pso": "Int64",
+      "enrol_jhs_total": "Int64",
+      "enrol_jhs_public": "Int64",
+      "enrol_jhs_private": "Int64",
+      "enrol_jhs_sucs_lucs": "Int64",
+      "enrol_jhs_pso": "Int64",
+      "enrol_shs_total": "Int64",
+      "enrol_shs_public": "Int64",
+      "enrol_shs_private": "Int64",
+      "enrol_shs_sucs_lucs": "Int64",
+      "enrol_shs_pso": "Int64",
+      "gpi_primary": "float64",
+      "gpi_secondary": "float64",
+      "gpi_tertiary": "float64",
+      "budget_basis": "str",
+      "budget_unified_total_k_php": "Int64",
+      "budget_unified_deped_k_php": "Int64",
+      "budget_unified_ched_k_php": "Int64",
+      "budget_unified_tesda_k_php": "Int64",
+      "budget_unified_sucs_k_php": "Int64",
+      "budget_oblig_total_k_php": "Int64",
+      "budget_oblig_deped_k_php": "Int64",
+      "budget_oblig_ched_k_php": "Int64",
+      "budget_oblig_tesda_k_php": "Int64",
+      "budget_oblig_sucs_k_php": "Int64",
+      "budget_cash_total_k_php": "Int64",
+      "budget_cash_deped_k_php": "Int64",
+      "budget_cash_ched_k_php": "Int64",
+      "budget_cash_tesda_k_php": "Int64",
+      "budget_cash_sucs_k_php": "Int64",
+      "fam_edu_exp_total_m_php": "Int64",
+      "fam_edu_exp_per_capita_php": "Int64"
+    },
+    "geographic_columns": [
+      "region",
+      "region_name"
+    ],
+    "time_columns": [
+      "fiscal_year",
+      "school_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2000",
+        "2024"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "budget_unified_total_k_php": "thousand PHP",
+      "budget_unified_deped_k_php": "thousand PHP",
+      "budget_unified_ched_k_php": "thousand PHP",
+      "budget_unified_tesda_k_php": "thousand PHP",
+      "budget_unified_sucs_k_php": "thousand PHP",
+      "budget_oblig_total_k_php": "thousand PHP",
+      "budget_oblig_deped_k_php": "thousand PHP",
+      "budget_oblig_ched_k_php": "thousand PHP",
+      "budget_oblig_tesda_k_php": "thousand PHP",
+      "budget_oblig_sucs_k_php": "thousand PHP",
+      "budget_cash_total_k_php": "thousand PHP",
+      "budget_cash_deped_k_php": "thousand PHP",
+      "budget_cash_ched_k_php": "thousand PHP",
+      "budget_cash_tesda_k_php": "thousand PHP",
+      "budget_cash_sucs_k_php": "thousand PHP",
+      "fam_edu_exp_total_m_php": "PHP",
+      "fam_edu_exp_per_capita_php": "PHP"
+    },
+    "missing_by_column": {
+      "enrol_preschool_total": 1,
+      "enrol_preschool_public": 1,
+      "enrol_preschool_private": 1,
+      "enrol_preschool_sucs_lucs": 7,
+      "enrol_preschool_pso": 20,
+      "enrol_elem_total": 1,
+      "enrol_elem_public": 1,
+      "enrol_elem_private": 1,
+      "enrol_elem_sucs_lucs": 2,
+      "enrol_elem_pso": 20,
+      "enrol_jhs_total": 1,
+      "enrol_jhs_public": 1,
+      "enrol_jhs_private": 1,
+      "enrol_jhs_sucs_lucs": 2,
+      "enrol_jhs_pso": 20,
+      "enrol_shs_total": 17,
+      "enrol_shs_public": 17,
+      "enrol_shs_private": 17,
+      "enrol_shs_sucs_lucs": 17,
+      "enrol_shs_pso": 20,
+      "gpi_primary": 9,
+      "gpi_secondary": 9,
+      "gpi_tertiary": 19,
+      "budget_basis": 16,
+      "budget_unified_total_k_php": 16,
+      "budget_unified_deped_k_php": 16,
+      "budget_unified_ched_k_php": 16,
+      "budget_unified_tesda_k_php": 16,
+      "budget_unified_sucs_k_php": 16,
+      "budget_oblig_total_k_php": 22,
+      "budget_oblig_deped_k_php": 22,
+      "budget_oblig_ched_k_php": 22,
+      "budget_oblig_tesda_k_php": 22,
+      "budget_oblig_sucs_k_php": 22,
+      "budget_cash_total_k_php": 19,
+      "budget_cash_deped_k_php": 19,
+      "budget_cash_ched_k_php": 19,
+      "budget_cash_tesda_k_php": 19,
+      "budget_cash_sucs_k_php": 19,
+      "fam_edu_exp_total_m_php": 18,
+      "fam_edu_exp_per_capita_php": 18
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "national_ched_disciplines_2010_2020",
+    "file": "data/PSA/Education/National_High_Ed_Skills/national_ched_disciplines_2010_2020.parquet",
+    "format": "parquet",
+    "bytes": 9898,
+    "sha256": "a472c081bf03dfca86d8d89606754157374878e1215c5887170864b2d501efa6",
+    "records": 242,
+    "columns": {
+      "region": "str",
+      "discipline_group": "str",
+      "is_total": "Int64",
+      "fiscal_year": "Int64",
+      "academic_year": "str",
+      "ched_enrollment": "Int64",
+      "ched_graduates": "Int64",
+      "ched_grad_to_enroll_pct": "float64"
+    },
+    "geographic_columns": [
+      "region"
+    ],
+    "time_columns": [
+      "fiscal_year",
+      "academic_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2010",
+        "2020"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "ched_grad_to_enroll_pct": "%"
+    },
+    "missing_by_column": {
+      "ched_enrollment": 22,
+      "ched_graduates": 22,
+      "ched_grad_to_enroll_pct": 44
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "national_func_literacy_age_2024",
+    "file": "data/PSA/Education/National_High_Ed_Skills/national_func_literacy_age_2024.parquet",
+    "format": "parquet",
+    "bytes": 9695,
+    "sha256": "37f3d6b287eacc93163d89a2bc7c4b944e4c621d2414b8bff13948dcdfe43f12",
+    "records": 9,
+    "columns": {
+      "region": "str",
+      "fiscal_year": "Int64",
+      "age_group": "str",
+      "is_total_all_ages": "Int64",
+      "pop_thousands_total": "Int64",
+      "pop_thousands_male": "Int64",
+      "pop_thousands_female": "Int64",
+      "func_lit_pop_thousands_total": "Int64",
+      "func_lit_pop_thousands_male": "Int64",
+      "func_lit_pop_thousands_female": "Int64",
+      "func_lit_rate_pct_total": "Float64",
+      "func_lit_rate_pct_male": "Float64",
+      "func_lit_rate_pct_female": "Float64"
+    },
+    "geographic_columns": [
+      "region"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2024",
+        "2024"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {},
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "national_high_ed_bar_foreign_1994_2024",
+    "file": "data/PSA/Education/National_High_Ed_Skills/national_high_ed_bar_foreign_1994_2024.parquet",
+    "format": "parquet",
+    "bytes": 7314,
+    "sha256": "c15f8406f38c2da51308af1c5bbcc3ae78c8a6f3d93f7a39b052d3474167fd5a",
+    "records": 30,
+    "columns": {
+      "region": "str",
+      "fiscal_year": "Int64",
+      "academic_year": "str",
+      "bar_exam_year_label": "str",
+      "bar_candidates_took": "Int64",
+      "bar_candidates_completed": "Int64",
+      "bar_passers": "Int64",
+      "bar_passing_pct": "float64",
+      "foreign_students": "Int64"
+    },
+    "geographic_columns": [
+      "region"
+    ],
+    "time_columns": [
+      "fiscal_year",
+      "academic_year",
+      "bar_exam_year_label",
+      "bar_candidates_took",
+      "bar_candidates_completed"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "1994",
+        "2024"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "bar_passing_pct": "%"
+    },
+    "missing_by_column": {
+      "academic_year": 9,
+      "foreign_students": 9
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "national_prc_licensure_2024",
+    "file": "data/PSA/Education/National_High_Ed_Skills/national_prc_licensure_2024.parquet",
+    "format": "parquet",
+    "bytes": 13784,
+    "sha256": "70617804202ce80c444f0fcd25462f9773c62bac5ec5d28bff63a104dadc6691",
+    "records": 59,
+    "columns": {
+      "region": "str",
+      "fiscal_year": "Int64",
+      "profession": "str",
+      "is_total": "Int64",
+      "prc_participating_schools_total": "Int64",
+      "prc_examinees_total": "Int64",
+      "prc_examinees_male": "Int64",
+      "prc_examinees_female": "Int64",
+      "prc_passers_total": "Int64",
+      "prc_passers_male": "Int64",
+      "prc_passers_female": "Int64",
+      "prc_passing_pct_total": "float64",
+      "prc_passing_pct_male": "float64",
+      "prc_passing_pct_female": "float64"
+    },
+    "geographic_columns": [
+      "region"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2024",
+        "2024"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "prc_passers_female": 1
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "national_tvet_sectors_2021_2024",
+    "file": "data/PSA/Education/National_High_Ed_Skills/national_tvet_sectors_2021_2024.parquet",
+    "format": "parquet",
+    "bytes": 6848,
+    "sha256": "9cdce26802a39bba75d3e381bd200eb50ceeaa8c17bbc03cb0ad6eff4afa2d8d",
+    "records": 100,
+    "columns": {
+      "region": "str",
+      "fiscal_year": "Int64",
+      "sector": "str",
+      "is_total": "Int64",
+      "tvet_assessed": "Int64",
+      "tvet_certified": "Int64",
+      "tvet_percent_certified": "float64"
+    },
+    "geographic_columns": [
+      "region"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2021",
+        "2024"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "tvet_assessed": 20,
+      "tvet_certified": 20,
+      "tvet_percent_certified": 23
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "region_basic_ed_2004_2023",
+    "file": "data/PSA/Education/Region_Basic_Ed/region_basic_ed_2004_2023.parquet",
+    "format": "parquet",
+    "bytes": 43040,
+    "sha256": "19759c6d42168983dd8a2ca94dc78e3b2b6d5301f061478e9582089ff2afdcba",
+    "records": 368,
+    "columns": {
+      "region": "str",
+      "region_name": "str",
+      "is_national_total": "Int64",
+      "fiscal_year": "Int64",
+      "school_year": "str",
+      "ner_kinder_total": "float64",
+      "ner_kinder_male": "float64",
+      "ner_kinder_female": "float64",
+      "ner_elem_total": "float64",
+      "ner_elem_male": "float64",
+      "ner_elem_female": "float64",
+      "ner_jhs_total": "float64",
+      "ner_jhs_male": "float64",
+      "ner_jhs_female": "float64",
+      "ner_shs_total": "float64",
+      "ner_shs_male": "float64",
+      "ner_shs_female": "float64",
+      "csr_elem_total": "float64",
+      "csr_elem_male": "float64",
+      "csr_elem_female": "float64",
+      "csr_jhs_total": "float64",
+      "csr_jhs_male": "float64",
+      "csr_jhs_female": "float64",
+      "schools_elem_total": "Int64",
+      "schools_elem_public": "Int64",
+      "schools_elem_private": "Int64",
+      "schools_jhs_total": "Int64",
+      "schools_jhs_public": "Int64",
+      "schools_jhs_private": "Int64",
+      "schools_shs_total": "Int64",
+      "schools_shs_public": "Int64",
+      "schools_shs_private": "Int64",
+      "teachers_public_elem": "Int64",
+      "teachers_public_jhs": "Int64",
+      "teachers_public_shs": "Int64",
+      "elem_textbooks_distributed": "Int64"
+    },
+    "geographic_columns": [
+      "region",
+      "region_name"
+    ],
+    "time_columns": [
+      "fiscal_year",
+      "school_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2004",
+        "2023"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "ner_kinder_total": 296,
+      "ner_kinder_male": 296,
+      "ner_kinder_female": 296,
+      "ner_elem_total": 296,
+      "ner_elem_male": 296,
+      "ner_elem_female": 296,
+      "ner_jhs_total": 278,
+      "ner_jhs_male": 278,
+      "ner_jhs_female": 278,
+      "ner_shs_total": 278,
+      "ner_shs_male": 278,
+      "ner_shs_female": 278,
+      "csr_elem_total": 278,
+      "csr_elem_male": 278,
+      "csr_elem_female": 278,
+      "csr_jhs_total": 278,
+      "csr_jhs_male": 278,
+      "csr_jhs_female": 278,
+      "schools_elem_total": 278,
+      "schools_elem_public": 278,
+      "schools_elem_private": 278,
+      "schools_jhs_total": 278,
+      "schools_jhs_public": 278,
+      "schools_jhs_private": 278,
+      "schools_shs_total": 278,
+      "schools_shs_public": 278,
+      "schools_shs_private": 278,
+      "teachers_public_elem": 26,
+      "teachers_public_jhs": 26,
+      "teachers_public_shs": 242,
+      "elem_textbooks_distributed": 232
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "region_tvet_2016_2024",
+    "file": "data/PSA/Education/Region_TVET/region_tvet_2016_2024.parquet",
+    "format": "parquet",
+    "bytes": 14411,
+    "sha256": "1eccd383cd8511a1ee50151b51a92ecad30508ac3ecbad808e54f0c370f75bb6",
+    "records": 168,
+    "columns": {
+      "region": "str",
+      "region_name": "str",
+      "is_national_total": "Int64",
+      "is_special_channel": "Int64",
+      "fiscal_year": "Int64",
+      "tvet_enrollment": "Int64",
+      "tvet_graduates": "Int64",
+      "tvet_grad_to_enroll_pct": "float64",
+      "tvet_assessed": "Int64",
+      "tvet_certified": "Int64",
+      "tvet_percent_certified": "float64",
+      "tvet_trainers_trained": "Int64"
+    },
+    "geographic_columns": [
+      "region",
+      "region_name"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2016",
+        "2024"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "tvet_grad_to_enroll_pct": "%"
+    },
+    "missing_by_column": {
+      "tvet_enrollment": 6,
+      "tvet_graduates": 6,
+      "tvet_grad_to_enroll_pct": 6,
+      "tvet_assessed": 72,
+      "tvet_certified": 72,
+      "tvet_percent_certified": 72,
+      "tvet_trainers_trained": 60
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "region_learning_literacy_2013_2024",
+    "file": "data/PSA/Education/Regional_Learning_Literacy/region_learning_literacy_2013_2024.parquet",
+    "format": "parquet",
+    "bytes": 26370,
+    "sha256": "c42f2968f42fe86e2514265b410063722b7b81a49f1a050f3cd3373cf508cdc5",
+    "records": 144,
+    "columns": {
+      "region": "str",
+      "region_name": "str",
+      "is_national_total": "Int64",
+      "fiscal_year": "Int64",
+      "school_year": "str",
+      "nat_g6_overall": "float64",
+      "nat_g6_math": "float64",
+      "nat_g6_english": "float64",
+      "nat_g6_science": "float64",
+      "nat_g10_overall": "float64",
+      "nat_g10_math": "float64",
+      "nat_g10_english": "float64",
+      "nat_g10_science": "float64",
+      "nat_g12_overall": "float64",
+      "nat_g12_math": "float64",
+      "nat_g12_english": "float64",
+      "nat_g12_science": "float64",
+      "basic_lit_pct_total": "float64",
+      "basic_lit_pct_male": "float64",
+      "basic_lit_pct_female": "float64",
+      "func_lit_pct_total": "float64",
+      "func_lit_pct_male": "float64",
+      "func_lit_pct_female": "float64",
+      "pop_10_64_thousands_2019": "float64",
+      "func_lit_no_grade_pct": "float64",
+      "func_lit_elem_level_pct": "float64",
+      "func_lit_elem_grad_pct": "float64",
+      "func_lit_jhs_level_pct": "float64",
+      "func_lit_jhs_comp_or_higher_pct": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "region_name"
+    ],
+    "time_columns": [
+      "fiscal_year",
+      "school_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2013",
+        "2024"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "func_lit_no_grade_pct": "%",
+      "func_lit_elem_level_pct": "%",
+      "func_lit_elem_grad_pct": "%",
+      "func_lit_jhs_level_pct": "%",
+      "func_lit_jhs_comp_or_higher_pct": "%"
+    },
+    "missing_by_column": {
+      "school_year": 36,
+      "nat_g6_overall": 90,
+      "nat_g6_math": 90,
+      "nat_g6_english": 90,
+      "nat_g6_science": 90,
+      "nat_g10_overall": 91,
+      "nat_g10_math": 91,
+      "nat_g10_english": 91,
+      "nat_g10_science": 91,
+      "nat_g12_overall": 90,
+      "nat_g12_math": 90,
+      "nat_g12_english": 90,
+      "nat_g12_science": 90,
+      "basic_lit_pct_total": 90,
+      "basic_lit_pct_male": 90,
+      "basic_lit_pct_female": 90,
+      "func_lit_pct_total": 90,
+      "func_lit_pct_male": 90,
+      "func_lit_pct_female": 90,
+      "pop_10_64_thousands_2019": 126,
+      "func_lit_no_grade_pct": 129,
+      "func_lit_elem_level_pct": 126,
+      "func_lit_elem_grad_pct": 126,
+      "func_lit_jhs_level_pct": 126,
+      "func_lit_jhs_comp_or_higher_pct": 126
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "national_ghg_emissions_2000_2020",
+    "file": "data/PSA/Environment/National_GHG_Forestry/national_ghg_emissions_2000_2020.parquet",
+    "format": "parquet",
+    "bytes": 9941,
+    "sha256": "4ac65837dd14b2edb2a55af418954ce3d7d140a0ab552a8f3a6712d4f275917a",
+    "records": 177,
+    "columns": {
+      "fiscal_year": "Int64",
+      "source_inventory": "str",
+      "sector_source_category": "str",
+      "hierarchy_level": "Int64",
+      "is_total_row": "Int64",
+      "co2_gg": "float64",
+      "ch4_gg": "float64",
+      "n2o_gg": "float64",
+      "hfcs_gg": "float64"
+    },
+    "geographic_columns": [],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2000",
+        "2020"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "co2_gg": 58,
+      "ch4_gg": 84,
+      "n2o_gg": 99,
+      "hfcs_gg": 171
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "national_roundwood_production_2015_2025",
+    "file": "data/PSA/Environment/National_GHG_Forestry/national_roundwood_production_2015_2025.parquet",
+    "format": "parquet",
+    "bytes": 5518,
+    "sha256": "383fc9309287fcca76b4c380bcccb3f317f7fdf66aa027ef89b335e02de4238d",
+    "records": 88,
+    "columns": {
+      "product": "str",
+      "product_group": "str",
+      "hierarchy_level": "Int64",
+      "is_total_row": "Int64",
+      "unit": "str",
+      "fiscal_year": "Int64",
+      "production_thousand_cum": "float64"
+    },
+    "geographic_columns": [],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2015",
+        "2025"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "production_thousand_cum": 15
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "ncr_air_pollutants_share_2009_2024",
+    "file": "data/PSA/Environment/National_GHG_Forestry/ncr_air_pollutants_share_2009_2024.parquet",
+    "format": "parquet",
+    "bytes": 5396,
+    "sha256": "dd9e568e855923430f3938ceb65d836f479df700d0badb845b6d272e92b3e10a",
+    "records": 30,
+    "columns": {
+      "region": "str",
+      "pollutant": "str",
+      "pollutant_code": "str",
+      "fiscal_year": "Int64",
+      "mobile_share_pct": "float64",
+      "stationary_share_pct": "float64",
+      "area_share_pct": "float64"
+    },
+    "geographic_columns": [
+      "region"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2009",
+        "2024"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "mobile_share_pct": "%",
+      "stationary_share_pct": "%",
+      "area_share_pct": "%"
+    },
+    "missing_by_column": {},
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "national_energy_asset_accounts_2000_2025",
+    "file": "data/PSA/Environment/National_Natural_Capital/national_energy_asset_accounts_2000_2025.parquet",
+    "format": "parquet",
+    "bytes": 30664,
+    "sha256": "aed7e2cae6263eb55ad4fef122e32cd0a35e905c98cb3e48af5706c22b224063",
+    "records": 312,
+    "columns": {
+      "resource": "str",
+      "resource_class": "str",
+      "phys_unit": "str",
+      "fiscal_year": "Int64",
+      "is_preliminary_year": "Int64",
+      "phys_add_reclassifications": "int64",
+      "phys_catastrophic_losses": "int64",
+      "phys_closing_stock": "int64",
+      "phys_discoveries": "int64",
+      "phys_downward_reappraisals": "int64",
+      "phys_extractions": "int64",
+      "phys_opening_stock": "int64",
+      "phys_red_reclassifications": "int64",
+      "phys_total_additions": "int64",
+      "phys_total_reductions": "int64",
+      "phys_upward_reappraisals": "int64",
+      "mon_unit": "str",
+      "mon_add_reclassifications": "float64",
+      "mon_catastrophic_losses": "float64",
+      "mon_closing_stock": "float64",
+      "mon_discoveries": "float64",
+      "mon_downward_reappraisals": "float64",
+      "mon_extractions": "float64",
+      "mon_opening_stock": "float64",
+      "mon_red_reclassifications": "float64",
+      "mon_revaluation_of_the_stock": "float64",
+      "mon_total_additions": "float64",
+      "mon_total_reductions": "float64",
+      "mon_upward_reappraisals": "float64",
+      "is_total_row": "Int64"
+    },
+    "geographic_columns": [],
+    "time_columns": [
+      "fiscal_year",
+      "is_preliminary_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2000",
+        "2025"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "mon_unit": 208,
+      "mon_add_reclassifications": 208,
+      "mon_catastrophic_losses": 208,
+      "mon_closing_stock": 208,
+      "mon_discoveries": 208,
+      "mon_downward_reappraisals": 208,
+      "mon_extractions": 208,
+      "mon_opening_stock": 208,
+      "mon_red_reclassifications": 208,
+      "mon_revaluation_of_the_stock": 208,
+      "mon_total_additions": 208,
+      "mon_total_reductions": 208,
+      "mon_upward_reappraisals": 208
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "national_mineral_asset_accounts_2016_2025",
+    "file": "data/PSA/Environment/National_Natural_Capital/national_mineral_asset_accounts_2016_2025.parquet",
+    "format": "parquet",
+    "bytes": 29326,
+    "sha256": "76d79a25d2296f8828afbecfaf0183ba38c78673ab88f0177f0cb126bb03ad41",
+    "records": 130,
+    "columns": {
+      "resource": "str",
+      "resource_class": "str",
+      "phys_unit": "str",
+      "fiscal_year": "Int64",
+      "is_preliminary_year": "Int64",
+      "phys_add_reclassifications": "float64",
+      "phys_catastrophic_losses": "float64",
+      "phys_closing_stock": "float64",
+      "phys_discoveries": "float64",
+      "phys_downward_reappraisals": "float64",
+      "phys_extractions": "float64",
+      "phys_opening_stock": "float64",
+      "phys_red_reclassifications": "float64",
+      "phys_total_additions": "float64",
+      "phys_total_reductions": "float64",
+      "phys_upward_reappraisals": "float64",
+      "mon_unit": "str",
+      "mon_add_reclassifications": "float64",
+      "mon_catastrophic_losses": "float64",
+      "mon_closing_stock": "float64",
+      "mon_discoveries": "float64",
+      "mon_downward_reappraisals": "float64",
+      "mon_extractions": "float64",
+      "mon_opening_stock": "float64",
+      "mon_red_reclassifications": "float64",
+      "mon_revaluation_of_the_stock": "float64",
+      "mon_total_additions": "float64",
+      "mon_total_reductions": "float64",
+      "mon_upward_reappraisals": "float64",
+      "is_total_row": "Int64"
+    },
+    "geographic_columns": [],
+    "time_columns": [
+      "fiscal_year",
+      "is_preliminary_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2016",
+        "2025"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "phys_unit": 10,
+      "phys_add_reclassifications": 10,
+      "phys_catastrophic_losses": 10,
+      "phys_closing_stock": 10,
+      "phys_discoveries": 10,
+      "phys_downward_reappraisals": 10,
+      "phys_extractions": 10,
+      "phys_opening_stock": 10,
+      "phys_red_reclassifications": 10,
+      "phys_total_additions": 10,
+      "phys_total_reductions": 10,
+      "phys_upward_reappraisals": 10,
+      "mon_unit": 80,
+      "mon_add_reclassifications": 80,
+      "mon_catastrophic_losses": 80,
+      "mon_closing_stock": 80,
+      "mon_discoveries": 80,
+      "mon_downward_reappraisals": 80,
+      "mon_extractions": 80,
+      "mon_opening_stock": 80,
+      "mon_red_reclassifications": 80,
+      "mon_revaluation_of_the_stock": 80,
+      "mon_total_additions": 80,
+      "mon_total_reductions": 80,
+      "mon_upward_reappraisals": 80
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "national_water_monetary_supply_use_2010_2025",
+    "file": "data/PSA/Environment/National_Water_Accounts/national_water_monetary_supply_use_2010_2025.parquet",
+    "format": "parquet",
+    "bytes": 9722,
+    "sha256": "cb7038ebe386b1e206aac17c12bea586344c817b66493d66b5ccc16e2febe5fb",
+    "records": 32,
+    "columns": {
+      "fiscal_year": "Int64",
+      "line_item": "str",
+      "unit": "str",
+      "agriculture_m_php": "float64",
+      "mining_mfg_const_m_php": "float64",
+      "electricity_gas_steam_m_php": "float64",
+      "water_supply_m_php": "float64",
+      "other_industries_m_php": "float64",
+      "total_industry_m_php": "float64",
+      "households_m_php": "float64",
+      "government_m_php": "float64",
+      "total_m_php": "float64"
+    },
+    "geographic_columns": [],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2010",
+        "2025"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "agriculture_m_php": "PHP",
+      "mining_mfg_const_m_php": "PHP",
+      "electricity_gas_steam_m_php": "PHP",
+      "water_supply_m_php": "PHP",
+      "other_industries_m_php": "PHP",
+      "total_industry_m_php": "PHP",
+      "households_m_php": "PHP",
+      "government_m_php": "PHP",
+      "total_m_php": "PHP"
+    },
+    "missing_by_column": {
+      "agriculture_m_php": 16,
+      "mining_mfg_const_m_php": 16,
+      "electricity_gas_steam_m_php": 16,
+      "other_industries_m_php": 16,
+      "total_industry_m_php": 16,
+      "households_m_php": 16,
+      "government_m_php": 16
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "national_water_physical_supply_use_2010_2025",
+    "file": "data/PSA/Environment/National_Water_Accounts/national_water_physical_supply_use_2010_2025.parquet",
+    "format": "parquet",
+    "bytes": 18821,
+    "sha256": "95aaa7ec7a9e58fb99261a5be9ef415ece0d1f79529b15683a0f2f72dc09dfee",
+    "records": 432,
+    "columns": {
+      "account_table": "str",
+      "fiscal_year": "Int64",
+      "line_item": "str",
+      "is_subtotal_row": "Int64",
+      "unit": "str",
+      "agriculture_mcm": "float64",
+      "mining_mfg_const_mcm": "float64",
+      "electricity_gas_steam_mcm": "float64",
+      "water_supply_mcm": "float64",
+      "other_industries_mcm": "float64",
+      "total_industry_mcm": "float64",
+      "households_mcm": "float64",
+      "accumulation_mcm": "float64",
+      "environment_flows_mcm": "float64",
+      "total_supply_use_mcm": "int64"
+    },
+    "geographic_columns": [],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2010",
+        "2025"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "agriculture_mcm": 176,
+      "mining_mfg_const_mcm": 176,
+      "electricity_gas_steam_mcm": 176,
+      "water_supply_mcm": 160,
+      "other_industries_mcm": 176,
+      "total_industry_mcm": 160,
+      "households_mcm": 240,
+      "accumulation_mcm": 384,
+      "environment_flows_mcm": 256
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "region_solid_waste_2008_2025",
+    "file": "data/PSA/Environment/Region_Land_Waste/region_solid_waste_2008_2025.parquet",
+    "format": "parquet",
+    "bytes": 13441,
+    "sha256": "cba7d4f63b6ab5fa5e7e4ce0d335e32b959f51a51394e017eeb30315c0aeb505",
+    "records": 342,
+    "columns": {
+      "region": "str",
+      "region_name": "str",
+      "is_national_total": "Int64",
+      "fiscal_year": "Int64",
+      "open_dump_count": "Int64",
+      "controlled_dump_count": "Int64",
+      "illegal_dumpsite_count": "Int64",
+      "mrf_count": "Int64",
+      "sanitary_landfill_count": "Int64",
+      "compliant_facilities_count": "Int64",
+      "noncompliant_dumps_count": "Int64"
+    },
+    "geographic_columns": [
+      "region",
+      "region_name"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2008",
+        "2025"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "open_dump_count": 167,
+      "controlled_dump_count": 166,
+      "illegal_dumpsite_count": 215,
+      "mrf_count": 22,
+      "sanitary_landfill_count": 25
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "subnational_land_classification_2021",
+    "file": "data/PSA/Environment/Region_Land_Waste/subnational_land_classification_2021.parquet",
+    "format": "parquet",
+    "bytes": 17622,
+    "sha256": "1f13f77db1fca01197889a1fa09b856180eb14abe159790a435deb4c4709f125",
+    "records": 91,
+    "columns": {
+      "region": "str",
+      "geo_name": "str",
+      "geo_level": "str",
+      "is_national_total": "Int64",
+      "is_regional_total": "Int64",
+      "fiscal_year": "Int64",
+      "total_land_area_ha": "Int64",
+      "alienable_disposable_ha": "Int64",
+      "forestland_total_ha": "Int64",
+      "forestland_unclassified_ha": "Int64",
+      "forestland_classified_ha": "Int64",
+      "forestland_reserves_ha": "Int64",
+      "forestland_timberland_ha": "Int64",
+      "forestland_national_parks_ha": "Int64",
+      "forestland_military_naval_ha": "Int64",
+      "forestland_civil_res_ha": "Int64",
+      "forestland_fishpond_ha": "Int64"
+    },
+    "geographic_columns": [
+      "region",
+      "geo_name",
+      "is_regional_total"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2021",
+        "2021"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "total_land_area_ha": "hectares",
+      "alienable_disposable_ha": "hectares",
+      "forestland_total_ha": "hectares",
+      "forestland_unclassified_ha": "hectares",
+      "forestland_classified_ha": "hectares",
+      "forestland_reserves_ha": "hectares",
+      "forestland_timberland_ha": "hectares",
+      "forestland_national_parks_ha": "hectares",
+      "forestland_military_naval_ha": "hectares",
+      "forestland_civil_res_ha": "hectares",
+      "forestland_fishpond_ha": "hectares"
+    },
+    "missing_by_column": {
+      "forestland_unclassified_ha": 34,
+      "forestland_reserves_ha": 10,
+      "forestland_national_parks_ha": 29,
+      "forestland_military_naval_ha": 62,
+      "forestland_civil_res_ha": 55,
+      "forestland_fishpond_ha": 35
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "laguna_lake_water_quality_2014_2025",
+    "file": "data/PSA/Environment/Station_Air_Water_Quality/laguna_lake_water_quality_2014_2025.parquet",
+    "format": "parquet",
+    "bytes": 9769,
+    "sha256": "06ba214ab0300ccd181f59d5b5dc73900a807b92c89d20350416248dac7966fd",
+    "records": 1464,
+    "columns": {
+      "water_body_group": "str",
+      "station_name": "str",
+      "substance": "str",
+      "fiscal_year": "Int64",
+      "concentration_value": "float64",
+      "footnote_flag": "object"
+    },
+    "geographic_columns": [],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2014",
+        "2025"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "concentration_value": 339,
+      "footnote_flag": 1464
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "station_air_pollutants_2010_2024",
+    "file": "data/PSA/Environment/Station_Air_Water_Quality/station_air_pollutants_2010_2024.parquet",
+    "format": "parquet",
+    "bytes": 8154,
+    "sha256": "fbcd10bd7bab47865248d50ef3134c4d50ec08f1c1c47d71143968c17df672dc",
+    "records": 1200,
+    "columns": {
+      "region": "str",
+      "station_name": "str",
+      "pollutant": "str",
+      "pollutant_code": "str",
+      "unit": "str",
+      "fiscal_year": "Int64",
+      "concentration_value": "float64",
+      "footnote_flag": "str"
+    },
+    "geographic_columns": [
+      "region"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2010",
+        "2024"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "concentration_value": 892,
+      "footnote_flag": 1156
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "national_health_finance_2016_2023",
+    "file": "data/PSA/Health/Health_Finance/national_health_finance_2016_2023.parquet",
+    "format": "parquet",
+    "bytes": 47553,
+    "sha256": "94a12606de0129b651d49e0d1cd87a326f931343ff0664eac384abd3248bfb4e",
+    "records": 8,
+    "columns": {
+      "region": "str",
+      "region_name": "str",
+      "fiscal_year": "Int64",
+      "che_pct_gdp": "float64",
+      "che_php_bil": "float64",
+      "gdp_php_bil": "float64",
+      "the_pct_gdp": "float64",
+      "the_php_bil": "float64",
+      "per_capita_the_php": "float64",
+      "per_capita_the_growth_pct": "float64",
+      "t922_gov_health_pct_tot_gov": "float64",
+      "t922_lgu_pct_the": "float64",
+      "t922_lgu_spending_php_bil": "float64",
+      "t922_natl_gov_pct_the": "float64",
+      "t922_natl_gov_spending_php_bil": "float64",
+      "t922_oop_pct_the": "float64",
+      "t922_philhealth_pct_the": "float64",
+      "t922_the_pct_gdp": "float64",
+      "che_php_mil_total_che": "float64",
+      "che_php_mil_gen_gov": "float64",
+      "che_php_mil_central_gov": "float64",
+      "che_php_mil_doh": "float64",
+      "che_php_mil_other_central_ministries": "float64",
+      "che_php_mil_lgu": "float64",
+      "che_php_mil_social_security_agency": "float64",
+      "che_php_mil_social_health_insurance_agency": "float64",
+      "che_php_mil_other_social_security_agency": "float64",
+      "che_php_mil_insurance_corporations": "float64",
+      "che_php_mil_commercial_insurance_companies": "float64",
+      "che_php_mil_corporations": "float64",
+      "che_php_mil_health_management_and_provider_corporations": "float64",
+      "che_php_mil_households": "float64",
+      "che_growth_pct_total_che": "float64",
+      "che_growth_pct_gen_gov": "float64",
+      "che_growth_pct_central_gov": "float64",
+      "che_growth_pct_doh": "float64",
+      "che_growth_pct_other_central_ministries": "float64",
+      "che_growth_pct_lgu": "float64",
+      "che_growth_pct_social_security_agency": "float64",
+      "che_growth_pct_social_health_insurance_agency": "float64",
+      "che_growth_pct_other_social_security_agency": "float64",
+      "che_growth_pct_insurance_corporations": "float64",
+      "che_growth_pct_commercial_insurance_companies": "float64",
+      "che_growth_pct_corporations": "float64",
+      "che_growth_pct_health_management_and_provider_corporations": "float64",
+      "che_growth_pct_households": "float64",
+      "che_php_mil_rest_of_world": "float64",
+      "che_share_pct_total_che": "float64",
+      "che_share_pct_gen_gov": "float64",
+      "che_share_pct_central_gov": "float64",
+      "che_share_pct_doh": "float64",
+      "che_share_pct_other_central_ministries": "float64",
+      "che_share_pct_lgu": "float64",
+      "che_share_pct_social_security_agency": "float64",
+      "che_share_pct_social_health_insurance_agency": "float64",
+      "che_share_pct_other_social_security_agency": "float64",
+      "che_share_pct_insurance_corporations": "float64",
+      "che_share_pct_commercial_insurance_companies": "float64",
+      "che_share_pct_corporations": "float64",
+      "che_share_pct_health_management_and_provider_corporations": "float64",
+      "che_share_pct_households": "float64",
+      "che_share_pct_rest_of_world": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "region_name"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2016",
+        "2023"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "che_php_bil": "billion PHP",
+      "gdp_php_bil": "billion PHP",
+      "the_php_bil": "billion PHP",
+      "per_capita_the_php": "PHP",
+      "per_capita_the_growth_pct": "%",
+      "t922_lgu_spending_php_bil": "billion PHP",
+      "t922_natl_gov_spending_php_bil": "billion PHP"
+    },
+    "missing_by_column": {
+      "t922_gov_health_pct_tot_gov": 1,
+      "t922_lgu_pct_the": 1,
+      "t922_lgu_spending_php_bil": 1,
+      "t922_natl_gov_pct_the": 1,
+      "t922_natl_gov_spending_php_bil": 1,
+      "t922_oop_pct_the": 1,
+      "t922_philhealth_pct_the": 1,
+      "t922_the_pct_gdp": 1,
+      "che_growth_pct_total_che": 1,
+      "che_growth_pct_gen_gov": 1,
+      "che_growth_pct_central_gov": 1,
+      "che_growth_pct_doh": 1,
+      "che_growth_pct_other_central_ministries": 1,
+      "che_growth_pct_lgu": 1,
+      "che_growth_pct_social_security_agency": 1,
+      "che_growth_pct_social_health_insurance_agency": 1,
+      "che_growth_pct_other_social_security_agency": 1,
+      "che_growth_pct_insurance_corporations": 1,
+      "che_growth_pct_commercial_insurance_companies": 1,
+      "che_growth_pct_corporations": 1,
+      "che_growth_pct_health_management_and_provider_corporations": 1,
+      "che_growth_pct_households": 1,
+      "che_php_mil_rest_of_world": 7,
+      "che_share_pct_other_social_security_agency": 8,
+      "che_share_pct_rest_of_world": 8
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "national_causes_morbidity_mortality_2014_2023",
+    "file": "data/PSA/Health/Health_Outcome/national_causes_morbidity_mortality_2014_2023.parquet",
+    "format": "parquet",
+    "bytes": 12737,
+    "sha256": "f34de5b6d1c6892e1216dbe9476089ba81f097a6695b530e9d7ebfa533266843",
+    "records": 275,
+    "columns": {
+      "region": "str",
+      "region_name": "str",
+      "domain": "str",
+      "source_table": "str",
+      "fiscal_year": "Int64",
+      "source_rank": "Int64",
+      "cause_code": "str",
+      "cause_name": "str",
+      "cases_or_deaths_total": "Int64",
+      "deaths_male": "Int64",
+      "deaths_female": "Int64",
+      "rate_value": "float64",
+      "rate_unit": "str"
+    },
+    "geographic_columns": [
+      "region",
+      "region_name"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2014",
+        "2023"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "source_rank": 176,
+      "cases_or_deaths_total": 13,
+      "deaths_male": 245,
+      "deaths_female": 245,
+      "rate_value": 185
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "national_vital_events_1992_2023",
+    "file": "data/PSA/Health/Health_Outcome/national_vital_events_1992_2023.parquet",
+    "format": "parquet",
+    "bytes": 9310,
+    "sha256": "9925316eb77e1de364530de909c0dcf1e7edf52f8296f86139547e6de977fc04",
+    "records": 32,
+    "columns": {
+      "region": "str",
+      "region_name": "str",
+      "fiscal_year": "Int64",
+      "live_births": "Int64",
+      "deaths_total": "Int64",
+      "infant_deaths": "Int64",
+      "maternal_deaths": "Int64",
+      "fetal_deaths": "Int64",
+      "infant_mortality_rate_per_1k": "float64",
+      "maternal_mortality_ratio_per_100k": "float64",
+      "fetal_death_ratio_per_1k": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "region_name"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "1992",
+        "2023"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {},
+    "missing_by_column": {},
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "region_health_infra_2006_2024",
+    "file": "data/PSA/Health/Region_Health_Infra/region_health_infra_2006_2024.parquet",
+    "format": "parquet",
+    "bytes": 15725,
+    "sha256": "be56e52dd949441edc8f665c77b63c21ad4690625dfe1be72cf1e8d01a4a1792",
+    "records": 342,
+    "columns": {
+      "region": "str",
+      "region_name": "str",
+      "is_national_total": "Int64",
+      "fiscal_year": "Int64",
+      "bhs_count": "Int64",
+      "hosp_count_gov": "Int64",
+      "hosp_count_pvt": "Int64",
+      "hosp_count_total": "Int64",
+      "hosp_beds_gov": "Int64",
+      "hosp_beds_pvt": "Int64",
+      "hosp_beds_total": "Int64",
+      "beds_per_hospital": "float64",
+      "gov_bed_share": "float64",
+      "gov_hosp_share": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "region_name"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2006",
+        "2024"
+      ]
+    },
+    "temporal_class": "current housing/preparedness data",
+    "unit_note": "facilities and beds",
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "bhs_count": 28,
+      "hosp_count_gov": 252,
+      "hosp_count_pvt": 252,
+      "hosp_count_total": 252,
+      "hosp_beds_gov": 252,
+      "hosp_beds_pvt": 252,
+      "hosp_beds_total": 252,
+      "beds_per_hospital": 252,
+      "gov_bed_share": 252,
+      "gov_hosp_share": 252
+    },
+    "duplicate_rows": 0,
+    "known_limitations": "Not evacuation or rescue capacity. No NIR row",
+    "supports_indicators": [],
+    "relevance": "context or funding"
+  },
+  {
+    "name": "region_health_workers_2012_2023",
+    "file": "data/PSA/Health/Region_Health_Workers/region_health_workers_2012_2023.parquet",
+    "format": "parquet",
+    "bytes": 16465,
+    "sha256": "9571cb2c1af42042cda45174ac9bd9e652431c03a80cc40a0de6a31fd1646b6e",
+    "records": 216,
+    "columns": {
+      "region": "str",
+      "region_name": "str",
+      "is_national_total": "Int64",
+      "fiscal_year": "Int64",
+      "doctors_count": "Int64",
+      "dentists_count": "Int64",
+      "nurses_count": "Int64",
+      "midwives_count": "Int64",
+      "practitioners_total": "Int64",
+      "nurse_to_doctor_ratio": "float64",
+      "midwife_to_doctor_ratio": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "region_name"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2012",
+        "2023"
+      ]
+    },
+    "temporal_class": "current housing/preparedness data",
+    "unit_note": "persons",
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "nurse_to_doctor_ratio": 1,
+      "midwife_to_doctor_ratio": 1
+    },
+    "duplicate_rows": 0,
+    "known_limitations": "Public health staff only. Not emergency responders. No NIR row",
+    "supports_indicators": [],
+    "relevance": "context or funding"
+  },
+  {
+    "name": "region_vital_mortality_1992_2023",
+    "file": "data/PSA/Health/Region_Vital_Mortality/region_vital_mortality_1992_2023.parquet",
+    "format": "parquet",
+    "bytes": 23350,
+    "sha256": "cd55d28ef76005d3cb476b1426b4cfb9a34506c5fc11932420dc011bb3a5825a",
+    "records": 576,
+    "columns": {
+      "region": "str",
+      "region_name": "str",
+      "is_national_total": "Int64",
+      "fiscal_year": "Int64",
+      "deaths_total": "Int64",
+      "crude_death_rate": "float64",
+      "infant_deaths": "Int64",
+      "infant_share_of_deaths": "float64",
+      "implied_pop_thousands": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "region_name"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "1992",
+        "2023"
+      ]
+    },
+    "temporal_class": "historical socioeconomic data",
+    "unit_note": "persons",
+    "unit_by_column_suffix": {
+      "implied_pop_thousands": "thousands"
+    },
+    "missing_by_column": {
+      "deaths_total": 16,
+      "crude_death_rate": 20,
+      "infant_deaths": 14,
+      "infant_share_of_deaths": 16,
+      "implied_pop_thousands": 20
+    },
+    "duplicate_rows": 0,
+    "known_limitations": "implied_pop_thousands is back-calculated from rounded death rates. No NIR row",
+    "supports_indicators": [],
+    "relevance": "context or funding"
+  },
+  {
+    "name": "subnational_poverty_depth_severity_2018_2023",
+    "file": "data/PSA/Poverty/Poverty_Depth_Severity/subnational_poverty_depth_severity_2018_2023.parquet",
+    "format": "parquet",
+    "bytes": 24320,
+    "sha256": "22154f3dbcd233ee725f9377041163d4639e6ff9e4e92a02d807037c31b22187",
+    "records": 467,
+    "columns": {
+      "region": "str",
+      "region_name": "str",
+      "geo_name": "str",
+      "geo_level": "str",
+      "is_national_total": "Int64",
+      "is_regional_total": "Int64",
+      "fiscal_year": "Int64",
+      "income_gap_ci_high": "float64",
+      "income_gap_ci_low": "float64",
+      "income_gap_pct": "float64",
+      "income_gap_se": "float64",
+      "poverty_gap_ci_high": "float64",
+      "poverty_gap_ci_low": "float64",
+      "poverty_gap_pct": "float64",
+      "poverty_gap_se": "float64",
+      "severity_pov_ci_high": "float64",
+      "severity_pov_ci_low": "float64",
+      "severity_pov_pct": "float64",
+      "severity_pov_se": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "region_name",
+      "geo_name",
+      "is_regional_total"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2018",
+        "2023"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "income_gap_pct": "%",
+      "poverty_gap_pct": "%",
+      "severity_pov_pct": "%"
+    },
+    "missing_by_column": {
+      "income_gap_ci_high": 2,
+      "income_gap_ci_low": 2,
+      "income_gap_pct": 2,
+      "poverty_gap_ci_high": 3,
+      "poverty_gap_ci_low": 3,
+      "poverty_gap_pct": 3,
+      "poverty_gap_se": 2,
+      "severity_pov_ci_high": 35,
+      "severity_pov_ci_low": 35,
+      "severity_pov_pct": 35,
+      "severity_pov_se": 25
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "subnational_poverty_magnitudes_2018_2023",
+    "file": "data/PSA/Poverty/Poverty_Magnitudes/subnational_poverty_magnitudes_2018_2023.parquet",
+    "format": "parquet",
+    "bytes": 70617,
+    "sha256": "61d509aaca9f65e5c0dbb08a028cfbf964d3a747abdb75059cfad5e7a3eae9af",
+    "records": 469,
+    "columns": {
+      "region": "str",
+      "region_name": "str",
+      "geo_name": "str",
+      "geo_level": "str",
+      "is_national_total": "Int64",
+      "is_regional_total": "Int64",
+      "fiscal_year": "Int64",
+      "poor_fam_ci_high": "float64",
+      "poor_fam_ci_low": "float64",
+      "poor_fam_cv_pct": "float64",
+      "poor_fam_k": "float64",
+      "poor_fam_se": "float64",
+      "poor_pop_ci_high": "float64",
+      "poor_pop_ci_low": "float64",
+      "poor_pop_cv_pct": "float64",
+      "poor_pop_k": "float64",
+      "poor_pop_se": "float64",
+      "sub_poor_fam_ci_high": "float64",
+      "sub_poor_fam_ci_low": "float64",
+      "sub_poor_fam_cv_pct": "float64",
+      "sub_poor_fam_k": "float64",
+      "sub_poor_fam_se": "float64",
+      "sub_poor_pop_ci_high": "float64",
+      "sub_poor_pop_ci_low": "float64",
+      "sub_poor_pop_cv_pct": "float64",
+      "sub_poor_pop_k": "float64",
+      "sub_poor_pop_se": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "region_name",
+      "geo_name",
+      "is_regional_total"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2018",
+        "2023"
+      ]
+    },
+    "temporal_class": "historical socioeconomic data",
+    "unit_note": "thousands",
+    "unit_by_column_suffix": {
+      "poor_fam_cv_pct": "%",
+      "poor_fam_k": "thousands",
+      "poor_pop_cv_pct": "%",
+      "poor_pop_k": "thousands",
+      "sub_poor_fam_cv_pct": "%",
+      "sub_poor_fam_k": "thousands",
+      "sub_poor_pop_cv_pct": "%",
+      "sub_poor_pop_k": "thousands"
+    },
+    "missing_by_column": {
+      "region_name": 4,
+      "geo_name": 4,
+      "geo_level": 4,
+      "is_national_total": 4,
+      "is_regional_total": 4,
+      "poor_fam_ci_high": 4,
+      "poor_fam_ci_low": 4,
+      "poor_fam_cv_pct": 4,
+      "poor_fam_k": 4,
+      "poor_fam_se": 4,
+      "poor_pop_ci_high": 4,
+      "poor_pop_ci_low": 4,
+      "poor_pop_cv_pct": 4,
+      "poor_pop_k": 4,
+      "poor_pop_se": 6,
+      "sub_poor_fam_ci_high": 36,
+      "sub_poor_fam_ci_low": 36,
+      "sub_poor_fam_cv_pct": 36,
+      "sub_poor_fam_k": 36,
+      "sub_poor_fam_se": 36,
+      "sub_poor_pop_ci_high": 36,
+      "sub_poor_pop_ci_low": 36,
+      "sub_poor_pop_cv_pct": 36,
+      "sub_poor_pop_k": 36,
+      "sub_poor_pop_se": 36
+    },
+    "duplicate_rows": 1,
+    "known_limitations": "With incidence, implies family and population totals (approximate)",
+    "supports_indicators": [],
+    "relevance": "context or funding"
+  },
+  {
+    "name": "subnational_poverty_incidence_2018_2023",
+    "file": "data/PSA/Poverty/Poverty_Thresholds_Incidence/subnational_poverty_incidence_2018_2023.parquet",
+    "format": "parquet",
+    "bytes": 26683,
+    "sha256": "fefdad0cd06b43a77a882f3f5818d7d709550e1938cfcfbc83165f8d966f6c40",
+    "records": 470,
+    "columns": {
+      "region": "str",
+      "region_name": "str",
+      "geo_name": "str",
+      "geo_level": "str",
+      "is_national_total": "Int64",
+      "is_regional_total": "Int64",
+      "fiscal_year": "Int64",
+      "fam_pov_ci_high": "float64",
+      "fam_pov_ci_low": "float64",
+      "fam_pov_cv_pct": "float64",
+      "fam_pov_pct": "float64",
+      "fam_pov_se": "float64",
+      "poverty_threshold_php": "Int64",
+      "pop_pov_ci_high": "float64",
+      "pop_pov_ci_low": "float64",
+      "pop_pov_cv_pct": "float64",
+      "pop_pov_pct": "float64",
+      "pop_pov_se": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "region_name",
+      "geo_name",
+      "is_regional_total"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2018",
+        "2023"
+      ]
+    },
+    "temporal_class": "historical socioeconomic data",
+    "unit_note": "%",
+    "unit_by_column_suffix": {
+      "fam_pov_cv_pct": "%",
+      "fam_pov_pct": "%",
+      "poverty_threshold_php": "PHP",
+      "pop_pov_cv_pct": "%",
+      "pop_pov_pct": "%"
+    },
+    "missing_by_column": {
+      "region_name": 3,
+      "geo_name": 3,
+      "geo_level": 3,
+      "is_national_total": 3,
+      "is_regional_total": 3,
+      "fam_pov_ci_high": 5,
+      "fam_pov_ci_low": 5,
+      "fam_pov_cv_pct": 5,
+      "fam_pov_pct": 5,
+      "fam_pov_se": 5,
+      "poverty_threshold_php": 3,
+      "pop_pov_ci_high": 5,
+      "pop_pov_ci_low": 5,
+      "pop_pov_cv_pct": 5,
+      "pop_pov_pct": 5,
+      "pop_pov_se": 5
+    },
+    "duplicate_rows": 0,
+    "known_limitations": "Regional population incidence is rounded to whole numbers",
+    "supports_indicators": [
+      "C1"
+    ],
+    "relevance": "indicator source"
+  },
+  {
+    "name": "macro_island_poverty_2018_2023",
+    "file": "data/PSA/Poverty/Poverty_Typology_UrbanRural_Macro/macro_island_poverty_2018_2023.parquet",
+    "format": "parquet",
+    "bytes": 5959,
+    "sha256": "6103d871c78f4d4ac623a6ddc38a2f1d38ed75357ae197fe3d9cb61aa5951fff",
+    "records": 18,
+    "columns": {
+      "island_group": "str",
+      "is_national_total": "Int64",
+      "is_luzon_subdivision": "Int64",
+      "fiscal_year": "Int64",
+      "fam_pov_pct": "float64",
+      "pop_pov_pct": "float64",
+      "fam_sub_pct": "float64",
+      "pop_sub_pct": "float64"
+    },
+    "geographic_columns": [
+      "island_group"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2018",
+        "2023"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "fam_pov_pct": "%",
+      "pop_pov_pct": "%",
+      "fam_sub_pct": "%",
+      "pop_sub_pct": "%"
+    },
+    "missing_by_column": {},
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "prov_poverty_typology_urban_rural_2018_2023",
+    "file": "data/PSA/Poverty/Poverty_Typology_UrbanRural_Macro/prov_poverty_typology_urban_rural_2018_2023.parquet",
+    "format": "parquet",
+    "bytes": 24967,
+    "sha256": "6a26bafb7afc1f4f3d5844e14c93550a95963f3cbbcec9e32369e66486e229e7",
+    "records": 320,
+    "columns": {
+      "region": "str",
+      "region_name": "str",
+      "geo_name": "str",
+      "geo_level": "str",
+      "is_national_total": "Int64",
+      "is_regional_total": "Int64",
+      "fiscal_year": "Int64",
+      "food_threshold_rural_php": "Int64",
+      "food_threshold_urban_php": "Int64",
+      "poverty_threshold_rural_php": "Int64",
+      "poverty_threshold_urban_php": "Int64",
+      "cluster_fam_pov_ci_high": "float64",
+      "cluster_fam_pov_ci_low": "float64",
+      "cluster_fam_pov_pct": "float64",
+      "poverty_cluster_group": "Int64",
+      "cv_2023_reliability_bracket": "str",
+      "fam_pov_cv_table9_pct": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "region_name",
+      "geo_name",
+      "is_regional_total"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2018",
+        "2023"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "food_threshold_rural_php": "PHP",
+      "food_threshold_urban_php": "PHP",
+      "poverty_threshold_rural_php": "PHP",
+      "poverty_threshold_urban_php": "PHP",
+      "cluster_fam_pov_pct": "%",
+      "fam_pov_cv_table9_pct": "%"
+    },
+    "missing_by_column": {
+      "region": 3,
+      "region_name": 3,
+      "food_threshold_rural_php": 18,
+      "food_threshold_urban_php": 3,
+      "poverty_threshold_rural_php": 18,
+      "poverty_threshold_urban_php": 3,
+      "cluster_fam_pov_ci_high": 57,
+      "cluster_fam_pov_ci_low": 57,
+      "cluster_fam_pov_pct": 57,
+      "poverty_cluster_group": 57,
+      "cv_2023_reliability_bracket": 60,
+      "fam_pov_cv_table9_pct": 57
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "subnational_subsistence_incidence_2018_2023",
+    "file": "data/PSA/Poverty/Subsistence_Food_Poverty/subnational_subsistence_incidence_2018_2023.parquet",
+    "format": "parquet",
+    "bytes": 26931,
+    "sha256": "0973a97e101f08b8e605a10c556ff076077b2c005b2414d82bb4b28c7243400b",
+    "records": 467,
+    "columns": {
+      "region": "str",
+      "region_name": "str",
+      "geo_name": "str",
+      "geo_level": "str",
+      "is_national_total": "Int64",
+      "is_regional_total": "Int64",
+      "fiscal_year": "Int64",
+      "fam_sub_ci_high": "float64",
+      "fam_sub_ci_low": "float64",
+      "fam_sub_cv_pct": "float64",
+      "fam_sub_pct": "float64",
+      "fam_sub_se": "float64",
+      "food_threshold_php": "Int64",
+      "pop_sub_ci_high": "float64",
+      "pop_sub_ci_low": "float64",
+      "pop_sub_cv_pct": "float64",
+      "pop_sub_pct": "float64",
+      "pop_sub_se": "float64"
+    },
+    "geographic_columns": [
+      "region",
+      "region_name",
+      "geo_name",
+      "is_regional_total"
+    ],
+    "time_columns": [
+      "fiscal_year"
+    ],
+    "coverage": {
+      "fiscal_year": [
+        "2018",
+        "2023"
+      ]
+    },
+    "temporal_class": null,
+    "unit_note": null,
+    "unit_by_column_suffix": {
+      "fam_sub_cv_pct": "%",
+      "fam_sub_pct": "%",
+      "food_threshold_php": "PHP",
+      "pop_sub_cv_pct": "%",
+      "pop_sub_pct": "%"
+    },
+    "missing_by_column": {
+      "fam_sub_ci_high": 34,
+      "fam_sub_ci_low": 34,
+      "fam_sub_cv_pct": 25,
+      "fam_sub_pct": 34,
+      "fam_sub_se": 30,
+      "pop_sub_ci_high": 34,
+      "pop_sub_ci_low": 34,
+      "pop_sub_cv_pct": 34,
+      "pop_sub_pct": 34,
+      "pop_sub_se": 34
+    },
+    "duplicate_rows": 0,
+    "known_limitations": null,
+    "supports_indicators": [],
+    "relevance": "not relevant to this model"
+  },
+  {
+    "name": "base_inc_data",
+    "file": "data/raw/redcross510/doi-10.17026-ss-ltzmw8/base_inc_data.csv",
+    "format": "csv",
+    "bytes": 11616220,
+    "sha256": "1f85ecc87bf41818ec3764f089e1c0a9273ade0e949971c878069171b3c3e64f",
+    "records": 25843,
+    "columns": {
+      "Mun_Code": "str",
+      "typhoon": "str",
+      "HAZ_rainfall_Total": "float64",
+      "HAZ_rainfall_max_6h": "float64",
+      "HAZ_rainfall_max_24h": "float64",
+      "HAZ_v_max": "float64",
+      "HAZ_dis_track_min": "float64",
+      "GEN_landslide_per": "float64",
+      "GEN_stormsurge_per": "float64",
+      "GEN_Bu_p_inSSA": "float64",
+      "GEN_Bu_p_LS": "float64",
+      "GEN_Red_per_LSbldg": "float64",
+      "GEN_Or_per_LSblg": "float64",
+      "GEN_Yel_per_LSSAb": "float64",
+      "GEN_RED_per_SSAbldg": "float64",
+      "GEN_OR_per_SSAbldg": "float64",
+      "GEN_Yellow_per_LSbl": "float64",
+      "TOP_mean_slope": "float64",
+      "TOP_mean_elevation_m": "float64",
+      "TOP_ruggedness_stdev": "float64",
+      "TOP_mean_ruggedness": "float64",
+      "TOP_slope_stdev": "float64",
+      "VUL_poverty_perc": "float64",
+      "GEN_with_coast": "float64",
+      "GEN_coast_length": "float64",
+      "VUL_Housing_Units": "float64",
+      "VUL_StrongRoof_StrongWall": "float64",
+      "VUL_StrongRoof_LightWall": "float64",
+      "VUL_StrongRoof_SalvageWall": "float64",
+      "VUL_LightRoof_StrongWall": "float64",
+      "VUL_LightRoof_LightWall": "float64",
+      "VUL_LightRoof_SalvageWall": "float64",
+      "VUL_SalvagedRoof_StrongWall": "float64",
+      "VUL_SalvagedRoof_LightWall": "float64",
+      "VUL_SalvagedRoof_SalvageWall": "float64",
+      "VUL_vulnerable_groups": "float64",
+      "VUL_pantawid_pamilya_beneficiary": "float64",
+      "DAM_perc_dmg": "float64",
+      "Mun_Code_2": "int64",
+      "Unnamed: 0": "float64",
+      "Municipality": "str",
+      "10 Digit Code": "float64",
+      "Correspondence Code": "float64",
+      "Income Class": "str",
+      "Population(2020 Census)": "float64"
+    },
+    "geographic_columns": [
+      "Mun_Code",
+      "Mun_Code_2",
+      "Municipality"
+    ],
+    "time_columns": [],
+    "coverage": {
+      "typhoon": [
+        "2006",
+        "2020"
+      ]
+    },
+    "temporal_class": "historical event data",
+    "unit_note": "rainfall in mm (unit not stated in README), % of housing units",
+    "unit_by_column_suffix": {},
+    "missing_by_column": {
+      "DAM_perc_dmg": 21302,
+      "Unnamed: 0": 2635,
+      "Municipality": 2635,
+      "10 Digit Code": 2635,
+      "Correspondence Code": 2635,
+      "Income Class": 2635,
+      "Population(2020 Census)": 2635
+    },
+    "duplicate_rows": 213,
+    "known_limitations": "39 selected storms, 2006-2020. README has no data dictionary. Not tracked in git",
+    "supports_indicators": [
+      "A3",
+      "B1",
+      "B2",
+      "B3",
+      "C2",
+      "C3"
+    ],
+    "relevance": "indicator source"
+  }
+]

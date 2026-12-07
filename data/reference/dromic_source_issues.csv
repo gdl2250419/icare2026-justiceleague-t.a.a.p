@@ -1,0 +1,3 @@
+report_id,table,match,reviewed_on,note
+2020_quinta,outside,!= GRAND TOTAL,2026-12-07,"Printed table has no Region X row but its GRAND TOTAL is higher than the listed regions by 525 families / 2,399 persons, which equals Region X's printed affected count. Printed regional rows are used as is, so displaced figures for Region X may be understated."
+2021_maring,aid,Ilocos Sur sources,2026-12-07,"Salcedo (Baugen) is printed with DSWD 242,000 + LGU 194,500 but a total of 403,000, so the Ilocos Sur and Region I totals are PHP 33,500 below the sum of their sources. Printed figures are used as is."

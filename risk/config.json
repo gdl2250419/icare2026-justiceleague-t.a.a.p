@@ -1,0 +1,47 @@
+{
+  "model_name": "Philippine Regional Typhoon Risk and Priority Assessment",
+  "model_version": "3.0.0",
+  "config_version": "3.0.0",
+  "schema_version": "1.0.0",
+  "assessment_period": ["2006-01-01", "2025-12-31"],
+  "coverage_threshold_pct": 75,
+  "min_regions_for_ranking": 10,
+  "require_all_factors_for_definitive": true,
+  "thresholds": {"High Priority": 70, "Moderate Priority": 40, "Lower Priority": 0},
+  "normalization": "percentile_rank",
+  "exposure_radius_km": 50,
+  "rain_storms_averaged": 3,
+  "funding": {"low_share": [1, 3], "min_regions": 9, "outlier_ratio": 50},
+  "factors": {
+    "A": {"name": "Typhoon hazard", "weight": 30},
+    "B": {"name": "Population exposure", "weight": 25},
+    "C": {"name": "Socioeconomic vulnerability", "weight": 20},
+    "D": {"name": "Past housing damage", "weight": 15}
+  },
+  "indicators": {
+    "A1": {"factor": "A", "weight": 20, "name": "Storm frequency", "unit": "storms within 100 km, 2006-2025", "higher_is_riskier": true,
+           "reference_period": "2006-2025", "source": "data/clean/storm_region_event.parquet"},
+    "A2": {"factor": "A", "weight": 30, "name": "Strongest storm", "unit": "knots, 10-minute wind at the storm centre", "higher_is_riskier": true,
+           "reference_period": "2006-2025", "source": "data/clean/storm_region_event.parquet"},
+    "A3": {"factor": "A", "weight": 25, "name": "Extreme storm rainfall", "unit": "mm in 24 hours", "higher_is_riskier": true,
+           "reference_period": "39 selected storms, 2006-2020", "source": "data/clean/redcross510_storm_municipality.parquet"},
+    "A4": {"factor": "A", "weight": 25, "name": "Storm surge zone", "unit": "% of mapped land", "higher_is_riskier": true,
+           "reference_period": "Scenario map (Storm Surge Advisory 4)", "source": "data/clean/hazard_region.parquet"},
+    "B1": {"factor": "B", "weight": 100, "name": "Families near typhoon centres", "unit": "families per average year", "higher_is_riskier": true,
+           "reference_period": "Storms 2006-2025, families 2023", "source": "data/clean/storm_tracks_par.geoparquet"},
+    "C1": {"factor": "C", "weight": 50, "name": "Poverty incidence", "unit": "% of families", "higher_is_riskier": true,
+           "reference_period": "2023", "source": "data/clean/poverty_region_year.parquet"},
+    "C2": {"factor": "C", "weight": 50, "name": "Weak housing", "unit": "% of housing units with a light or salvaged roof or wall", "higher_is_riskier": true,
+           "reference_period": "Census year not stated in source", "source": "data/clean/redcross510_municipality.parquet"},
+    "D1": {"factor": "D", "weight": 100, "name": "Houses destroyed by storms", "unit": "per 1,000 housing units", "higher_is_riskier": true,
+           "reference_period": "2006-2024 (selected storms)", "source": "data/clean/redcross510_storm_municipality.parquet"}
+  },
+  "removed_from_spec_2_0": {
+    "Factor E (preparedness deficiency)": "No data on evacuation capacity, responders, early warning or non-budget resources",
+    "B2 percentage of population exposed": "Nearly repeats storm frequency (rank correlation about 0.9)",
+    "B3 exposed households": "Merged with B1, which now counts families",
+    "C3 vulnerable household concentration": "Only a cash transfer share is available, and it repeats poverty",
+    "Original D1 affected population": "Only 11 storms from 2020-2024, without Odette, Egay or Kristine",
+    "Original D3 infrastructure damage and D4 losses": "No data"
+  }
+}

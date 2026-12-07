@@ -1,0 +1,143 @@
+/*
+ * Liquid Glass material, adapted for the web from Apple's design language (iOS 26 / macOS 26):
+ * developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass
+ *
+ * What is carried over, and how:
+ * - Translucency with lensing: a light tint over a short blur with boosted saturation and
+ *   brightness, so whatever passes underneath stays recognisable (glass, not frosted plastic).
+ * - Specular edges: a bright rim, strongest at the top-left where the light comes from, drawn as a
+ *   1 px masked border; plus a soft inner glow along the top and a faint inner shadow at the bottom
+ *   to give the pane thickness.
+ * - Dynamic light: a highlight follows the pointer across glass surfaces (src/liquidGlass.ts), so
+ *   the material responds to interaction.
+ * - Fluid response: controls press in and spring back (an overshooting ease), instead of snapping.
+ * - Concentric shapes: larger, rounder corners; anything nested inside a card takes the card's
+ *   radius minus the padding between them.
+ * - Two variants: "regular" (more opaque) for cards that hold text and numbers, and "clear" (more
+ *   see-through) for the floating navigation layer, which is where Apple puts glass first.
+ * - No glass on glass: controls inside a card are flat tints, not a second layer of glass.
+ * - Accessibility: Reduce Transparency makes every pane opaque, Increase Contrast adds solid
+ *   borders and drops the highlights, Reduce Motion stops the light and the springs.
+ *
+ * What is not carried over: true refraction (bending of what is behind the edge) needs per-shape
+ * displacement maps that browsers only partly support, and it would not show over the plain canvas.
+ */
+
+:root {
+  --lg-radius: 28px;                                     /* rounder than before, as in iOS 26 */
+  --lg-regular: rgba(255, 255, 255, 0.5);               /* cards: text sits on it, so more body */
+  --lg-clear: rgba(255, 255, 255, 0.3);                 /* floating nav: content shows through */
+  --lg-control: rgba(255, 255, 255, 0.62);              /* controls inside a card (flat, no blur) */
+  --lg-filter: blur(14px) saturate(1.9) brightness(1.04);
+  /* rim light: bright at the top-left, fading, catching again at the bottom-right */
+  --lg-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.35) 22%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.3) 78%, rgba(255, 255, 255, 0.85) 100%);
+  --lg-depth:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),          /* top lip */
+    inset 0 14px 28px -18px rgba(255, 255, 255, 0.75), /* glow under the lip */
+    inset 0 -1px 1px rgba(16, 24, 40, 0.06),           /* bottom edge: thickness */
+    inset 0 -16px 28px -22px rgba(16, 24, 40, 0.08);
+  --lg-lift: 0 1px 2px rgba(16, 24, 40, 0.05), 0 14px 34px -18px rgba(16, 24, 40, 0.28);
+  --lg-spring: cubic-bezier(0.34, 1.56, 0.64, 1);       /* slight overshoot, like a liquid settling */
+  --radius-lg: var(--lg-radius);
+}
+
+/* ---------- the material ---------- */
+.card, .note, .state, .nav {
+  position: relative; isolation: isolate;
+  background: var(--lg-regular);
+  -webkit-backdrop-filter: var(--lg-filter); backdrop-filter: var(--lg-filter);
+  border: 0;
+  box-shadow: var(--lg-depth), var(--lg-lift);
+}
+.nav { background: var(--lg-clear); }
+
+/* specular rim: a 1 px ring cut out of the rim gradient */
+.card::after, .note::after, .state::after, .nav::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 1;
+  background: var(--lg-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* dynamic light: follows the pointer (coordinates set by src/liquidGlass.ts), fades out when it leaves */
+.card::before, .note::before, .state::before, .nav::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: radial-gradient(240px circle at var(--lg-x, 50%) var(--lg-y, 0%), rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%);
+  opacity: var(--lg-light, 0);
+  transition: opacity 0.4s ease;
+}
+
+/* tinted glass: the priority class cards keep their colour, as a tint inside the same material */
+.kpi--solid {
+  background: color-mix(in srgb, var(--tone) 72%, transparent);
+  box-shadow: var(--lg-depth), 0 1px 2px rgba(16, 24, 40, 0.06), 0 18px 36px -22px color-mix(in srgb, var(--tone) 80%, #000);
+}
+.kpi--solid::before { background: radial-gradient(220px circle at var(--lg-x, 50%) var(--lg-y, 0%), rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 70%); }
+
+/* the takeaway keeps its own colour and grain; it gets the rim and depth so it is the same material */
+.takeaway { box-shadow: var(--lg-depth), 0 24px 48px -24px rgba(0, 49, 124, 0.7); border-radius: var(--lg-radius); }
+.takeaway::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: var(--lg-rim); opacity: 0.7;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* ---------- no glass on glass: controls inside a pane are flat tints ---------- */
+.card .btn:not(.btn--primary):not(.btn--ghost), .card select, .card input[type='search'], .note .btn:not(.btn--primary):not(.btn--ghost) {
+  background: var(--lg-control); border-color: rgba(16, 24, 40, 0.1);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.card .seg { background: rgba(16, 24, 40, 0.05); }
+
+/* concentric corners: nested surfaces take the outer radius minus the gap between them */
+.card .note, .card .state, .card .skeleton { border-radius: calc(var(--lg-radius) - var(--s5)); }
+.card .state { min-height: 160px; }
+
+/* ---------- fluid response: press in, spring back ---------- */
+.btn, .nav a, .seg button {
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.45s var(--lg-spring);
+}
+.btn:active, .nav a:active, .seg button:active { transform: scale(0.95); transition-duration: 0.1s; }
+/* the free-standing buttons (header Map, outside cards) are glass too */
+.app-header .btn:not(.btn--primary) { background: var(--lg-clear); -webkit-backdrop-filter: var(--lg-filter); backdrop-filter: var(--lg-filter); box-shadow: var(--lg-depth), var(--lg-lift); border: 0; }
+
+/* ---------- scroll edge effect: content fades and blurs under the floating header ---------- */
+.app-header { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; isolation: isolate; }
+.app-header::before {
+  content: ''; position: absolute; inset: 0 0 -28px 0; z-index: -1; pointer-events: none;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+
+/* ---------- accessibility: the system settings win ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --lg-regular: #fff; --lg-clear: #fff; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --lg-regular: #fff; --lg-clear: #fff; --lg-control: #fff; }
+  .card, .note, .state, .nav, .app-header::before, .app-header .btn { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .app-header::before { background: var(--bg); }
+  .kpi--solid { background: var(--tone); }
+}
+@media (prefers-contrast: more) {
+  :root { --lg-regular: #fff; --lg-clear: #fff; --lg-control: #fff; }
+  .card, .note, .state, .nav { outline: 1px solid #525a6a; outline-offset: -1px; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .card::after, .note::after, .state::after, .nav::after, .takeaway::after,
+  .card::before, .note::before, .state::before, .nav::before { display: none; }
+  .kpi--solid { background: var(--tone); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card::before, .note::before, .state::before, .nav::before { display: none; }
+  .btn:active, .nav a:active, .seg button:active { transform: none; }
+}
+
+/* print: plain panes */
+@media print {
+  .card::after, .note::after, .state::after, .nav::after, .takeaway::after,
+  .card::before, .note::before, .state::before, .nav::before, .app-header::before { display: none; }
+  .card, .note, .state { box-shadow: none; outline: 1px solid #ccd; }
+}
