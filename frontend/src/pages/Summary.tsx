@@ -1,10 +1,17 @@
 /**
- * Executive summary: one screen, and one landscape A4 page when printed.
+ * Executive summary as a decision brief: one screen, and one landscape A4 page when printed.
+ * It opens with the decisions requested of a council (from the backend's decision guidance,
+ * risk/decision.py): what to approve, where, who leads, and how sure the ranking is, with a
+ * prepared-for line, a review date and approve / revise boxes to mark on paper. The ranking and map
+ * follow as the evidence.
  * Every sentence and number is read from the backend (priority, funding, methodology, validation):
  * the class counts, the ranked list, the High-Priority-and-low-funded flag, and the limitations.
  * "Export PDF" uses the browser's print-to-PDF, so it works offline and adds no dependency.
  */
-import { combine, useResource } from '../api/client';
+import { combine, useDecision, useResource } from '../api/client';
+import { useState } from 'react';
+import type { Guide } from '../api/decision';
+import { AgencyTags, ConfidenceTag } from '../components/decision';
 import { CLASS_ORDER, CLASS_STYLE, fmtDate, fmtPhp, fmtScore, useModel } from '../api/model';
 import { RegionMap } from '../components/RegionMap';
 import { BackendState, ClassBadge } from '../components/ui';
@@ -16,15 +23,16 @@ export default function Summary() {
   const m = useModel();
   const v = useResource('/api/validation');
   const geo = useResource('/api/regions');
-  const state = combine({ ...m, stale: m.stale }, v, geo);
+  const d = useDecision();
+  const state = combine({ ...m, stale: m.stale }, v, geo, d);
   return (
     <BackendState {...state} onRetry={state.retry} height={600}>
-      {() => <Sheet m={m} v={v.data!.data} geo={geo.data!} />}
+      {() => <Sheet m={m} v={v.data!.data} geo={geo.data!} g={d.data!} />}
     </BackendState>
   );
 }
 
-function Sheet({ m, v, geo }: { m: ReturnType<typeof useModel>; v: ValidationReportResponse['data']; geo: RegionsResponse }) {
+function Sheet({ m, v, geo, g }: { m: ReturnType<typeof useModel>; v: ValidationReportResponse['data']; geo: RegionsResponse; g: Guide }) {
   const counts = CLASS_ORDER.map((c) => [c, m.regions.filter((r) => r.priority.priority_classification === c)] as const).filter(([, l]) => l.length);
   const lastYear = Math.max(...m.regions.flatMap((r) => r.funding.map((f) => f.fiscal_year)));
   const latest = (psgc: string) => m.regions.find((r) => r.psgc === psgc)?.funding.find((f) => f.fiscal_year === lastYear);
@@ -34,7 +42,7 @@ function Sheet({ m, v, geo }: { m: ReturnType<typeof useModel>; v: ValidationRep
     <div className="summary-sheet" style={{ display: 'grid', gap: 'var(--s4)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', gap: 16, flexWrap: 'wrap' }}>
         <div>
-          <span className="eyebrow">Executive summary · model {m.header?.model} · computed {fmtDate(m.header?.at)}</span>
+          <span className="eyebrow">Decision brief · model {m.header?.model} · computed {fmtDate(m.header?.at)}</span>
           <h1 style={{ marginTop: 6 }}>{m.methodology?.model_name}</h1>
         </div>
         <button className="btn btn--primary no-print" onClick={() => window.print()}>Export as PDF</button>
@@ -48,6 +56,8 @@ function Sheet({ m, v, geo }: { m: ReturnType<typeof useModel>; v: ValidationRep
         </p>
         <div className="takeaway__meta">{counts.map(([c, l]) => <span key={c}><ClassBadge value={c} short /> {l.length}</span>)}</div>
       </section>
+
+      <Decisions g={g} />
 
       {/* Ranking and map side by side on wide screens, top-aligned so neither card stretches to the
           other's height. On narrow screens the map becomes a compact overview with its key beside it,
@@ -108,5 +118,57 @@ function Sheet({ m, v, geo }: { m: ReturnType<typeof useModel>; v: ValidationRep
         <ul className="small" style={{ columns: 2, margin: 0 }}>{v.limitations.map((l) => <li key={l}>{l}</li>)}</ul>
       </section>
     </div>
+  );
+}
+
+/**
+ * The decisions requested of a council, in the order a briefing would put them: where to act first,
+ * what to do there and who leads, where to keep watch, and where money lags risk. Each row ends with
+ * approve / revise boxes for the printed copy (the screen keeps nothing).
+ */
+function Decisions({ g }: { g: Guide }) {
+  const [audience, setAudience] = useState('Regional DRRM council');
+  const [review, setReview] = useState('');
+  const first = g.regions.filter((r) => r.tier.id === 'act-first');
+  const watch = g.regions.filter((r) => r.vulnerability_watch);
+  const gaps = g.regions.filter((r) => r.funding.gap_flag);
+  // the largest rank shift of the act-first regions across the tested model versions
+  const shifts = first.map((r) => r.confidence.largest_rank_shift).filter((x): x is number => x != null);
+  const shift = shifts.length ? Math.max(...shifts) : null;
+  const rows: { what: React.ReactNode; where: string; lead: string[]; why: React.ReactNode }[] = [
+    { what: 'Pilot pre-disaster risk assessments and early action plans', where: first.map((r) => r.region_short).join(', '), lead: ['OCD', 'LGU'],
+      why: <>{shift != null ? `Rank moves at most ${shift} place${shift === 1 ? '' : 's'} across ${first[0]?.confidence.variants} tested versions of the model. ` : ''}{first.map((r) => <ConfidenceTag key={r.region_psgc} c={r.confidence} />)}</> },
+    ...first.flatMap((r) => r.actions.slice(0, 2).map((a) => ({ what: a.title, where: r.region_short, lead: a.agencies, why: <>{a.basis}; driver scores {a.driver_score?.toFixed(0) ?? '–'} of 100</> }))),
+    ...(watch.length ? [{ what: 'Keep anticipatory cash aid and shelter plans ready', where: watch.map((r) => r.region_short).join(', '), lead: ['DSWD', 'LGU'],
+      why: <>Lower priority overall, but vulnerability is among the highest of all regions</> }] : []),
+    ...(gaps.length ? [{ what: 'Draft early action plans funded from the LDRRMF', where: gaps.map((r) => r.region_short).join(', '), lead: ['LGU', 'DILG', 'BLGF'],
+      why: <>Funds per family in the lowest third, FY {gaps[0].funding.fiscal_year}, while priority is moderate or high</> }] : []),
+  ];
+  return (
+    <section className="card sum-decide" aria-labelledby="s-decide">
+      <div className="sum-head">
+        <h2 id="s-decide">Decisions requested</h2>
+        <span className="sum-decide__meta">
+          <label>For <input value={audience} onChange={(e) => setAudience(e.target.value)} aria-label="Prepared for" /></label>
+          <label>Review by <input type="date" value={review} onChange={(e) => setReview(e.target.value)} aria-label="Review date" /></label>
+        </span>
+      </div>
+      <table className="sum-decide__table">
+        <thead><tr><th className="num">#</th><th>Recommended action</th><th>Where</th><th>Lead</th><th>Why</th><th className="sum-decide__mark">Decision</th></tr></thead>
+        <tbody>
+          {rows.map((x, i) => (
+            <tr key={i}>
+              <td className="num muted">{i + 1}</td>
+              <td><strong>{x.what}</strong></td>
+              <td>{x.where}</td>
+              <td><AgencyTags ids={x.lead} guide={g} /></td>
+              <td className="small">{x.why}</td>
+              <td className="sum-decide__mark"><span aria-hidden="true">☐ Approve ☐ Revise</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="small muted" style={{ marginTop: 8 }}>{g.disclaimer}</p>
+    </section>
   );
 }

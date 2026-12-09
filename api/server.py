@@ -24,6 +24,7 @@ Endpoints (all GET, all JSON):
 | /api/simulation            | data/ui/simulation/index.json (HYPOTHETICAL storms)         |
 | /api/simulation/<scenario> | data/ui/simulation/<scenario>.json (risk/simulation.py)     |
 | /api/simulation/analogs    | data/ui/simulation/analogs.json (HISTORICAL past storms)    |
+| /api/decision              | data/ui/decision/guide.json (advisory guidance, risk/decision.py) |
 
 Settings (environment): ICARE_API_HOST (127.0.0.1), ICARE_API_PORT (8000), ICARE_CORS_ORIGIN (*),
 ICARE_OUTPUTS (model output folder; default from risk/config.json), ICARE_UI_DATA (default data/ui).
@@ -85,6 +86,8 @@ def resolve(path: str) -> Path | None:
         return ui_folder() / "simulation" / "analogs.json"
     if len(parts) == 3 and name == "simulation" and SCENARIO.match(parts[2]):
         return ui_folder() / "simulation" / f"{parts[2]}.json"
+    if len(parts) == 2 and name == "decision":
+        return ui_folder() / "decision" / "guide.json"
     return None
 
 

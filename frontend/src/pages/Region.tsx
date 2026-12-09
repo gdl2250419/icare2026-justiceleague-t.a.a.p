@@ -6,6 +6,8 @@
  * 2. Summary panel: score gauge, class, rank among all regions and how far that rank can move, in one
  *    card (Common Region), with a one-line plain reading first (Serial Position: the answer comes first).
  *    The selected region is the only saturated dot on the rank strip (Von Restorff).
+ * 2b. "What this region needs": the tier, drivers and recommended actions with lead agencies and
+ *    planning figures, from the backend's decision guidance (the "so what" right after the answer).
  * 3. "How the score is built": the backend's own formula drawn as one stacked bar, factor by factor,
  *    with each factor row doubling as the legend (fewer things to match up: Miller's Law).
  * 4. Indicators, grouped under their factor (Common Region), each as a dot on a 0–100 line with every
@@ -18,7 +20,9 @@
  * backend values across regions, labelled as such.
  */
 import { useMemo, type CSSProperties } from 'react';
-import { useResource } from '../api/client';
+import { useDecision, useResource } from '../api/client';
+import { fmtCount } from '../api/decision';
+import { RegionNeeds } from '../components/decision';
 import { CLASS_STYLE, categoryColor, CATEGORY_COLOR, fmtDay, fmtNum, fmtPhp, fmtPhpBig, fmtRaw, fmtScore, useModel, type RegionView } from '../api/model';
 import type { PriorityClass } from '../api/contract.gen';
 import { BackendState, ClassBadge, Empty } from '../components/ui';
@@ -68,6 +72,7 @@ function Profile({ r, m }: { r: RegionView; m: Model }) {
   return (
     <div className="rp">
       <Summary r={r} m={m} />
+      <Needs psgc={r.psgc} />
       <Build r={r} m={m} />
       <Indicators r={r} m={m} />
       <div className="rp-context">
@@ -75,6 +80,35 @@ function Profile({ r, m }: { r: RegionView; m: Model }) {
         <Storms psgc={r.psgc} />
       </div>
     </div>
+  );
+}
+
+/* ---------- 1b. what this region needs (decision guidance, risk/decision.py) ---------- */
+
+/** Right after the summary (Serial Position: the answer, then what to do about it, then why). */
+function Needs({ psgc }: { psgc: string }) {
+  const d = useDecision();
+  const need = d.data?.regions.find((x) => x.region_psgc === psgc);
+  if (d.status !== 'ready' || !need || !d.data) return null;
+  const p = need.planning;
+  return (
+    <section className="card rp-needs" aria-labelledby="needs-h">
+      <div className="card__head">
+        <div>
+          <h2 id="needs-h">What this region needs</h2>
+          <p className="card__sub">{need.tier.text} Actions follow from the factors that score {d.data.rules.driver_min_score} or more. Advisory: decisions stay with the regional council and LGUs.</p>
+        </div>
+      </div>
+      <div className="rp-needs__grid">
+        <RegionNeeds r={need} guide={d.data} limit={need.actions.length} />
+        <dl className="ds-figs rp-needs__figs">
+          <div><dt>Families (PSA {p.family_reference_year ?? ''})</dt><dd>{fmtCount(p.families)}</dd></div>
+          <div><dt>Near typhoon paths, average year</dt><dd>{fmtCount(p.families_near_typhoons_per_year)}</dd></div>
+          <div><dt>Poor families</dt><dd>{fmtCount(p.poor_families)}</dd></div>
+          <div><dt>Households in weak housing</dt><dd>{fmtCount(p.households_weak_housing)}</dd></div>
+        </dl>
+      </div>
+    </section>
   );
 }
 

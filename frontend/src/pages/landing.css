@@ -943,3 +943,29 @@
 @media (min-width: 1011px) { .landing.has-sim .sim-controls__group--track { display: none; } }
 /* a narrow bar beside the panel: the panel already shows the intensity now, so the search gets the room */
 @media (min-width: 1011px) and (max-width: 1180px) { .landing.has-sim .storm-bar .storm-chip { display: none; } }
+
+/* ---------- decision entry points on the intro ---------- */
+.landing__decide { margin: 22px 0 6px; width: min(980px, 100%); }
+.landing__decide-h { margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.2em; font-weight: 700; font-size: 0.78rem; color: #dbe3ff; }
+.landing__decide-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.landing__decision {
+  display: grid; gap: 6px; align-content: start; text-align: left; padding: 16px 18px; border-radius: 18px; color: #fff; text-decoration: none;
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.22); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  transition: background-color 0.15s, transform 0.15s;
+}
+.landing__decision:hover, .landing__decision:focus-visible { background: rgba(255, 255, 255, 0.2); transform: translateY(-2px); }
+.landing__decision strong { font-size: 1rem; line-height: 1.3; }
+.landing__decision small { font-size: 0.78rem; line-height: 1.4; color: #d6defa; }
+.landing__decision-tag { justify-self: start; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); }
+@media (max-width: 760px) {
+  .landing__decide-row { grid-template-columns: 1fr; }
+  .landing__decision small { display: none; }
+}
+@media (max-height: 820px) and (min-width: 761px) {
+  .landing__intro .landing__logo { display: none; }
+  .landing__decision small { display: none; }
+}
+
+/* region card: what to do here */
+.region-card__needs { display: grid; gap: 8px; padding: 12px 0 4px; border-top: 1px solid rgba(255, 255, 255, 0.12); margin-top: 4px; }
+.region-card__needs .ds-more { color: #c8d3fb; }

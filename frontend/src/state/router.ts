@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 export type Route =
   | { page: 'home'; storm?: string }
   | { page: 'priorities' }
+  | { page: 'plan'; agency?: string; focus?: string }
   | { page: 'area'; id?: string }
   | { page: 'funding' }
   | { page: 'summary' }
@@ -17,6 +18,8 @@ export function parseHash(hash: string): Route {
   const arg = id ? decodeURIComponent(id) : undefined;
   switch (page) {
     case 'priorities': case 'overview': return { page: 'priorities' }; // 'overview' = old link
+    // #/plan/<agency id> filters by lead agency; #/plan/<10-digit region code> opens that region
+    case 'plan': case 'actions': return arg && /^[0-9]{10}$/.test(arg) ? { page: 'plan', focus: arg } : { page: 'plan', agency: arg };
     case 'area': return { page: 'area', id: arg };
     case 'funding': return { page: 'funding' };
     case 'summary': return { page: 'summary' };
@@ -29,7 +32,7 @@ export function parseHash(hash: string): Route {
 
 export const href = (r: Route) => {
   if (r.page === 'home') return r.storm != null ? `#/storm/${encodeURIComponent(r.storm)}` : '#/';
-  return `#/${r.page}${r.page === 'area' && r.id ? `/${encodeURIComponent(r.id)}` : ''}`;
+  return `#/${r.page}${r.page === 'area' && r.id ? `/${encodeURIComponent(r.id)}` : r.page === 'plan' && (r.focus || r.agency) ? `/${encodeURIComponent((r.focus || r.agency)!)}` : ''}`;
 };
 export const navigate = (r: Route) => { window.location.hash = href(r); };
 

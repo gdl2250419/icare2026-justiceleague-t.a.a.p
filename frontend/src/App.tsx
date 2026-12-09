@@ -4,6 +4,7 @@ import { useResource } from './api/client';
 import { fmtDate } from './api/model';
 import Landing from './pages/Landing';
 import Priorities from './pages/Priorities';
+import Plan from './pages/Plan';
 import Region from './pages/Region';
 import Funding from './pages/Funding';
 import Summary from './pages/Summary';
@@ -11,12 +12,13 @@ import Method from './pages/Method';
 import { BRAND } from './brand';
 
 /*
- * Navigation. Hick's Law + Miller's Law: three primary destinations and two secondary ones.
- * The order follows the backend's outputs by importance: the priority ranking (its main result),
- * the region detail behind it, then funding (context the backend keeps out of the score).
+ * Navigation. Hick's Law + Miller's Law: four primary destinations and two secondary ones.
+ * The action plan comes first because it is the decision the tool supports (what to do, where, who
+ * leads); then the priority ranking behind it, the region detail, and funding.
  * Jakob's Law: a conventional top bar with the brand on the left.
  */
 const PRIMARY: { route: Route; label: string }[] = [
+  { route: { page: 'plan' }, label: 'Action plan' },
   { route: { page: 'priorities' }, label: 'Priorities' },
   { route: { page: 'area' }, label: 'Region profiles' },
   { route: { page: 'funding' }, label: 'Disaster funds' },
@@ -25,7 +27,7 @@ const SECONDARY: { route: Route; label: string }[] = [
   { route: { page: 'summary' }, label: 'Executive summary' },
   { route: { page: 'method' }, label: 'Method & limits' },
 ];
-const TITLES: Record<Route['page'], string> = { home: 'Map', priorities: 'Priorities', area: 'Region profile', funding: 'Disaster funds', summary: 'Executive summary', method: 'Method & limits' };
+const TITLES: Record<Route['page'], string> = { home: 'Map', plan: 'Action plan', priorities: 'Priorities', area: 'Region profile', funding: 'Disaster funds', summary: 'Executive summary', method: 'Method & limits' };
 
 export default function App() {
   const route = useRoute();
@@ -53,6 +55,7 @@ export default function App() {
       </header>
 
       <main id="main" tabIndex={-1}>
+        {route.page === 'plan' && <Plan agency={route.agency} focus={route.focus} />}
         {route.page === 'priorities' && <Priorities />}
         {route.page === 'area' && <Region id={route.id} />}
         {route.page === 'funding' && <Funding />}

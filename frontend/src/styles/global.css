@@ -350,3 +350,14 @@ details > summary { cursor: pointer; color: var(--brand-2); font-weight: 600; mi
 /* Brand fonts installed on this computer are used directly; no network request, no error if absent. */
 @font-face { font-family: 'Matterhorn'; font-weight: 100 900; src: local('Matterhorn'), local('Matterhorn Regular'), local('Matterhorn-Regular'); }
 @font-face { font-family: 'Codec Pro'; font-weight: 100 900; src: local('Codec Pro'), local('CodecPro'), local('Codec Pro Bold'), local('CodecPro-Bold'); }
+
+/* funding page: where money lags risk */
+.fund-gaps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+.fund-gaps li { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(150px, 0.7fr) minmax(0, 2.2fr); gap: var(--s3) var(--s5); align-items: start; padding-top: var(--s3); border-top: 1px solid var(--line); }
+.fund-gaps li:first-child { border-top: 0; padding-top: 0; }
+.fund-gaps li > div:first-child { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fund-gaps__num b { font-size: 1.1rem; color: var(--warn-ink); }
+.fund-gaps__num small { display: block; font-size: 0.72rem; color: var(--muted); }
+.fund-gaps__act { display: grid; gap: 4px; }
+.fund-gaps__act p { margin: 0; }
+@media (max-width: 900px) { .fund-gaps li { grid-template-columns: 1fr; } }

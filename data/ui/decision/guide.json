@@ -1,0 +1,2105 @@
+{
+ "schema_version": "1.0.0",
+ "data_class": "guidance",
+ "model_version": "3.0.0",
+ "calculation_timestamp": "2026-12-09T05:31:25+00:00",
+ "disclaimer": "Advisory guidance built from the TAAAP risk model by stated rules. It supports, and does not replace, decisions by the NDRRMC, OCD, regional councils and local governments. PAGASA is the official source of forecasts and warnings.",
+ "rules": {
+  "driver_min_score": 60,
+  "strong_driver_min_score": 80,
+  "vulnerability_watch_min_score": 90,
+  "thresholds": {
+   "High Priority": 70,
+   "Moderate Priority": 40,
+   "Lower Priority": 0
+  },
+  "notes": [
+   "A factor or indicator drives a region's risk when it scores 60 or more of 100 (about the top 40% of regions).",
+   "Each driver points to the actions named for it in the README's factor table and policy recommendations 3-4.",
+   "Tier follows the priority class; a Lower Priority region with vulnerability of 90 or more is flagged for watch.",
+   "Confidence: High if the class changed in 5% or fewer of the 42 tested versions and the rank moved 3 places or fewer; Medium up to 10% and 5 places; otherwise Low.",
+   "Planning figures use PSA 2023 families with the region's poverty and weak-housing shares. They size preparation and are not forecasts of people affected.",
+   "Storm windows count back from when the storm centre first comes within 100 km of the region."
+  ]
+ },
+ "decisions": [
+  {
+   "id": "prepare",
+   "question": "Where should we prepare first, and for what?",
+   "use": "Between storms: rank regions, see what drives each one's risk and which actions and agencies it points to.",
+   "users": [
+    "NDRRMC",
+    "OCD",
+    "Regional DRRM councils",
+    "DSWD",
+    "DPWH",
+    "DHSUD"
+   ],
+   "page": "plan"
+  },
+  {
+   "id": "respond",
+   "question": "A storm is coming: who must act, on what, and by when?",
+   "use": "Before landfall: for each region in reach, the hours to impact and the action windows still open.",
+   "users": [
+    "OCD",
+    "Regional DRRM councils",
+    "LGU disaster offices",
+    "DSWD"
+   ],
+   "page": "storm"
+  },
+  {
+   "id": "fund",
+   "question": "Where does money lag behind risk?",
+   "use": "Budget season: local disaster funds per family beside priority, with the response each gap points to.",
+   "users": [
+    "DBM",
+    "DILG",
+    "BLGF",
+    "COA",
+    "LGUs"
+   ],
+   "page": "funding"
+  }
+ ],
+ "agencies": [
+  {
+   "id": "OCD",
+   "name": "Office of Civil Defense",
+   "role": "Coordinates preparedness and response; secretariat of the NDRRMC and regional councils"
+  },
+  {
+   "id": "DSWD",
+   "name": "Department of Social Welfare and Development",
+   "role": "Relief goods, evacuation centre management, cash aid"
+  },
+  {
+   "id": "LGU",
+   "name": "Local governments (provinces, cities, municipalities)",
+   "role": "Local disaster offices: warnings, evacuation, LDRRMF"
+  },
+  {
+   "id": "DPWH",
+   "name": "Department of Public Works and Highways",
+   "role": "Roads, drainage, flood and coastal protection, heavy equipment"
+  },
+  {
+   "id": "DHSUD",
+   "name": "Department of Human Settlements and Urban Development",
+   "role": "Housing, shelter assistance, building back better"
+  },
+  {
+   "id": "DOH",
+   "name": "Department of Health",
+   "role": "Hospitals, medicines, health emergency teams"
+  },
+  {
+   "id": "DILG",
+   "name": "Department of the Interior and Local Government",
+   "role": "LGU preparedness, Operation L!sto, early action plans"
+  },
+  {
+   "id": "DBM",
+   "name": "Department of Budget and Management",
+   "role": "NDRRMF releases, Quick Response Funds"
+  },
+  {
+   "id": "BLGF",
+   "name": "Bureau of Local Government Finance",
+   "role": "LDRRMF reporting and trust fund balances"
+  },
+  {
+   "id": "PAGASA",
+   "name": "Philippine Atmospheric, Geophysical and Astronomical Services Administration",
+   "role": "Forecasts and warnings"
+  },
+  {
+   "id": "PCG",
+   "name": "Philippine Coast Guard",
+   "role": "Sea travel suspensions, maritime rescue"
+  },
+  {
+   "id": "DepEd",
+   "name": "Department of Education",
+   "role": "Class suspensions, schools used as evacuation centres"
+  },
+  {
+   "id": "PSA",
+   "name": "Philippine Statistics Authority",
+   "role": "Population, poverty and housing data"
+  }
+ ],
+ "regions": [
+  {
+   "region_psgc": "0500000000",
+   "region_short": "Region V",
+   "region_name": "Region V (Bicol Region)",
+   "priority_rank": 1,
+   "priority_score": 76.0,
+   "priority_classification": "High Priority",
+   "tier": {
+    "id": "act-first",
+    "label": "Act first",
+    "text": "Pilot pre-disaster risk assessments and early action plans here first."
+   },
+   "vulnerability_watch": false,
+   "watch_text": null,
+   "headline": "Act first: rebuild to stronger standards and stock shelter repair kits",
+   "drivers": [
+    {
+     "factor_id": "D",
+     "name": "Past housing damage",
+     "score": 93.8,
+     "strong": true
+    },
+    {
+     "factor_id": "B",
+     "name": "Population exposure",
+     "score": 76.5,
+     "strong": false
+    },
+    {
+     "factor_id": "A",
+     "name": "Typhoon hazard",
+     "score": 76.4,
+     "strong": false
+    },
+    {
+     "factor_id": "C",
+     "name": "Socioeconomic vulnerability",
+     "score": 61.6,
+     "strong": false
+    }
+   ],
+   "actions": [
+    {
+     "id": "rebuild",
+     "title": "Rebuild to stronger standards and stock shelter repair kits",
+     "detail": "Storms have destroyed a large share of homes here. Use stronger standards when rebuilding and keep shelter kits ready.",
+     "agencies": [
+      "DHSUD",
+      "DSWD",
+      "DPWH"
+     ],
+     "basis": "RA 10121",
+     "driver": "D",
+     "driver_score": 93.8
+    },
+    {
+     "id": "cash",
+     "title": "Pre-arrange anticipatory cash aid for 279,000 poor families",
+     "detail": "20% of families are poor. Agree the list, the amount and the forecast trigger so cash reaches them before landfall.",
+     "agencies": [
+      "DSWD",
+      "LGU"
+     ],
+     "basis": "RA 12287 Sec. 10 (early action funds)",
+     "driver": "C1",
+     "driver_score": 79.4
+    },
+    {
+     "id": "space",
+     "title": "Secure evacuation space and relief stock for 384,000 families",
+     "detail": "About 384,000 families live within 50 km of a typhoon's centre in an average year. Plan evacuation centre space and pre-positioned food packs for them.",
+     "agencies": [
+      "DSWD",
+      "LGU",
+      "OCD"
+     ],
+     "basis": "RA 12076 (Ligtas Pinoy Centers)",
+     "driver": "B",
+     "driver_score": 76.5
+    },
+    {
+     "id": "warn",
+     "title": "Check that warnings reach every barangay before the season",
+     "detail": "Test the warning chain from PAGASA bulletins to barangay alarms, and update evacuation routes.",
+     "agencies": [
+      "OCD",
+      "LGU",
+      "PAGASA"
+     ],
+     "basis": "RA 10121",
+     "driver": "A",
+     "driver_score": 76.4
+    },
+    {
+     "id": "surge",
+     "title": "Agree surge evacuation triggers for coastal barangays",
+     "detail": "6% of mapped land is in a medium or high storm surge zone in the worst case. List the coastal barangays and agree when they evacuate.",
+     "agencies": [
+      "LGU",
+      "OCD",
+      "DPWH"
+     ],
+     "basis": "RA 12287 Sec. 5-6 (pre-disaster risk assessment)",
+     "driver": "A4",
+     "driver_score": 75
+    },
+    {
+     "id": "flood",
+     "title": "Prepare flood and landslide evacuation plans",
+     "detail": "Past storms brought very heavy 24-hour rain here. Clear drainage and mark flood- and landslide-prone areas before the season.",
+     "agencies": [
+      "LGU",
+      "DPWH"
+     ],
+     "basis": "RA 10121",
+     "driver": "A3",
+     "driver_score": 62.5
+    }
+   ],
+   "flags": {
+    "poverty": true,
+    "weak_housing": false,
+    "surge": true,
+    "flood": true,
+    "exposure": true
+   },
+   "planning": {
+    "families": 1375468,
+    "family_reference_year": 2023,
+    "families_near_typhoons_per_year": 384056,
+    "poor_families": 279220,
+    "poverty_pct": 20.3,
+    "weak_housing_pct": 48.7,
+    "households_weak_housing": 669862,
+    "surge_zone_pct": 5.8
+   },
+   "funding": {
+    "fiscal_year": 2025,
+    "per_family_php": 2313,
+    "rank_lowest_first": 10,
+    "regions_compared": 18,
+    "lowest_third": false,
+    "gap_flag": false
+   },
+   "confidence": {
+    "level": "High",
+    "largest_rank_shift": 1,
+    "class_change_pct": 2.4,
+    "variants": 42,
+    "text": "Same class in 41 of 42 tested versions of the model; rank moves at most 1 place."
+   }
+  },
+  {
+   "region_psgc": "0800000000",
+   "region_short": "Region VIII",
+   "region_name": "Region VIII (Eastern Visayas)",
+   "priority_rank": 2,
+   "priority_score": 75.1,
+   "priority_classification": "High Priority",
+   "tier": {
+    "id": "act-first",
+    "label": "Act first",
+    "text": "Pilot pre-disaster risk assessments and early action plans here first."
+   },
+   "vulnerability_watch": false,
+   "watch_text": null,
+   "headline": "Act first: rebuild to stronger standards and stock shelter repair kits",
+   "drivers": [
+    {
+     "factor_id": "D",
+     "name": "Past housing damage",
+     "score": 100,
+     "strong": true
+    },
+    {
+     "factor_id": "C",
+     "name": "Socioeconomic vulnerability",
+     "score": 77.2,
+     "strong": false
+    },
+    {
+     "factor_id": "A",
+     "name": "Typhoon hazard",
+     "score": 74.7,
+     "strong": false
+    }
+   ],
+   "actions": [
+    {
+     "id": "rebuild",
+     "title": "Rebuild to stronger standards and stock shelter repair kits",
+     "detail": "Storms have destroyed a large share of homes here. Use stronger standards when rebuilding and keep shelter kits ready.",
+     "agencies": [
+      "DHSUD",
+      "DSWD",
+      "DPWH"
+     ],
+     "basis": "RA 10121",
+     "driver": "D",
+     "driver_score": 100
+    },
+    {
+     "id": "cash",
+     "title": "Pre-arrange anticipatory cash aid for 241,000 poor families",
+     "detail": "20% of families are poor. Agree the list, the amount and the forecast trigger so cash reaches them before landfall.",
+     "agencies": [
+      "DSWD",
+      "LGU"
+     ],
+     "basis": "RA 12287 Sec. 10 (early action funds)",
+     "driver": "C1",
+     "driver_score": 79.4
+    },
+    {
+     "id": "flood",
+     "title": "Prepare flood and landslide evacuation plans",
+     "detail": "Past storms brought very heavy 24-hour rain here. Clear drainage and mark flood- and landslide-prone areas before the season.",
+     "agencies": [
+      "LGU",
+      "DPWH"
+     ],
+     "basis": "RA 10121",
+     "driver": "A3",
+     "driver_score": 75
+    },
+    {
+     "id": "housing",
+     "title": "Strengthen light-material homes and plan their early evacuation",
+     "detail": "56% of homes, about 667,000 households, have a light or salvaged roof or wall. Retrofit where possible and evacuate them first.",
+     "agencies": [
+      "DHSUD",
+      "LGU",
+      "DSWD"
+     ],
+     "basis": "RA 10121",
+     "driver": "C2",
+     "driver_score": 75
+    },
+    {
+     "id": "warn",
+     "title": "Check that warnings reach every barangay before the season",
+     "detail": "Test the warning chain from PAGASA bulletins to barangay alarms, and update evacuation routes.",
+     "agencies": [
+      "OCD",
+      "LGU",
+      "PAGASA"
+     ],
+     "basis": "RA 10121",
+     "driver": "A",
+     "driver_score": 74.7
+    },
+    {
+     "id": "surge",
+     "title": "Agree surge evacuation triggers for coastal barangays",
+     "detail": "5% of mapped land is in a medium or high storm surge zone in the worst case. List the coastal barangays and agree when they evacuate.",
+     "agencies": [
+      "LGU",
+      "OCD",
+      "DPWH"
+     ],
+     "basis": "RA 12287 Sec. 5-6 (pre-disaster risk assessment)",
+     "driver": "A4",
+     "driver_score": 62.5
+    }
+   ],
+   "flags": {
+    "poverty": true,
+    "weak_housing": true,
+    "surge": true,
+    "flood": true,
+    "exposure": false
+   },
+   "planning": {
+    "families": 1187192,
+    "family_reference_year": 2023,
+    "families_near_typhoons_per_year": 186490,
+    "poor_families": 241000,
+    "poverty_pct": 20.3,
+    "weak_housing_pct": 56.2,
+    "households_weak_housing": 666752,
+    "surge_zone_pct": 5.4
+   },
+   "funding": {
+    "fiscal_year": 2025,
+    "per_family_php": 2334,
+    "rank_lowest_first": 11,
+    "regions_compared": 18,
+    "lowest_third": false,
+    "gap_flag": false
+   },
+   "confidence": {
+    "level": "High",
+    "largest_rank_shift": 1,
+    "class_change_pct": 4.8,
+    "variants": 42,
+    "text": "Same class in 40 of 42 tested versions of the model; rank moves at most 1 place."
+   }
+  },
+  {
+   "region_psgc": "1700000000",
+   "region_short": "MIMAROPA",
+   "region_name": "MIMAROPA Region",
+   "priority_rank": 3,
+   "priority_score": 64.4,
+   "priority_classification": "Moderate Priority",
+   "tier": {
+    "id": "plan",
+    "label": "Plan this season",
+    "text": "Prepare for the drivers below during the coming season."
+   },
+   "vulnerability_watch": false,
+   "watch_text": null,
+   "headline": "Plan this season: agree surge evacuation triggers for coastal barangays",
+   "drivers": [
+    {
+     "factor_id": "D",
+     "name": "Past housing damage",
+     "score": 81.2,
+     "strong": true
+    },
+    {
+     "factor_id": "A",
+     "name": "Typhoon hazard",
+     "score": 68.1,
+     "strong": false
+    },
+    {
+     "factor_id": "C",
+     "name": "Socioeconomic vulnerability",
+     "score": 60.7,
+     "strong": false
+    }
+   ],
+   "actions": [
+    {
+     "id": "surge",
+     "title": "Agree surge evacuation triggers for coastal barangays",
+     "detail": "7% of mapped land is in a medium or high storm surge zone in the worst case. List the coastal barangays and agree when they evacuate.",
+     "agencies": [
+      "LGU",
+      "OCD",
+      "DPWH"
+     ],
+     "basis": "RA 12287 Sec. 5-6 (pre-disaster risk assessment)",
+     "driver": "A4",
+     "driver_score": 93.8
+    },
+    {
+     "id": "rebuild",
+     "title": "Rebuild to stronger standards and stock shelter repair kits",
+     "detail": "Storms have destroyed a large share of homes here. Use stronger standards when rebuilding and keep shelter kits ready.",
+     "agencies": [
+      "DHSUD",
+      "DSWD",
+      "DPWH"
+     ],
+     "basis": "RA 10121",
+     "driver": "D",
+     "driver_score": 81.2
+    },
+    {
+     "id": "warn",
+     "title": "Check that warnings reach every barangay before the season",
+     "detail": "Test the warning chain from PAGASA bulletins to barangay alarms, and update evacuation routes.",
+     "agencies": [
+      "OCD",
+      "LGU",
+      "PAGASA"
+     ],
+     "basis": "RA 10121",
+     "driver": "A",
+     "driver_score": 68.1
+    },
+    {
+     "id": "housing",
+     "title": "Strengthen light-material homes and plan their early evacuation",
+     "detail": "52% of homes, about 428,000 households, have a light or salvaged roof or wall. Retrofit where possible and evacuate them first.",
+     "agencies": [
+      "DHSUD",
+      "LGU",
+      "DSWD"
+     ],
+     "basis": "RA 10121",
+     "driver": "C2",
+     "driver_score": 62.5
+    }
+   ],
+   "flags": {
+    "poverty": false,
+    "weak_housing": true,
+    "surge": true,
+    "flood": false,
+    "exposure": false
+   },
+   "planning": {
+    "families": 818037,
+    "family_reference_year": 2023,
+    "families_near_typhoons_per_year": 127296,
+    "poor_families": 133340,
+    "poverty_pct": 16.3,
+    "weak_housing_pct": 52.4,
+    "households_weak_housing": 428456,
+    "surge_zone_pct": 7.1
+   },
+   "funding": {
+    "fiscal_year": 2025,
+    "per_family_php": 2761,
+    "rank_lowest_first": 15,
+    "regions_compared": 18,
+    "lowest_third": false,
+    "gap_flag": false
+   },
+   "confidence": {
+    "level": "High",
+    "largest_rank_shift": 3,
+    "class_change_pct": 2.4,
+    "variants": 42,
+    "text": "Same class in 41 of 42 tested versions of the model; rank moves at most 3 places."
+   }
+  },
+  {
+   "region_psgc": "0200000000",
+   "region_short": "Region II",
+   "region_name": "Region II (Cagayan Valley)",
+   "priority_rank": 4,
+   "priority_score": 59.2,
+   "priority_classification": "Moderate Priority",
+   "tier": {
+    "id": "plan",
+    "label": "Plan this season",
+    "text": "Prepare for the drivers below during the coming season."
+   },
+   "vulnerability_watch": false,
+   "watch_text": null,
+   "headline": "Plan this season: rebuild to stronger standards and stock shelter repair kits",
+   "drivers": [
+    {
+     "factor_id": "D",
+     "name": "Past housing damage",
+     "score": 75,
+     "strong": false
+    },
+    {
+     "factor_id": "B",
+     "name": "Population exposure",
+     "score": 70.6,
+     "strong": false
+    },
+    {
+     "factor_id": "A",
+     "name": "Typhoon hazard",
+     "score": 63.0,
+     "strong": false
+    }
+   ],
+   "actions": [
+    {
+     "id": "rebuild",
+     "title": "Rebuild to stronger standards and stock shelter repair kits",
+     "detail": "Storms have destroyed a large share of homes here. Use stronger standards when rebuilding and keep shelter kits ready.",
+     "agencies": [
+      "DHSUD",
+      "DSWD",
+      "DPWH"
+     ],
+     "basis": "RA 10121",
+     "driver": "D",
+     "driver_score": 75
+    },
+    {
+     "id": "space",
+     "title": "Secure evacuation space and relief stock for 308,000 families",
+     "detail": "About 308,000 families live within 50 km of a typhoon's centre in an average year. Plan evacuation centre space and pre-positioned food packs for them.",
+     "agencies": [
+      "DSWD",
+      "LGU",
+      "OCD"
+     ],
+     "basis": "RA 12076 (Ligtas Pinoy Centers)",
+     "driver": "B",
+     "driver_score": 70.6
+    },
+    {
+     "id": "warn",
+     "title": "Check that warnings reach every barangay before the season",
+     "detail": "Test the warning chain from PAGASA bulletins to barangay alarms, and update evacuation routes.",
+     "agencies": [
+      "OCD",
+      "LGU",
+      "PAGASA"
+     ],
+     "basis": "RA 10121",
+     "driver": "A",
+     "driver_score": 63.0
+    }
+   ],
+   "flags": {
+    "poverty": false,
+    "weak_housing": false,
+    "surge": false,
+    "flood": false,
+    "exposure": true
+   },
+   "planning": {
+    "families": 926250,
+    "family_reference_year": 2023,
+    "families_near_typhoons_per_year": 308349,
+    "poor_families": 66690,
+    "poverty_pct": 7.2,
+    "weak_housing_pct": 25.5,
+    "households_weak_housing": 235972,
+    "surge_zone_pct": 1.5
+   },
+   "funding": {
+    "fiscal_year": 2025,
+    "per_family_php": 2507,
+    "rank_lowest_first": 14,
+    "regions_compared": 18,
+    "lowest_third": false,
+    "gap_flag": false
+   },
+   "confidence": {
+    "level": "Medium",
+    "largest_rank_shift": 4,
+    "class_change_pct": 0,
+    "variants": 42,
+    "text": "Same class in 42 of 42 tested versions of the model; rank moves at most 4 places."
+   }
+  },
+  {
+   "region_psgc": "0400000000",
+   "region_short": "Region IV-A",
+   "region_name": "Region IV-A (CALABARZON)",
+   "priority_rank": 5,
+   "priority_score": 58.4,
+   "priority_classification": "Moderate Priority",
+   "tier": {
+    "id": "plan",
+    "label": "Plan this season",
+    "text": "Prepare for the drivers below during the coming season."
+   },
+   "vulnerability_watch": false,
+   "watch_text": null,
+   "headline": "Plan this season: secure evacuation space and relief stock for 795,000 families",
+   "drivers": [
+    {
+     "factor_id": "B",
+     "name": "Population exposure",
+     "score": 100,
+     "strong": true
+    }
+   ],
+   "actions": [
+    {
+     "id": "space",
+     "title": "Secure evacuation space and relief stock for 795,000 families",
+     "detail": "About 795,000 families live within 50 km of a typhoon's centre in an average year. Plan evacuation centre space and pre-positioned food packs for them.",
+     "agencies": [
+      "DSWD",
+      "LGU",
+      "OCD"
+     ],
+     "basis": "RA 12076 (Ligtas Pinoy Centers)",
+     "driver": "B",
+     "driver_score": 100
+    },
+    {
+     "id": "flood",
+     "title": "Prepare flood and landslide evacuation plans",
+     "detail": "Past storms brought very heavy 24-hour rain here. Clear drainage and mark flood- and landslide-prone areas before the season.",
+     "agencies": [
+      "LGU",
+      "DPWH"
+     ],
+     "basis": "RA 10121",
+     "driver": "A3",
+     "driver_score": 93.8
+    },
+    {
+     "id": "fund",
+     "title": "Draft an early action plan funded from the LDRRMF",
+     "detail": "Local disaster funds per family are in the lowest third of regions (FY 2025: PHP 1,797 per family). Plan what to buy, for whom and on which trigger, from the 70% part and the special trust fund.",
+     "agencies": [
+      "LGU",
+      "DILG",
+      "BLGF"
+     ],
+     "basis": "RA 10121 Sec. 21; RA 12287 Sec. 10",
+     "driver": "funding",
+     "driver_score": null
+    }
+   ],
+   "flags": {
+    "poverty": false,
+    "weak_housing": false,
+    "surge": false,
+    "flood": true,
+    "exposure": true
+   },
+   "planning": {
+    "families": 4276792,
+    "family_reference_year": 2023,
+    "families_near_typhoons_per_year": 795276,
+    "poor_families": 226670,
+    "poverty_pct": 5.3,
+    "weak_housing_pct": 16.1,
+    "households_weak_housing": 690614,
+    "surge_zone_pct": 4.5
+   },
+   "funding": {
+    "fiscal_year": 2025,
+    "per_family_php": 1797,
+    "rank_lowest_first": 1,
+    "regions_compared": 18,
+    "lowest_third": true,
+    "gap_flag": true
+   },
+   "confidence": {
+    "level": "Medium",
+    "largest_rank_shift": 5,
+    "class_change_pct": 2.4,
+    "variants": 42,
+    "text": "Same class in 41 of 42 tested versions of the model; rank moves at most 5 places."
+   }
+  },
+  {
+   "region_psgc": "0100000000",
+   "region_short": "Region I",
+   "region_name": "Region I (Ilocos Region)",
+   "priority_rank": 6,
+   "priority_score": 57.5,
+   "priority_classification": "Moderate Priority",
+   "tier": {
+    "id": "plan",
+    "label": "Plan this season",
+    "text": "Prepare for the drivers below during the coming season."
+   },
+   "vulnerability_watch": false,
+   "watch_text": null,
+   "headline": "Plan this season: prepare flood and landslide evacuation plans",
+   "drivers": [
+    {
+     "factor_id": "B",
+     "name": "Population exposure",
+     "score": 82.4,
+     "strong": true
+    },
+    {
+     "factor_id": "A",
+     "name": "Typhoon hazard",
+     "score": 66.0,
+     "strong": false
+    }
+   ],
+   "actions": [
+    {
+     "id": "flood",
+     "title": "Prepare flood and landslide evacuation plans",
+     "detail": "Past storms brought very heavy 24-hour rain here. Clear drainage and mark flood- and landslide-prone areas before the season.",
+     "agencies": [
+      "LGU",
+      "DPWH"
+     ],
+     "basis": "RA 10121",
+     "driver": "A3",
+     "driver_score": 100
+    },
+    {
+     "id": "space",
+     "title": "Secure evacuation space and relief stock for 410,000 families",
+     "detail": "About 410,000 families live within 50 km of a typhoon's centre in an average year. Plan evacuation centre space and pre-positioned food packs for them.",
+     "agencies": [
+      "DSWD",
+      "LGU",
+      "OCD"
+     ],
+     "basis": "RA 12076 (Ligtas Pinoy Centers)",
+     "driver": "B",
+     "driver_score": 82.4
+    },
+    {
+     "id": "warn",
+     "title": "Check that warnings reach every barangay before the season",
+     "detail": "Test the warning chain from PAGASA bulletins to barangay alarms, and update evacuation routes.",
+     "agencies": [
+      "OCD",
+      "LGU",
+      "PAGASA"
+     ],
+     "basis": "RA 10121",
+     "driver": "A",
+     "driver_score": 66.0
+    }
+   ],
+   "flags": {
+    "poverty": false,
+    "weak_housing": false,
+    "surge": false,
+    "flood": true,
+    "exposure": true
+   },
+   "planning": {
+    "families": 1308690,
+    "family_reference_year": 2023,
+    "families_near_typhoons_per_year": 410357,
+    "poor_families": 109930,
+    "poverty_pct": 8.4,
+    "weak_housing_pct": 20.7,
+    "households_weak_housing": 270499,
+    "surge_zone_pct": 5.3
+   },
+   "funding": {
+    "fiscal_year": 2025,
+    "per_family_php": 2100,
+    "rank_lowest_first": 7,
+    "regions_compared": 18,
+    "lowest_third": false,
+    "gap_flag": false
+   },
+   "confidence": {
+    "level": "High",
+    "largest_rank_shift": 2,
+    "class_change_pct": 0,
+    "variants": 42,
+    "text": "Same class in 42 of 42 tested versions of the model; rank moves at most 2 places."
+   }
+  },
+  {
+   "region_psgc": "0600000000",
+   "region_short": "Region VI",
+   "region_name": "Region VI (Western Visayas)",
+   "priority_rank": 7,
+   "priority_score": 56.3,
+   "priority_classification": "Moderate Priority",
+   "tier": {
+    "id": "plan",
+    "label": "Plan this season",
+    "text": "Prepare for the drivers below during the coming season."
+   },
+   "vulnerability_watch": false,
+   "watch_text": null,
+   "headline": "Plan this season: agree surge evacuation triggers for coastal barangays",
+   "drivers": [
+    {
+     "factor_id": "D",
+     "name": "Past housing damage",
+     "score": 87.5,
+     "strong": true
+    },
+    {
+     "factor_id": "A",
+     "name": "Typhoon hazard",
+     "score": 62.5,
+     "strong": false
+    }
+   ],
+   "actions": [
+    {
+     "id": "surge",
+     "title": "Agree surge evacuation triggers for coastal barangays",
+     "detail": "6% of mapped land is in a medium or high storm surge zone in the worst case. List the coastal barangays and agree when they evacuate.",
+     "agencies": [
+      "LGU",
+      "OCD",
+      "DPWH"
+     ],
+     "basis": "RA 12287 Sec. 5-6 (pre-disaster risk assessment)",
+     "driver": "A4",
+     "driver_score": 87.5
+    },
+    {
+     "id": "rebuild",
+     "title": "Rebuild to stronger standards and stock shelter repair kits",
+     "detail": "Storms have destroyed a large share of homes here. Use stronger standards when rebuilding and keep shelter kits ready.",
+     "agencies": [
+      "DHSUD",
+      "DSWD",
+      "DPWH"
+     ],
+     "basis": "RA 10121",
+     "driver": "D",
+     "driver_score": 87.5
+    },
+    {
+     "id": "warn",
+     "title": "Check that warnings reach every barangay before the season",
+     "detail": "Test the warning chain from PAGASA bulletins to barangay alarms, and update evacuation routes.",
+     "agencies": [
+      "OCD",
+      "LGU",
+      "PAGASA"
+     ],
+     "basis": "RA 10121",
+     "driver": "A",
+     "driver_score": 62.5
+    },
+    {
+     "id": "fund",
+     "title": "Draft an early action plan funded from the LDRRMF",
+     "detail": "Local disaster funds per family are in the lowest third of regions (FY 2025: PHP 1,957 per family). Plan what to buy, for whom and on which trigger, from the 70% part and the special trust fund.",
+     "agencies": [
+      "LGU",
+      "DILG",
+      "BLGF"
+     ],
+     "basis": "RA 10121 Sec. 21; RA 12287 Sec. 10",
+     "driver": "funding",
+     "driver_score": null
+    }
+   ],
+   "flags": {
+    "poverty": false,
+    "weak_housing": false,
+    "surge": true,
+    "flood": false,
+    "exposure": false
+   },
+   "planning": {
+    "families": 1213980,
+    "family_reference_year": 2023,
+    "families_near_typhoons_per_year": 106873,
+    "poor_families": 118970,
+    "poverty_pct": 9.8,
+    "weak_housing_pct": 50.9,
+    "households_weak_housing": 618302,
+    "surge_zone_pct": 6.3
+   },
+   "funding": {
+    "fiscal_year": 2025,
+    "per_family_php": 1957,
+    "rank_lowest_first": 5,
+    "regions_compared": 18,
+    "lowest_third": true,
+    "gap_flag": true
+   },
+   "confidence": {
+    "level": "Medium",
+    "largest_rank_shift": 4,
+    "class_change_pct": 2.4,
+    "variants": 42,
+    "text": "Same class in 41 of 42 tested versions of the model; rank moves at most 4 places."
+   }
+  },
+  {
+   "region_psgc": "0700000000",
+   "region_short": "Region VII",
+   "region_name": "Region VII (Central Visayas)",
+   "priority_rank": 8,
+   "priority_score": 53.4,
+   "priority_classification": "Moderate Priority",
+   "tier": {
+    "id": "plan",
+    "label": "Plan this season",
+    "text": "Prepare for the drivers below during the coming season."
+   },
+   "vulnerability_watch": false,
+   "watch_text": null,
+   "headline": "Plan this season: agree surge evacuation triggers for coastal barangays",
+   "drivers": [
+    {
+     "factor_id": "D",
+     "name": "Past housing damage",
+     "score": 68.8,
+     "strong": false
+    }
+   ],
+   "actions": [
+    {
+     "id": "surge",
+     "title": "Agree surge evacuation triggers for coastal barangays",
+     "detail": "6% of mapped land is in a medium or high storm surge zone in the worst case. List the coastal barangays and agree when they evacuate.",
+     "agencies": [
+      "LGU",
+      "OCD",
+      "DPWH"
+     ],
+     "basis": "RA 12287 Sec. 5-6 (pre-disaster risk assessment)",
+     "driver": "A4",
+     "driver_score": 68.8
+    },
+    {
+     "id": "rebuild",
+     "title": "Rebuild to stronger standards and stock shelter repair kits",
+     "detail": "Storms have destroyed a large share of homes here. Use stronger standards when rebuilding and keep shelter kits ready.",
+     "agencies": [
+      "DHSUD",
+      "DSWD",
+      "DPWH"
+     ],
+     "basis": "RA 10121",
+     "driver": "D",
+     "driver_score": 68.8
+    }
+   ],
+   "flags": {
+    "poverty": false,
+    "weak_housing": false,
+    "surge": true,
+    "flood": false,
+    "exposure": false
+   },
+   "planning": {
+    "families": 1680163,
+    "family_reference_year": 2023,
+    "families_near_typhoons_per_year": 111861,
+    "poor_families": 206660,
+    "poverty_pct": 12.3,
+    "weak_housing_pct": 39.8,
+    "households_weak_housing": 668957,
+    "surge_zone_pct": 5.8
+   },
+   "funding": {
+    "fiscal_year": 2025,
+    "per_family_php": 2171,
+    "rank_lowest_first": 8,
+    "regions_compared": 18,
+    "lowest_third": false,
+    "gap_flag": false
+   },
+   "confidence": {
+    "level": "High",
+    "largest_rank_shift": 3,
+    "class_change_pct": 4.8,
+    "variants": 42,
+    "text": "Same class in 40 of 42 tested versions of the model; rank moves at most 3 places."
+   }
+  },
+  {
+   "region_psgc": "0300000000",
+   "region_short": "Region III",
+   "region_name": "Region III (Central Luzon)",
+   "priority_rank": 9,
+   "priority_score": 52.5,
+   "priority_classification": "Moderate Priority",
+   "tier": {
+    "id": "plan",
+    "label": "Plan this season",
+    "text": "Prepare for the drivers below during the coming season."
+   },
+   "vulnerability_watch": false,
+   "watch_text": null,
+   "headline": "Plan this season: secure evacuation space and relief stock for 609,000 families",
+   "drivers": [
+    {
+     "factor_id": "B",
+     "name": "Population exposure",
+     "score": 94.1,
+     "strong": true
+    }
+   ],
+   "actions": [
+    {
+     "id": "space",
+     "title": "Secure evacuation space and relief stock for 609,000 families",
+     "detail": "About 609,000 families live within 50 km of a typhoon's centre in an average year. Plan evacuation centre space and pre-positioned food packs for them.",
+     "agencies": [
+      "DSWD",
+      "LGU",
+      "OCD"
+     ],
+     "basis": "RA 12076 (Ligtas Pinoy Centers)",
+     "driver": "B",
+     "driver_score": 94.1
+    },
+    {
+     "id": "flood",
+     "title": "Prepare flood and landslide evacuation plans",
+     "detail": "Past storms brought very heavy 24-hour rain here. Clear drainage and mark flood- and landslide-prone areas before the season.",
+     "agencies": [
+      "LGU",
+      "DPWH"
+     ],
+     "basis": "RA 10121",
+     "driver": "A3",
+     "driver_score": 68.8
+    },
+    {
+     "id": "fund",
+     "title": "Draft an early action plan funded from the LDRRMF",
+     "detail": "Local disaster funds per family are in the lowest third of regions (FY 2025: PHP 1,807 per family). Plan what to buy, for whom and on which trigger, from the 70% part and the special trust fund.",
+     "agencies": [
+      "LGU",
+      "DILG",
+      "BLGF"
+     ],
+     "basis": "RA 10121 Sec. 21; RA 12287 Sec. 10",
+     "driver": "funding",
+     "driver_score": null
+    }
+   ],
+   "flags": {
+    "poverty": false,
+    "weak_housing": false,
+    "surge": false,
+    "flood": true,
+    "exposure": true
+   },
+   "planning": {
+    "families": 3115614,
+    "family_reference_year": 2023,
+    "families_near_typhoons_per_year": 608803,
+    "poor_families": 177590,
+    "poverty_pct": 5.7,
+    "weak_housing_pct": 12.9,
+    "households_weak_housing": 401217,
+    "surge_zone_pct": 3.3
+   },
+   "funding": {
+    "fiscal_year": 2025,
+    "per_family_php": 1807,
+    "rank_lowest_first": 2,
+    "regions_compared": 18,
+    "lowest_third": true,
+    "gap_flag": true
+   },
+   "confidence": {
+    "level": "Medium",
+    "largest_rank_shift": 5,
+    "class_change_pct": 2.4,
+    "variants": 42,
+    "text": "Same class in 41 of 42 tested versions of the model; rank moves at most 5 places."
+   }
+  },
+  {
+   "region_psgc": "1600000000",
+   "region_short": "Region XIII",
+   "region_name": "Region XIII (Caraga)",
+   "priority_rank": 10,
+   "priority_score": 48.5,
+   "priority_classification": "Moderate Priority",
+   "tier": {
+    "id": "plan",
+    "label": "Plan this season",
+    "text": "Prepare for the drivers below during the coming season."
+   },
+   "vulnerability_watch": false,
+   "watch_text": null,
+   "headline": "Plan this season: strengthen light-material homes and plan their early evacuation",
+   "drivers": [
+    {
+     "factor_id": "C",
+     "name": "Socioeconomic vulnerability",
+     "score": 70.2,
+     "strong": false
+    }
+   ],
+   "actions": [
+    {
+     "id": "housing",
+     "title": "Strengthen light-material homes and plan their early evacuation",
+     "detail": "66% of homes, about 456,000 households, have a light or salvaged roof or wall. Retrofit where possible and evacuate them first.",
+     "agencies": [
+      "DHSUD",
+      "LGU",
+      "DSWD"
+     ],
+     "basis": "RA 10121",
+     "driver": "C2",
+     "driver_score": 87.5
+    }
+   ],
+   "flags": {
+    "poverty": false,
+    "weak_housing": true,
+    "surge": false,
+    "flood": false,
+    "exposure": false
+   },
+   "planning": {
+    "families": 692081,
+    "family_reference_year": 2023,
+    "families_near_typhoons_per_year": 12210,
+    "poor_families": 103120,
+    "poverty_pct": 14.9,
+    "weak_housing_pct": 65.9,
+    "households_weak_housing": 456316,
+    "surge_zone_pct": 3.6
+   },
+   "funding": {
+    "fiscal_year": 2025,
+    "per_family_php": 3010,
+    "rank_lowest_first": 17,
+    "regions_compared": 18,
+    "lowest_third": false,
+    "gap_flag": false
+   },
+   "confidence": {
+    "level": "Medium",
+    "largest_rank_shift": 5,
+    "class_change_pct": 2.4,
+    "variants": 42,
+    "text": "Same class in 41 of 42 tested versions of the model; rank moves at most 5 places."
+   }
+  },
+  {
+   "region_psgc": "1400000000",
+   "region_short": "CAR",
+   "region_name": "Cordillera Administrative Region (CAR)",
+   "priority_rank": 11,
+   "priority_score": 48.0,
+   "priority_classification": "Moderate Priority",
+   "tier": {
+    "id": "plan",
+    "label": "Plan this season",
+    "text": "Prepare for the drivers below during the coming season."
+   },
+   "vulnerability_watch": false,
+   "watch_text": null,
+   "headline": "Plan this season: prepare flood and landslide evacuation plans",
+   "drivers": [
+    {
+     "factor_id": "B",
+     "name": "Population exposure",
+     "score": 64.7,
+     "strong": false
+    },
+    {
+     "factor_id": "A",
+     "name": "Typhoon hazard",
+     "score": 64.1,
+     "strong": false
+    }
+   ],
+   "actions": [
+    {
+     "id": "flood",
+     "title": "Prepare flood and landslide evacuation plans",
+     "detail": "Past storms brought very heavy 24-hour rain here. Clear drainage and mark flood- and landslide-prone areas before the season.",
+     "agencies": [
+      "LGU",
+      "DPWH"
+     ],
+     "basis": "RA 10121",
+     "driver": "A3",
+     "driver_score": 87.5
+    },
+    {
+     "id": "space",
+     "title": "Secure evacuation space and relief stock for 189,000 families",
+     "detail": "About 189,000 families live within 50 km of a typhoon's centre in an average year. Plan evacuation centre space and pre-positioned food packs for them.",
+     "agencies": [
+      "DSWD",
+      "LGU",
+      "OCD"
+     ],
+     "basis": "RA 12076 (Ligtas Pinoy Centers)",
+     "driver": "B",
+     "driver_score": 64.7
+    },
+    {
+     "id": "warn",
+     "title": "Check that warnings reach every barangay before the season",
+     "detail": "Test the warning chain from PAGASA bulletins to barangay alarms, and update evacuation routes.",
+     "agencies": [
+      "OCD",
+      "LGU",
+      "PAGASA"
+     ],
+     "basis": "RA 10121",
+     "driver": "A",
+     "driver_score": 64.1
+    }
+   ],
+   "flags": {
+    "poverty": false,
+    "weak_housing": false,
+    "surge": false,
+    "flood": true,
+    "exposure": true
+   },
+   "planning": {
+    "families": 464545,
+    "family_reference_year": 2023,
+    "families_near_typhoons_per_year": 189407,
+    "poor_families": 20440,
+    "poverty_pct": 4.4,
+    "weak_housing_pct": 20.9,
+    "households_weak_housing": 97191,
+    "surge_zone_pct": null
+   },
+   "funding": {
+    "fiscal_year": 2025,
+    "per_family_php": 3371,
+    "rank_lowest_first": 18,
+    "regions_compared": 18,
+    "lowest_third": false,
+    "gap_flag": false
+   },
+   "confidence": {
+    "level": "Medium",
+    "largest_rank_shift": 4,
+    "class_change_pct": 7.5,
+    "variants": 40,
+    "text": "Same class in 37 of 40 tested versions of the model; rank moves at most 4 places."
+   }
+  },
+  {
+   "region_psgc": "1300000000",
+   "region_short": "NCR",
+   "region_name": "National Capital Region (NCR)",
+   "priority_rank": 12,
+   "priority_score": 46.9,
+   "priority_classification": "Moderate Priority",
+   "tier": {
+    "id": "plan",
+    "label": "Plan this season",
+    "text": "Prepare for the drivers below during the coming season."
+   },
+   "vulnerability_watch": false,
+   "watch_text": null,
+   "headline": "Plan this season: agree surge evacuation triggers for coastal barangays",
+   "drivers": [
+    {
+     "factor_id": "B",
+     "name": "Population exposure",
+     "score": 88.2,
+     "strong": true
+    }
+   ],
+   "actions": [
+    {
+     "id": "surge",
+     "title": "Agree surge evacuation triggers for coastal barangays",
+     "detail": "15% of mapped land is in a medium or high storm surge zone in the worst case. List the coastal barangays and agree when they evacuate.",
+     "agencies": [
+      "LGU",
+      "OCD",
+      "DPWH"
+     ],
+     "basis": "RA 12287 Sec. 5-6 (pre-disaster risk assessment)",
+     "driver": "A4",
+     "driver_score": 100
+    },
+    {
+     "id": "space",
+     "title": "Secure evacuation space and relief stock for 540,000 families",
+     "detail": "About 540,000 families live within 50 km of a typhoon's centre in an average year. Plan evacuation centre space and pre-positioned food packs for them.",
+     "agencies": [
+      "DSWD",
+      "LGU",
+      "OCD"
+     ],
+     "basis": "RA 12076 (Ligtas Pinoy Centers)",
+     "driver": "B",
+     "driver_score": 88.2
+    },
+    {
+     "id": "flood",
+     "title": "Prepare flood and landslide evacuation plans",
+     "detail": "Past storms brought very heavy 24-hour rain here. Clear drainage and mark flood- and landslide-prone areas before the season.",
+     "agencies": [
+      "LGU",
+      "DPWH"
+     ],
+     "basis": "RA 10121",
+     "driver": "A3",
+     "driver_score": 81.2
+    }
+   ],
+   "flags": {
+    "poverty": false,
+    "weak_housing": false,
+    "surge": true,
+    "flood": true,
+    "exposure": true
+   },
+   "planning": {
+    "families": 3752727,
+    "family_reference_year": 2023,
+    "families_near_typhoons_per_year": 539968,
+    "poor_families": 41280,
+    "poverty_pct": 1.1,
+    "weak_housing_pct": 10.8,
+    "households_weak_housing": 405413,
+    "surge_zone_pct": 15.3
+   },
+   "funding": {
+    "fiscal_year": 2025,
+    "per_family_php": 2439,
+    "rank_lowest_first": 12,
+    "regions_compared": 18,
+    "lowest_third": false,
+    "gap_flag": false
+   },
+   "confidence": {
+    "level": "Medium",
+    "largest_rank_shift": 4,
+    "class_change_pct": 7.1,
+    "variants": 42,
+    "text": "Same class in 39 of 42 tested versions of the model; rank moves at most 4 places."
+   }
+  },
+  {
+   "region_psgc": "1100000000",
+   "region_short": "Region XI",
+   "region_name": "Region XI (Davao Region)",
+   "priority_rank": 13,
+   "priority_score": 36.5,
+   "priority_classification": "Lower Priority",
+   "tier": {
+    "id": "maintain",
+    "label": "Maintain",
+    "text": "Keep standard preparedness; few storms reach this region."
+   },
+   "vulnerability_watch": false,
+   "watch_text": null,
+   "headline": "Maintain: rebuild to stronger standards and stock shelter repair kits",
+   "drivers": [
+    {
+     "factor_id": "D",
+     "name": "Past housing damage",
+     "score": 62.5,
+     "strong": false
+    }
+   ],
+   "actions": [
+    {
+     "id": "rebuild",
+     "title": "Rebuild to stronger standards and stock shelter repair kits",
+     "detail": "Storms have destroyed a large share of homes here. Use stronger standards when rebuilding and keep shelter kits ready.",
+     "agencies": [
+      "DHSUD",
+      "DSWD",
+      "DPWH"
+     ],
+     "basis": "RA 10121",
+     "driver": "D",
+     "driver_score": 62.5
+    }
+   ],
+   "flags": {
+    "poverty": false,
+    "weak_housing": false,
+    "surge": false,
+    "flood": false,
+    "exposure": false
+   },
+   "planning": {
+    "families": 1463805,
+    "family_reference_year": 2023,
+    "families_near_typhoons_per_year": 23739,
+    "poor_families": 165410,
+    "poverty_pct": 11.3,
+    "weak_housing_pct": 51.4,
+    "households_weak_housing": 752250,
+    "surge_zone_pct": 2.1
+   },
+   "funding": {
+    "fiscal_year": 2025,
+    "per_family_php": 1855,
+    "rank_lowest_first": 4,
+    "regions_compared": 18,
+    "lowest_third": true,
+    "gap_flag": false
+   },
+   "confidence": {
+    "level": "Medium",
+    "largest_rank_shift": 3,
+    "class_change_pct": 9.5,
+    "variants": 42,
+    "text": "Same class in 38 of 42 tested versions of the model; rank moves at most 3 places."
+   }
+  },
+  {
+   "region_psgc": "1900000000",
+   "region_short": "BARMM",
+   "region_name": "Bangsamoro Autonomous Region in Muslim Mindanao (BARMM)",
+   "priority_rank": 14,
+   "priority_score": 33.4,
+   "priority_classification": "Lower Priority",
+   "tier": {
+    "id": "maintain",
+    "label": "Maintain",
+    "text": "Keep standard preparedness; few storms reach this region."
+   },
+   "vulnerability_watch": true,
+   "watch_text": "Vulnerability scores 97 of 100, among the highest of all regions. Few storms reach it, but a strong one would hit families who struggle to recover: keep cash aid and shelter plans ready.",
+   "headline": "Maintain: strengthen light-material homes and plan their early evacuation",
+   "drivers": [
+    {
+     "factor_id": "C",
+     "name": "Socioeconomic vulnerability",
+     "score": 97.1,
+     "strong": true
+    }
+   ],
+   "actions": [
+    {
+     "id": "housing",
+     "title": "Strengthen light-material homes and plan their early evacuation",
+     "detail": "74% of homes, about 618,000 households, have a light or salvaged roof or wall. Retrofit where possible and evacuate them first.",
+     "agencies": [
+      "DHSUD",
+      "LGU",
+      "DSWD"
+     ],
+     "basis": "RA 10121",
+     "driver": "C2",
+     "driver_score": 100
+    },
+    {
+     "id": "cash",
+     "title": "Pre-arrange anticipatory cash aid for 197,000 poor families",
+     "detail": "24% of families are poor. Agree the list, the amount and the forecast trigger so cash reaches them before landfall.",
+     "agencies": [
+      "DSWD",
+      "LGU"
+     ],
+     "basis": "RA 12287 Sec. 10 (early action funds)",
+     "driver": "C1",
+     "driver_score": 94.1
+    },
+    {
+     "id": "surge",
+     "title": "Agree surge evacuation triggers for coastal barangays",
+     "detail": "6% of mapped land is in a medium or high storm surge zone in the worst case. List the coastal barangays and agree when they evacuate.",
+     "agencies": [
+      "LGU",
+      "OCD",
+      "DPWH"
+     ],
+     "basis": "RA 12287 Sec. 5-6 (pre-disaster risk assessment)",
+     "driver": "A4",
+     "driver_score": 81.2
+    }
+   ],
+   "flags": {
+    "poverty": true,
+    "weak_housing": true,
+    "surge": true,
+    "flood": false,
+    "exposure": false
+   },
+   "planning": {
+    "families": 836298,
+    "family_reference_year": 2023,
+    "families_near_typhoons_per_year": 940,
+    "poor_families": 196530,
+    "poverty_pct": 23.5,
+    "weak_housing_pct": 73.9,
+    "households_weak_housing": 618015,
+    "surge_zone_pct": 6.0
+   },
+   "funding": {
+    "fiscal_year": 2025,
+    "per_family_php": 2824,
+    "rank_lowest_first": 16,
+    "regions_compared": 18,
+    "lowest_third": false,
+    "gap_flag": false
+   },
+   "confidence": {
+    "level": "Medium",
+    "largest_rank_shift": 5,
+    "class_change_pct": 4.8,
+    "variants": 42,
+    "text": "Same class in 40 of 42 tested versions of the model; rank moves at most 5 places."
+   }
+  },
+  {
+   "region_psgc": "1000000000",
+   "region_short": "Region X",
+   "region_name": "Region X (Northern Mindanao)",
+   "priority_rank": 15,
+   "priority_score": 33.3,
+   "priority_classification": "Lower Priority",
+   "tier": {
+    "id": "maintain",
+    "label": "Maintain",
+    "text": "Keep standard preparedness; few storms reach this region."
+   },
+   "vulnerability_watch": false,
+   "watch_text": null,
+   "headline": "Maintain: pre-arrange anticipatory cash aid for 227,000 poor families",
+   "drivers": [
+    {
+     "factor_id": "C",
+     "name": "Socioeconomic vulnerability",
+     "score": 69.7,
+     "strong": false
+    }
+   ],
+   "actions": [
+    {
+     "id": "cash",
+     "title": "Pre-arrange anticipatory cash aid for 227,000 poor families",
+     "detail": "18% of families are poor. Agree the list, the amount and the forecast trigger so cash reaches them before landfall.",
+     "agencies": [
+      "DSWD",
+      "LGU"
+     ],
+     "basis": "RA 12287 Sec. 10 (early action funds)",
+     "driver": "C1",
+     "driver_score": 70.6
+    },
+    {
+     "id": "housing",
+     "title": "Strengthen light-material homes and plan their early evacuation",
+     "detail": "54% of homes, about 663,000 households, have a light or salvaged roof or wall. Retrofit where possible and evacuate them first.",
+     "agencies": [
+      "DHSUD",
+      "LGU",
+      "DSWD"
+     ],
+     "basis": "RA 10121",
+     "driver": "C2",
+     "driver_score": 68.8
+    }
+   ],
+   "flags": {
+    "poverty": true,
+    "weak_housing": true,
+    "surge": false,
+    "flood": false,
+    "exposure": false
+   },
+   "planning": {
+    "families": 1234457,
+    "family_reference_year": 2023,
+    "families_near_typhoons_per_year": 35754,
+    "poor_families": 227140,
+    "poverty_pct": 18.4,
+    "weak_housing_pct": 53.7,
+    "households_weak_housing": 663260,
+    "surge_zone_pct": 1.8
+   },
+   "funding": {
+    "fiscal_year": 2025,
+    "per_family_php": 2473,
+    "rank_lowest_first": 13,
+    "regions_compared": 18,
+    "lowest_third": false,
+    "gap_flag": false
+   },
+   "confidence": {
+    "level": "High",
+    "largest_rank_shift": 2,
+    "class_change_pct": 4.8,
+    "variants": 42,
+    "text": "Same class in 40 of 42 tested versions of the model; rank moves at most 2 places."
+   }
+  },
+  {
+   "region_psgc": "0900000000",
+   "region_short": "Region IX",
+   "region_name": "Region IX (Zamboanga Peninsula)",
+   "priority_rank": 16,
+   "priority_score": 32.2,
+   "priority_classification": "Lower Priority",
+   "tier": {
+    "id": "maintain",
+    "label": "Maintain",
+    "text": "Keep standard preparedness; few storms reach this region."
+   },
+   "vulnerability_watch": true,
+   "watch_text": "Vulnerability scores 97 of 100, among the highest of all regions. Few storms reach it, but a strong one would hit families who struggle to recover: keep cash aid and shelter plans ready.",
+   "headline": "Maintain: pre-arrange anticipatory cash aid for 217,000 poor families",
+   "drivers": [
+    {
+     "factor_id": "C",
+     "name": "Socioeconomic vulnerability",
+     "score": 96.9,
+     "strong": true
+    }
+   ],
+   "actions": [
+    {
+     "id": "cash",
+     "title": "Pre-arrange anticipatory cash aid for 217,000 poor families",
+     "detail": "24% of families are poor. Agree the list, the amount and the forecast trigger so cash reaches them before landfall.",
+     "agencies": [
+      "DSWD",
+      "LGU"
+     ],
+     "basis": "RA 12287 Sec. 10 (early action funds)",
+     "driver": "C1",
+     "driver_score": 100
+    },
+    {
+     "id": "housing",
+     "title": "Strengthen light-material homes and plan their early evacuation",
+     "detail": "69% of homes, about 617,000 households, have a light or salvaged roof or wall. Retrofit where possible and evacuate them first.",
+     "agencies": [
+      "DHSUD",
+      "LGU",
+      "DSWD"
+     ],
+     "basis": "RA 10121",
+     "driver": "C2",
+     "driver_score": 93.8
+    }
+   ],
+   "flags": {
+    "poverty": true,
+    "weak_housing": true,
+    "surge": false,
+    "flood": false,
+    "exposure": false
+   },
+   "planning": {
+    "families": 897851,
+    "family_reference_year": 2023,
+    "families_near_typhoons_per_year": 1099,
+    "poor_families": 217280,
+    "poverty_pct": 24.2,
+    "weak_housing_pct": 68.7,
+    "households_weak_housing": 616859,
+    "surge_zone_pct": 5.4
+   },
+   "funding": {
+    "fiscal_year": 2025,
+    "per_family_php": 2037,
+    "rank_lowest_first": 6,
+    "regions_compared": 18,
+    "lowest_third": true,
+    "gap_flag": false
+   },
+   "confidence": {
+    "level": "High",
+    "largest_rank_shift": 3,
+    "class_change_pct": 4.8,
+    "variants": 42,
+    "text": "Same class in 40 of 42 tested versions of the model; rank moves at most 3 places."
+   }
+  },
+  {
+   "region_psgc": "1200000000",
+   "region_short": "Region XII",
+   "region_name": "Region XII (SOCCSKSARGEN)",
+   "priority_rank": 17,
+   "priority_score": 19.0,
+   "priority_classification": "Lower Priority",
+   "tier": {
+    "id": "maintain",
+    "label": "Maintain",
+    "text": "Keep standard preparedness; few storms reach this region."
+   },
+   "vulnerability_watch": false,
+   "watch_text": null,
+   "headline": "Maintain: strengthen light-material homes and plan their early evacuation",
+   "drivers": [
+    {
+     "factor_id": "C",
+     "name": "Socioeconomic vulnerability",
+     "score": 73.0,
+     "strong": false
+    }
+   ],
+   "actions": [
+    {
+     "id": "housing",
+     "title": "Strengthen light-material homes and plan their early evacuation",
+     "detail": "57% of homes, about 647,000 households, have a light or salvaged roof or wall. Retrofit where possible and evacuate them first.",
+     "agencies": [
+      "DHSUD",
+      "LGU",
+      "DSWD"
+     ],
+     "basis": "RA 10121",
+     "driver": "C2",
+     "driver_score": 81.2
+    },
+    {
+     "id": "cash",
+     "title": "Pre-arrange anticipatory cash aid for 194,000 poor families",
+     "detail": "17% of families are poor. Agree the list, the amount and the forecast trigger so cash reaches them before landfall.",
+     "agencies": [
+      "DSWD",
+      "LGU"
+     ],
+     "basis": "RA 12287 Sec. 10 (early action funds)",
+     "driver": "C1",
+     "driver_score": 64.7
+    }
+   ],
+   "flags": {
+    "poverty": true,
+    "weak_housing": true,
+    "surge": false,
+    "flood": false,
+    "exposure": false
+   },
+   "planning": {
+    "families": 1140647,
+    "family_reference_year": 2023,
+    "families_near_typhoons_per_year": 0,
+    "poor_families": 193910,
+    "poverty_pct": 17,
+    "weak_housing_pct": 56.7,
+    "households_weak_housing": 646810,
+    "surge_zone_pct": 0.9
+   },
+   "funding": {
+    "fiscal_year": 2025,
+    "per_family_php": 1842,
+    "rank_lowest_first": 3,
+    "regions_compared": 18,
+    "lowest_third": true,
+    "gap_flag": false
+   },
+   "confidence": {
+    "level": "High",
+    "largest_rank_shift": 0,
+    "class_change_pct": 0,
+    "variants": 42,
+    "text": "Same class in 42 of 42 tested versions of the model; rank moves at most 0 places."
+   }
+  },
+  {
+   "region_psgc": "1800000000",
+   "region_short": "NIR",
+   "region_name": "Negros Island Region (NIR)",
+   "priority_rank": null,
+   "priority_score": null,
+   "priority_classification": "Unclassified",
+   "tier": {
+    "id": "data-gap",
+    "label": "Fill the data gap",
+    "text": "The score is incomplete, so priority is unknown."
+   },
+   "vulnerability_watch": false,
+   "watch_text": null,
+   "headline": "Priority unknown until the data gap is filled",
+   "drivers": [],
+   "actions": [
+    {
+     "id": "data",
+     "title": "Complete the region's housing and damage data",
+     "detail": "The region has no complete score, so its priority is unknown. Collect weak-housing and past-damage data for all its provinces.",
+     "agencies": [
+      "PSA",
+      "OCD"
+     ],
+     "basis": "Recommendation 2",
+     "driver": "data",
+     "driver_score": null
+    }
+   ],
+   "flags": {
+    "poverty": true,
+    "weak_housing": false,
+    "surge": false,
+    "flood": false,
+    "exposure": false
+   },
+   "planning": {
+    "families": 1180708,
+    "family_reference_year": 2023,
+    "families_near_typhoons_per_year": 76029,
+    "poor_families": 266840,
+    "poverty_pct": 22.6,
+    "weak_housing_pct": null,
+    "households_weak_housing": null,
+    "surge_zone_pct": 4.7
+   },
+   "funding": {
+    "fiscal_year": 2025,
+    "per_family_php": 2241,
+    "rank_lowest_first": 9,
+    "regions_compared": 18,
+    "lowest_third": false,
+    "gap_flag": false
+   },
+   "confidence": {
+    "level": "Not rated",
+    "largest_rank_shift": null,
+    "class_change_pct": null,
+    "variants": null,
+    "text": "Not scored, so there is no rank to test."
+   }
+  }
+ ],
+ "storm_stages": [
+  {
+   "id": "h72",
+   "hours_before": 72,
+   "label": "72 h before impact",
+   "actions": [
+    {
+     "id": "alert",
+     "title": "Convene the regional DRRM council and raise the alert level",
+     "agencies": [
+      "OCD"
+     ],
+     "when": []
+    },
+    {
+     "id": "preposition",
+     "title": "Pre-position food packs and relief items",
+     "agencies": [
+      "DSWD",
+      "OCD"
+     ],
+     "when": [
+      "within_100km"
+     ]
+    },
+    {
+     "id": "release",
+     "title": "Ready the Quick Response Fund and early action funds",
+     "agencies": [
+      "LGU",
+      "DBM"
+     ],
+     "when": [
+      "within_100km"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h48",
+   "hours_before": 48,
+   "label": "48 h before impact",
+   "actions": [
+    {
+     "id": "centres",
+     "title": "Open and stock evacuation centres",
+     "agencies": [
+      "LGU",
+      "DSWD"
+     ],
+     "when": [
+      "within_100km"
+     ]
+    },
+    {
+     "id": "cash",
+     "title": "Release anticipatory cash to poor families",
+     "agencies": [
+      "DSWD",
+      "LGU"
+     ],
+     "when": [
+      "within_100km",
+      "poverty"
+     ]
+    },
+    {
+     "id": "teams",
+     "title": "Position rescue teams, boats and heavy equipment",
+     "agencies": [
+      "OCD",
+      "DPWH"
+     ],
+     "when": [
+      "severe"
+     ]
+    },
+    {
+     "id": "health",
+     "title": "Stock hospitals and check backup power",
+     "agencies": [
+      "DOH"
+     ],
+     "when": [
+      "within_100km"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h24",
+   "hours_before": 24,
+   "label": "24 h before impact",
+   "actions": [
+    {
+     "id": "evac-homes",
+     "title": "Pre-emptively evacuate light-material homes",
+     "agencies": [
+      "LGU"
+     ],
+     "when": [
+      "within_100km",
+      "weak_housing"
+     ]
+    },
+    {
+     "id": "evac-surge",
+     "title": "Evacuate coastal barangays in surge zones",
+     "agencies": [
+      "LGU"
+     ],
+     "when": [
+      "direct_hit",
+      "surge"
+     ]
+    },
+    {
+     "id": "evac-flood",
+     "title": "Evacuate flood- and landslide-prone areas",
+     "agencies": [
+      "LGU"
+     ],
+     "when": [
+      "heavy_rain"
+     ]
+    },
+    {
+     "id": "suspend",
+     "title": "Suspend classes and sea travel",
+     "agencies": [
+      "LGU",
+      "DepEd",
+      "PCG"
+     ],
+     "when": [
+      "within_100km"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h12",
+   "hours_before": 12,
+   "label": "12 h before impact",
+   "actions": [
+    {
+     "id": "complete",
+     "title": "Complete evacuations; everyone else shelters in place",
+     "agencies": [
+      "LGU"
+     ],
+     "when": [
+      "within_100km"
+     ]
+    },
+    {
+     "id": "crews",
+     "title": "Put power, water and road crews on standby",
+     "agencies": [
+      "DPWH",
+      "LGU"
+     ],
+     "when": [
+      "within_100km"
+     ]
+    }
+   ]
+  }
+ ],
+ "conditions": [
+  {
+   "id": "within_100km",
+   "text": "The storm centre passes within 100 km of the region"
+  },
+  {
+   "id": "direct_hit",
+   "text": "The storm centre crosses the region"
+  },
+  {
+   "id": "severe",
+   "text": "Direct hit, or heavy or extreme simulated rain"
+  },
+  {
+   "id": "heavy_rain",
+   "text": "Heavy or extreme simulated rain (7.5 mm/h or more)"
+  },
+  {
+   "id": "poverty",
+   "text": "Poverty (C1) scores 60 or more"
+  },
+  {
+   "id": "weak_housing",
+   "text": "Weak housing (C2) scores 60 or more"
+  },
+  {
+   "id": "surge",
+   "text": "Storm surge zone (A4) scores 60 or more"
+  }
+ ]
+}

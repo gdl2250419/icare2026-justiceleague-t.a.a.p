@@ -1,0 +1,48 @@
+/* Action plan. Cards keep the shared Liquid Glass material; this file only lays out the lanes. */
+.plan-bar { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s4) var(--s5); margin: var(--s5) 0 var(--s6); }
+.plan-bar__agency select { min-width: 280px; }
+.plan-bar__stats { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); font-size: 0.82rem; color: var(--ink-2); flex: 1; }
+.plan-bar__stats b { font-size: 1.1rem; color: var(--ink); margin-right: 4px; }
+.plan-bar__out { display: flex; gap: var(--s2); }
+
+.plan-lane { margin-bottom: var(--s7); }
+.plan-lane__head { display: grid; gap: 4px; margin-bottom: var(--s4); padding-left: 14px; border-left: 4px solid var(--line-strong); }
+.plan-lane--act-first .plan-lane__head { border-left-color: #c2361f; }
+.plan-lane--plan .plan-lane__head { border-left-color: #f0b429; }
+.plan-lane__head h2 { font-size: 1.25rem; }
+.plan-lane__head p { margin: 0; color: var(--muted); font-size: 0.86rem; }
+.plan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: var(--s4); align-items: start; }
+
+.plan-card { display: grid; gap: var(--s4); }
+.plan-card--first { box-shadow: 0 0 0 2px #c2361f inset, var(--shadow); }
+.plan-card__head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; }
+.plan-card__head h3 { font-size: 1.1rem; }
+.plan-card__head h3 a { color: var(--ink); text-decoration: none; }
+.plan-card__head h3 a:hover { text-decoration: underline; }
+.plan-card__tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.plan-card__why { display: grid; gap: 6px; }
+.plan-k { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.plan-card__why .plan-k { margin-bottom: 0; }
+.plan-more { margin-top: 10px; }
+.plan-more > summary { cursor: pointer; font-size: 0.8rem; font-weight: 600; color: var(--brand-2); margin-bottom: 10px; }
+.plan-more .ds-actions { counter-reset: ds 2; }
+.plan-card__foot { margin: 0; }
+.plan-rules summary { cursor: pointer; }
+.plan-rules ul { font-size: 0.84rem; color: var(--ink-2); }
+
+@media print {
+  .plan-grid { grid-template-columns: 1fr; }
+  .plan-card { break-inside: avoid; }
+  .plan-more { display: block; }
+  .plan-more > summary { display: none; }
+}
+
+/* compare */
+.plan-card__head { grid-template-columns: auto minmax(0, 1fr) auto; }
+.plan-pick { align-self: start; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--glass-strong); font: 600 0.74rem var(--font); color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.plan-pick:hover { background: var(--surface-2); }
+.plan-pick.is-on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.plan-compare { margin-bottom: var(--s6); }
+.plan-compare th[scope='row'] { white-space: normal; min-width: 150px; color: var(--muted); }
+.plan-compare td { vertical-align: top; min-width: 180px; }
+.plan-compare__x { min-height: 26px; width: 26px; padding: 0; margin-left: 4px; }

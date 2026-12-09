@@ -1,0 +1,674 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "decision",
+  "description": "GET /api/decision = data/ui/decision/guide.json (risk/decision.py). Advisory guidance: what to do, where, who leads and by when",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "data_class": {
+      "type": "string",
+      "enum": [
+        "guidance"
+      ]
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "calculation_timestamp": {
+      "type": "string"
+    },
+    "disclaimer": {
+      "type": "string"
+    },
+    "rules": {
+      "type": "object",
+      "properties": {
+        "driver_min_score": {
+          "type": "number"
+        },
+        "strong_driver_min_score": {
+          "type": "number"
+        },
+        "vulnerability_watch_min_score": {
+          "type": "number"
+        },
+        "thresholds": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "driver_min_score",
+        "strong_driver_min_score",
+        "vulnerability_watch_min_score",
+        "thresholds",
+        "notes"
+      ]
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "prepare",
+              "respond",
+              "fund"
+            ]
+          },
+          "question": {
+            "type": "string"
+          },
+          "use": {
+            "type": "string"
+          },
+          "users": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "page": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "question",
+          "use",
+          "users",
+          "page"
+        ]
+      }
+    },
+    "agencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "OCD",
+              "DSWD",
+              "LGU",
+              "DPWH",
+              "DHSUD",
+              "DOH",
+              "DILG",
+              "DBM",
+              "BLGF",
+              "PAGASA",
+              "PCG",
+              "DepEd",
+              "PSA"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role"
+        ]
+      }
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "region_psgc": {
+            "type": "string"
+          },
+          "region_short": {
+            "type": "string"
+          },
+          "region_name": {
+            "type": "string"
+          },
+          "priority_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priority_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priority_classification": {
+            "type": "string",
+            "enum": [
+              "High Priority",
+              "Moderate Priority",
+              "Lower Priority",
+              "Unclassified"
+            ]
+          },
+          "tier": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "act-first",
+                  "plan",
+                  "maintain",
+                  "data-gap"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "text"
+            ]
+          },
+          "vulnerability_watch": {
+            "type": "boolean"
+          },
+          "watch_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "headline": {
+            "type": "string"
+          },
+          "drivers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "factor_id": {
+                  "type": "string",
+                  "enum": [
+                    "A",
+                    "B",
+                    "C",
+                    "D"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "number"
+                },
+                "strong": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "factor_id",
+                "name",
+                "score",
+                "strong"
+              ]
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "agencies": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "OCD",
+                      "DSWD",
+                      "LGU",
+                      "DPWH",
+                      "DHSUD",
+                      "DOH",
+                      "DILG",
+                      "DBM",
+                      "BLGF",
+                      "PAGASA",
+                      "PCG",
+                      "DepEd",
+                      "PSA"
+                    ]
+                  }
+                },
+                "basis": {
+                  "type": "string"
+                },
+                "driver": {
+                  "type": "string"
+                },
+                "driver_score": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "detail",
+                "agencies",
+                "basis",
+                "driver",
+                "driver_score"
+              ]
+            }
+          },
+          "flags": {
+            "type": "object",
+            "properties": {
+              "poverty": {
+                "type": "boolean"
+              },
+              "weak_housing": {
+                "type": "boolean"
+              },
+              "surge": {
+                "type": "boolean"
+              },
+              "flood": {
+                "type": "boolean"
+              },
+              "exposure": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "poverty",
+              "weak_housing",
+              "surge",
+              "flood",
+              "exposure"
+            ]
+          },
+          "planning": {
+            "type": "object",
+            "properties": {
+              "families": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "family_reference_year": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "families_near_typhoons_per_year": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "poor_families": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "poverty_pct": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "weak_housing_pct": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "households_weak_housing": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "surge_zone_pct": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "families",
+              "family_reference_year",
+              "families_near_typhoons_per_year",
+              "poor_families",
+              "poverty_pct",
+              "weak_housing_pct",
+              "households_weak_housing",
+              "surge_zone_pct"
+            ]
+          },
+          "funding": {
+            "type": "object",
+            "properties": {
+              "fiscal_year": {
+                "type": "integer"
+              },
+              "per_family_php": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "rank_lowest_first": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "regions_compared": {
+                "type": "integer"
+              },
+              "lowest_third": {
+                "type": "boolean"
+              },
+              "gap_flag": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "fiscal_year",
+              "per_family_php",
+              "rank_lowest_first",
+              "regions_compared",
+              "lowest_third",
+              "gap_flag"
+            ]
+          },
+          "confidence": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "type": "string",
+                "enum": [
+                  "High",
+                  "Medium",
+                  "Low",
+                  "Not rated"
+                ]
+              },
+              "largest_rank_shift": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "class_change_pct": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "variants": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "level",
+              "largest_rank_shift",
+              "class_change_pct",
+              "variants",
+              "text"
+            ]
+          }
+        },
+        "required": [
+          "region_psgc",
+          "region_short",
+          "region_name",
+          "priority_rank",
+          "priority_score",
+          "priority_classification",
+          "tier",
+          "vulnerability_watch",
+          "watch_text",
+          "headline",
+          "drivers",
+          "actions",
+          "flags",
+          "planning",
+          "funding",
+          "confidence"
+        ]
+      }
+    },
+    "storm_stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "hours_before": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "agencies": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "OCD",
+                      "DSWD",
+                      "LGU",
+                      "DPWH",
+                      "DHSUD",
+                      "DOH",
+                      "DILG",
+                      "DBM",
+                      "BLGF",
+                      "PAGASA",
+                      "PCG",
+                      "DepEd",
+                      "PSA"
+                    ]
+                  }
+                },
+                "when": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "within_100km",
+                      "direct_hit",
+                      "severe",
+                      "heavy_rain",
+                      "poverty",
+                      "weak_housing",
+                      "surge"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "agencies",
+                "when"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "hours_before",
+          "label",
+          "actions"
+        ]
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "within_100km",
+              "direct_hit",
+              "severe",
+              "heavy_rain",
+              "poverty",
+              "weak_housing",
+              "surge"
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "data_class",
+    "model_version",
+    "calculation_timestamp",
+    "disclaimer",
+    "rules",
+    "decisions",
+    "agencies",
+    "regions",
+    "storm_stages",
+    "conditions"
+  ]
+}

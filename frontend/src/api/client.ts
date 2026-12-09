@@ -11,7 +11,7 @@
  */
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import type {
-  FactorResultsResponse, FundingComparisonResponse, HealthResponse, IndicatorResultsResponse, MethodologyResponse,
+  DecisionResponse, FactorResultsResponse, FundingComparisonResponse, HealthResponse, IndicatorResultsResponse, MethodologyResponse,
   RegionalPriorityResponse, RegionsResponse, SimulationAnalogsResponse, SimulationIndexResponse, SimulationResponse, StormResponse, StormsIndexResponse, ValidationReportResponse,
 } from './contract.gen';
 
@@ -33,6 +33,7 @@ export const endpoints = {
   simulation: '/api/simulation',
   scenario: (id: string) => `/api/simulation/${encodeURIComponent(id)}`,
   analogs: '/api/simulation/analogs',
+  decision: '/api/decision',
 } as const;
 
 export interface Responses {
@@ -46,6 +47,7 @@ export interface Responses {
   '/api/regions': RegionsResponse;
   '/api/storms': StormsIndexResponse;
   '/api/simulation': SimulationIndexResponse;
+  '/api/decision': DecisionResponse;
 }
 
 export class ApiError extends Error {
@@ -152,6 +154,8 @@ export const useStorm = (sid: string | null) => useResource<StormResponse>(sid ?
 /** One scenario of a HYPOTHETICAL storm (risk/simulation.py), e.g. amihan-moderate-sty. */
 export const useScenario = (id: string | null) => useResource<SimulationResponse>(id ? endpoints.scenario(id) : null);
 /** Past storms (HISTORICAL observations) and the similarity rule, to match a custom storm in the browser. Loaded only when needed. */
+/** Advisory guidance per region and the storm action windows (risk/decision.py). */
+export const useDecision = () => useResource('/api/decision');
 export const useAnalogLibrary = (on: boolean) => useResource<SimulationAnalogsResponse>(on ? endpoints.analogs : null);
 
 /** Several resources as one: loading until all have answered; error if any failed with nothing to show. */

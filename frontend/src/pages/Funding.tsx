@@ -6,27 +6,33 @@
  * - The decision-relevant flag the backend computes, relatively_low_funded_high_priority, leads.
  * - Hick's Law: one choice (fiscal year), as a segmented control.
  * - Ordered bars (ranking view), with the backend's "lowest third" flag shown as given.
+ * - Where money lags risk, the decision guidance's response (risk/decision.py) is shown before the
+ *   table: the early action plan, its lead agencies and legal basis.
  */
 import { useMemo, useState } from 'react';
 import { CLASS_STYLE, fmtDate, fmtPhp, fmtPhpBig, useModel } from '../api/model';
 import type { FundingRow } from '../api/contract.gen';
 import { BackendState, ClassBadge, Empty, PageHead, Segmented, SourceBadge, Takeaway } from '../components/ui';
 import { href } from '../state/router';
+import { useDecision } from '../api/client';
+import type { Guide } from '../api/decision';
+import { AgencyTags, ConfidenceTag } from '../components/decision';
 
 export default function Funding() {
   const m = useModel();
+  const d = useDecision();
   return (
     <>
       <PageHead eyebrow="Disaster funds" title="Local disaster funds beside typhoon priority"
         intro="How much each region's local governments set aside for disasters, per family, next to its typhoon priority." />
       <BackendState {...m} onRetry={m.retry} height={420}>
-        {() => <Body m={m} />}
+        {() => <Body m={m} guide={d.data ?? null} />}
       </BackendState>
     </>
   );
 }
 
-function Body({ m }: { m: ReturnType<typeof useModel> }) {
+function Body({ m, guide }: { m: ReturnType<typeof useModel>; guide: Guide | null }) {
   const rows = useMemo(() => m.regions.flatMap((r) => r.funding), [m.regions]);
   const years = useMemo(() => [...new Set(rows.map((r) => r.fiscal_year))].sort((a, b) => a - b), [rows]);
   const [year, setYear] = useState(() => years.at(-1) ?? 0);
@@ -34,6 +40,8 @@ function Body({ m }: { m: ReturnType<typeof useModel> }) {
   const list = rows.filter((r) => r.fiscal_year === year).sort((a, b) => (b.funding_per_family_php ?? -1) - (a.funding_per_family_php ?? -1));
   const max = Math.max(...list.map((r) => r.funding_per_family_php ?? 0), 1);
   const flagged = list.filter((r) => r.relatively_low_funded_high_priority);
+  const gaps = guide?.regions.filter((r) => r.funding.gap_flag) ?? [];
+  const modGaps = gaps.filter((r) => r.priority_classification === 'Moderate Priority');
   const anyYearFlagged = [...new Set(rows.filter((r) => r.relatively_low_funded_high_priority).map((r) => r.region_name))];
   return (
     <>
@@ -42,7 +50,32 @@ function Body({ m }: { m: ReturnType<typeof useModel> }) {
           ? <>In FY {year}, {flagged.map((r) => r.region_name).join(', ')} {flagged.length === 1 ? 'is' : 'are'} both <strong>High Priority</strong> and in the lowest third for disaster funds per family.</>
           : <>In FY {year}, no High Priority region is in the lowest third for disaster funds per family.</>}
         {anyYearFlagged.length > 0 && <> Across all years, the backend flags: {anyYearFlagged.join(', ')}.</>}
+        {modGaps.length > 0 && year === modGaps[0].funding.fiscal_year && <> {flagged.length ? 'Also' : 'But'} <strong>{modGaps.map((r) => r.region_short).join(', ')}</strong> {modGaps.length === 1 ? 'is' : 'are'} moderate priority with funds in the lowest third: the action plan recommends early action plans there.</>}
       </Takeaway>
+
+      {gaps.length > 0 && guide && (
+        <section className="card" style={{ marginTop: 'var(--s5)' }} aria-labelledby="gap-h">
+          <div className="card__head">
+            <div>
+              <h2 id="gap-h">Where money lags risk: recommended response</h2>
+              <p className="card__sub">Regions with moderate or high priority whose local disaster funds per family are in the lowest third, FY {gaps[0].funding.fiscal_year}. Funds are not part of the score; this does not measure how much is needed.</p>
+            </div>
+            <a className="btn" href={href({ page: 'plan', agency: 'DILG' })}>DILG tasks in the action plan</a>
+          </div>
+          <ul className="fund-gaps">
+            {gaps.map((r) => {
+              const a = r.actions.find((x) => x.id === 'fund');
+              return (
+                <li key={r.region_psgc}>
+                  <div><a href={href({ page: 'plan', focus: r.region_psgc })}><strong>{r.region_short}</strong></a> <ClassBadge value={r.priority_classification} short /> <ConfidenceTag c={r.confidence} /></div>
+                  <div className="fund-gaps__num"><b>₱{r.funding.per_family_php?.toLocaleString('en-PH') ?? '–'}</b><small>per family · {r.funding.rank_lowest_first} of {r.funding.regions_compared} from lowest</small></div>
+                  {a && <div className="fund-gaps__act"><strong>{a.title}</strong><AgencyTags ids={a.agencies} guide={guide} /><p className="small muted">{a.detail} {a.basis}.</p></div>}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <section className="card" style={{ marginTop: 'var(--s5)' }} aria-labelledby="fy-h">
         <div className="card__head">

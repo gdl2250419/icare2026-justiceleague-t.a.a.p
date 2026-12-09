@@ -1,7 +1,8 @@
 /**
  * Panel for a HYPOTHETICAL storm (cyclone mode, Upcoming group): Typhoon Amihan or Bagwis (backend
  * scenario files, /api/simulation/<id>, risk/simulation.py) or a custom storm plotted in the app.
- * Tabs: its simulated forecast; its exposure, region by region, next to each region's backend
+ * Tabs: what to do and by when (Act: the backend's storm action windows applied to each region's hours
+ * to impact, risk/decision.py); its simulated forecast; its exposure, region by region, next to each region's backend
  * priority class and score; a 0–100 risk score built from past storms; the past storms it was
  * compared with. A custom storm has no risk score (the backend makes those); its past storms are matched in the browser.
  *
@@ -23,8 +24,10 @@ import { CATEGORY_COLOR, CLASS_ORDER, CLASS_STYLE, categoryColor, fmtDate, fmtDa
 import { RAIN_COLORS } from '../sim/fields';
 import { useStorm } from '../api/client';
 import { COMPARE_COLOR } from '../sim/stormLayer';
+import { fmtCount, fmtLead, stormPlan, type Guide, type RegionPlan } from '../api/decision';
+import { AgencyTags } from './decision';
 
-type Tab = 'forecast' | 'exposure' | 'risk' | 'past';
+type Tab = 'act' | 'forecast' | 'exposure' | 'risk' | 'past';
 const RAIN_LABEL: Record<string, string> = { light: 'Light', moderate: 'Moderate', heavy: 'Heavy', extreme: 'Extreme' };
 const LEVEL_COLOR: Record<string, string> = { Low: '#7fd3c8', Moderate: '#f4c542', High: '#f08a24', 'Very high': '#d7263d' };
 /** Wind scale for the intensity indicator, km/h (the backend's PAGASA classes: TD, TS 62+, STS 89+, TY 118+, STY 185+). */
@@ -38,7 +41,7 @@ export function SimTag({ kind = 'sim' }: { kind?: 'sim' | 'hist' }) {
 
 const rel = (h: number) => (h === 0 ? 'T0' : `T${h > 0 ? '+' : '−'}${Math.abs(Math.round(h))} h`);
 
-export function SimPanel({ index, view: scen, regionNames, geo, nowHour, nowWind, nowCategory, onScrub, onRegion, compareSid, onCompare, onReplay, onClose, loading, pastNote = null }: {
+export function SimPanel({ index, view: scen, regionNames, geo, nowHour, nowWind, nowCategory, onScrub, onRegion, compareSid, onCompare, onReplay, onClose, loading, pastNote = null, guide = null }: {
   index: SimulationIndexResponse | null; view: SimView; regionNames: Map<string, string>; geo: RegionsResponse | undefined;
   /** playback time in hours relative to the advisory (T0) */
   nowHour: number; nowWind: number | null; nowCategory: string | null;
@@ -46,18 +49,21 @@ export function SimPanel({ index, view: scen, regionNames, geo, nowHour, nowWind
   compareSid: string | null; onCompare: (sid: string | null) => void; onReplay: (sid: string) => void; onClose: () => void; loading: boolean;
   /** custom storm: why there are no past storms yet (library loading or unavailable) */
   pastNote?: string | null;
+  /** decision guidance (risk/decision.py): the storm action windows and each region's flags */
+  guide?: Guide | null;
 }) {
-  const [want, setTab] = useState<Tab>('forecast');
+  // decision first: the Act tab opens by default when the guidance is there
+  const [want, setTab] = useState<Tab>('act');
   const s = scen.summary;
   const lf = s.landfall;
   const risk = scen.risk;
   const land = useLandOutline(geo);
   const name = scen.custom ? 'The custom storm' : `Typhoon ${scen.name}`;
-  const tabs: [Tab, string][] = [['forecast', 'Forecast'], ['exposure', 'Exposure']];
+  const tabs: [Tab, string][] = [...(guide ? [['act', 'Act'] as [Tab, string]] : []), ['forecast', 'Forecast'], ['exposure', 'Exposure']];
   if (risk) tabs.push(['risk', `Risk ${risk.score.toFixed(0)}`]);
   // a custom storm always has the tab, so a missing past-storm library is explained instead of hidden
   if (scen.analogs.length || scen.custom) tabs.push(['past', 'Past storms']);
-  const tab = tabs.some(([id]) => id === want) ? want : 'forecast';
+  const tab = tabs.some(([id]) => id === want) ? want : tabs[0][0];
   return (
     <aside className="region-card sim-panel" role="dialog" aria-modal="false" aria-labelledby="sim-title" aria-busy={loading}>
       <header className="region-card__head">
@@ -123,6 +129,8 @@ export function SimPanel({ index, view: scen, regionNames, geo, nowHour, nowWind
 
         </section>
       )}
+
+      {tab === 'act' && guide && <Act view={scen} guide={guide} nowHour={nowHour} onRegion={onRegion} onScrub={onScrub} />}
 
       {tab === 'exposure' && <Exposure view={scen} onRegion={onRegion} />}
 
@@ -359,5 +367,68 @@ function TrackThumb({ sid, land, sim }: { sid: string; land: string; sim: SimVie
         {past && <path d={past} className="sim-thumb__past" style={{ stroke: COMPARE_COLOR }} />}
       </g>
     </svg>
+  );
+}
+
+/**
+ * Act: who must act, on what, and by when, for each region within 100 km, at the playback time.
+ * Patterned on forecast-based early action protocols: stages counted back from impact (72/48/24/12 h),
+ * each with its actions and lead agencies, marked open now, next, later or closed. Windows that
+ * were already due before the advisory (T0) are called out, because their actions must be squeezed
+ * into the time left. The stages and conditions come from the backend; only the clock is applied here.
+ */
+function Act({ view, guide, nowHour, onRegion, onScrub }: { view: SimView; guide: Guide; nowHour: number; onRegion: (psgc: string) => void; onScrub: (h: number) => void }) {
+  const plans = useMemo(() => stormPlan(guide, view.regions, nowHour), [guide, view.regions, nowHour]);
+  const coming = plans.filter((p) => p.impact > nowHour);
+  const lead = coming[0];
+  const openNow = lead?.windows.find((w) => w.status === 'now');
+  const late = plans.filter((p) => p.lateAtT0 > 0);
+  const cone = view.regions.filter((r) => !r.within_100km && r.in_cone);
+  return (
+    <section id="sim-pane-act" role="tabpanel" aria-labelledby="sim-tab-act" className="sim-pane ds-storm">
+      {plans.length === 0 ? <p className="sim-facts">No region is within 100 km of this track, so no action window opens. {cone.length > 0 && <>Keep {cone.map((r) => r.region_short).join(', ')} (in the forecast cone) on alert.</>}</p> : (
+        <div className="ds-decide" role="status" aria-live="polite">
+          <b>Decide now · {nowHour < 0 ? `${fmtLead(-nowHour)} before the advisory` : `T+${Math.round(nowHour)} h`}</b>
+          {lead ? (
+            <p><strong>{lead.region.region_short}</strong> is reached in <strong>{fmtLead(lead.impact - nowHour)}</strong>
+              {openNow ? <>: {openNow.actions.slice(0, 2).map((a) => a.title.charAt(0).toLowerCase() + a.title.slice(1)).join('; ')}.</> : <>. Its next window opens in {fmtLead((lead.windows.find((w) => w.due > nowHour)?.due ?? lead.impact) - nowHour)}.</>}
+              {coming.length > 1 && <> Then {coming.slice(1, 3).map((p) => `${p.region.region_short} in ${fmtLead(p.impact - nowHour)}`).join(', ')}{coming.length > 3 ? ` and ${coming.length - 3} more` : ''}.</>}</p>
+          ) : <p>Every region in reach has been reached. Move to response: rescue, relief and damage assessment.</p>}
+        </div>
+      )}
+      {late.length > 0 && nowHour <= 0.5 && (
+        <p className="ds-storm__late"><strong>Short lead time.</strong> This advisory comes {fmtLead(plans[0].impact)} before {plans[0].region.region_short} is reached, so {late.length === 1 ? 'its' : `${late.length} regions'`} earliest window{plans[0].lateAtT0 > 1 || late.length > 1 ? 's were' : ' was'} already due. Those actions must fit into the time left; the between-storm action plan is what makes that possible.</p>
+      )}
+      {plans.map((p, k) => <ActRegion key={p.region.region_psgc} p={p} guide={guide} nowHour={nowHour} open={k === 0 || p === lead} onRegion={onRegion} onScrub={onScrub} />)}
+      <p className="sim-facts">Windows count back from when the centre first comes within 100 km of the region. Stages and conditions: <code>risk/decision.py</code>. Advisory only: follow PAGASA and your local disaster office.</p>
+    </section>
+  );
+}
+
+function ActRegion({ p, guide, nowHour, open, onRegion, onScrub }: { p: RegionPlan; guide: Guide; nowHour: number; open: boolean; onRegion: (psgc: string) => void; onScrub: (h: number) => void }) {
+  const r = p.region, g = p.guide;
+  const cls = g?.priority_classification;
+  const reached = p.impact <= nowHour;
+  const tags = [r.crossed ? 'Direct hit' : 'Within 100 km', r.rain_level ? `${RAIN_LABEL[r.rain_level]} rain` : null, cls].filter(Boolean).join(' · ');
+  return (
+    <details className="ds-storm__region" open={open}>
+      <summary>
+        <i className="ds-storm__dot" style={{ background: cls ? CLASS_STYLE[cls].color : '#888' }} aria-hidden="true" />
+        <span className="ds-storm__name">{r.region_short}<small>{tags}</small></span>
+        <span className="ds-storm__eta">{reached ? 'Reached' : `in ${fmtLead(p.impact - nowHour)}`}<small>{rel(p.impact)}</small></span>
+      </summary>
+      {g && <p className="sim-facts" style={{ margin: '8px 0 0' }}>Planning: {fmtCount(g.planning.households_weak_housing)} households in weak housing · {fmtCount(g.planning.poor_families)} poor families · {g.tier.label.toLowerCase()} between storms.</p>}
+      <ol className="ds-windows">
+        {p.windows.map((w) => (
+          <li key={w.stage.id} className={`ds-window ds-window--${w.status}`}>
+            <button type="button" className="ds-window__when" onClick={() => onScrub(Math.max(w.due, 0))} title="Move the storm to this time">
+              {w.stage.label.replace(' before impact', '')}<b>{w.status === 'now' ? 'Open now' : w.status === 'next' ? `in ${fmtLead(w.due - nowHour)}` : w.status === 'later' ? `in ${fmtLead(w.due - nowHour)}` : w.due < 0 ? 'Before T0' : 'Closed'}</b>
+            </button>
+            <ul>{w.actions.map((a) => <li key={a.id}><span>{a.title}</span><AgencyTags ids={a.agencies} guide={guide} /></li>)}</ul>
+          </li>
+        ))}
+      </ol>
+      <button type="button" className="storm-bar__link" onClick={() => onRegion(r.region_psgc)}>Open {r.region_short}</button>
+    </details>
   );
 }

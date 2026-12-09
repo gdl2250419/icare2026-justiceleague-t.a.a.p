@@ -1,0 +1,88 @@
+/*
+ * Decision-support pieces. They sit on the light dashboard pages and on the dark glass of the map,
+ * so neutral fills are mixed from currentColor. Colour carries meaning only: tier (act first is the
+ * one saturated tag), confidence (a quiet three-step scale) and the storm windows' status.
+ */
+.ds-agencies { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.ds-agency {
+  display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 999px;
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent); color: inherit; opacity: 0.85;
+}
+.ds-agency.is-lead { background: color-mix(in srgb, currentColor 10%, transparent); opacity: 1; }
+.ds-agency.is-on { background: #1f56c9; border-color: #1f56c9; color: #fff; opacity: 1; }
+
+.ds-tier, .ds-conf, .ds-watch {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 10px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; white-space: nowrap;
+}
+.ds-tier { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ds-tier--act-first { background: #c2361f; color: #fff; }
+.ds-tier--plan { background: #f0b429; color: #3b2600; }
+.ds-tier--data-gap { border: 1px dashed currentColor; background: transparent; }
+.ds-conf { border: 1px solid color-mix(in srgb, currentColor 25%, transparent); font-weight: 600; }
+.ds-conf::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: 0.35; }
+.ds-conf--high::before { opacity: 1; background: #1a8a5a; }
+.ds-conf--medium::before { opacity: 1; background: #d99a00; }
+.ds-conf--low::before { opacity: 1; background: #c2361f; }
+.ds-watch { background: #f3e8ff; color: #5b2a86; }
+
+.ds-drivers { display: flex; flex-wrap: wrap; gap: 6px; }
+.ds-driver { display: inline-flex; gap: 6px; align-items: baseline; padding: 3px 10px; border-radius: 8px; font-size: 0.74rem; background: color-mix(in srgb, currentColor 7%, transparent); }
+.ds-driver b { font-variant-numeric: tabular-nums; }
+.ds-driver.is-strong { background: color-mix(in srgb, #c2361f 16%, transparent); }
+
+.ds-actions { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: ds; }
+.ds-action { position: relative; padding-left: 30px; counter-increment: ds; }
+.ds-action::before {
+  content: counter(ds); position: absolute; left: 0; top: 1px; width: 21px; height: 21px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 0.68rem; font-weight: 800;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.ds-action__head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.ds-action__head strong { font-size: 0.86rem; line-height: 1.35; }
+.ds-action__detail { margin: 4px 0 0; font-size: 0.78rem; line-height: 1.45; opacity: 0.82; }
+.ds-basis { display: inline-block; margin-left: 4px; font-size: 0.7rem; font-weight: 600; opacity: 0.75; }
+
+.ds-needs { display: grid; gap: 12px; }
+.ds-needs__tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.ds-needs--compact { gap: 8px; }
+.ds-needs--compact .ds-actions { gap: 6px; }
+.ds-needs--compact .ds-action__head strong { font-size: 0.78rem; font-weight: 600; }
+.ds-watch-text { margin: 0; font-size: 0.78rem; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, #7c3aed 10%, transparent); }
+.ds-more { font-size: 0.78rem; font-weight: 600; color: inherit; }
+
+/* storm action windows (the dark storm panel) */
+.ds-storm { display: grid; gap: 10px; }
+.ds-storm__region { border-radius: 14px; padding: 10px 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); }
+.ds-storm__region > summary { list-style: none; cursor: pointer; color: inherit; font-weight: inherit; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.ds-storm__region > summary::-webkit-details-marker { display: none; }
+.ds-storm__dot { width: 10px; height: 10px; border-radius: 50%; }
+.ds-storm__name { display: grid; font-weight: 700; font-size: 0.86rem; }
+.ds-storm__name small { font-weight: 500; font-size: 0.72rem; opacity: 0.75; }
+.ds-storm__eta { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; font-size: 0.95rem; }
+.ds-storm__eta small { display: block; font-size: 0.66rem; font-weight: 600; opacity: 0.7; }
+.ds-storm__late { margin: 8px 0 0; font-size: 0.74rem; padding: 6px 10px; border-radius: 10px; background: rgba(255, 153, 102, 0.18); color: #ffd2b8; }
+.ds-windows { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.ds-window { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.ds-window__when { display: block; align-self: start; padding: 0; border: 0; background: none; color: inherit; font: 700 0.7rem/1.3 var(--font); text-align: left; cursor: pointer; }
+.ds-window__when:hover { text-decoration: underline; }
+.ds-window__when b { display: block; font-size: 0.66rem; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 6px; border-radius: 6px; width: fit-content; margin-top: 3px; }
+.ds-window--now .ds-window__when b { background: #ffb020; color: #1d1300; }
+.ds-window--next .ds-window__when b { background: rgba(255, 255, 255, 0.18); }
+.ds-window--later .ds-window__when b { background: transparent; border: 1px solid rgba(255, 255, 255, 0.25); }
+.ds-window--passed { opacity: 0.55; }
+.ds-window--passed .ds-window__when b { background: transparent; text-decoration: line-through; }
+.ds-window ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.ds-window li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 0.78rem; line-height: 1.35; }
+.ds-decide { border-radius: 14px; padding: 12px 14px; background: linear-gradient(135deg, rgba(255, 176, 32, 0.22), rgba(255, 176, 32, 0.06)); border: 1px solid rgba(255, 176, 32, 0.4); }
+.ds-decide b { display: block; font-size: 0.66rem; letter-spacing: 0.06em; text-transform: uppercase; color: #ffcf70; margin-bottom: 4px; }
+.ds-decide p { margin: 0; font-size: 0.86rem; line-height: 1.4; }
+
+/* planning figures (families), on the action plan and the region profile */
+.ds-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin: 0; padding-top: var(--s3); border-top: 1px solid var(--line); }
+.ds-figs div { display: grid; gap: 2px; }
+.ds-figs dt { font-size: 0.68rem; color: var(--muted); line-height: 1.25; }
+.ds-figs dd { margin: 0; font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.ds-figs dd small { display: block; font-size: 0.66rem; font-weight: 700; color: var(--warn-ink); }
+.ds-figs .is-flag dd { color: var(--warn-ink); }

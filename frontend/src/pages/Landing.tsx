@@ -26,7 +26,9 @@
  *   The timeline marks T0, T+6, T+12, T+24, T+48 and T+72 h.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { combine, useAnalogLibrary, useResource, useScenario, useStorm } from '../api/client';
+import { combine, useAnalogLibrary, useDecision, useResource, useScenario, useStorm } from '../api/client';
+import type { Guide } from '../api/decision';
+import { RegionNeeds } from '../components/decision';
 import { CATEGORY_COLOR, CLASS_ORDER, CLASS_STYLE, categoryColor, fmtDate, fmtPhp, fmtScore, stormTitle, useModel, type AnyStorm, type RegionView, type SimView } from '../api/model';
 import type { SimulationIndexResponse, SimulationResponse } from '../api/contract.gen';
 import { href } from '../state/router';
@@ -72,6 +74,8 @@ function anchorScenario(s: SimulationResponse, t0: number): SimulationResponse {
 
 export default function Landing({ storm: stormRoute }: { storm?: string }) {
   const m = useModel();
+  // advisory guidance (risk/decision.py): the decisions on the intro, what to do in a region, storm action windows
+  const guide = useDecision();
   const geo = useResource('/api/regions');
   const index = useResource('/api/storms');
   const state = combine({ ...m, stale: m.stale }, geo);
@@ -320,7 +324,7 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
             <CycloneIcon spinning={stormOn && playing} />
             <span className="lk-long">Cyclone simulation</span><span className="lk-short">Cyclone</span>
           </button>
-          <a className="landing__link landing__link--solid" href={href({ page: 'priorities' })}><span className="lk-long">Open dashboard →</span><span className="lk-short">Dashboard →</span></a>
+          <a className="landing__link landing__link--solid" href={href({ page: 'plan' })}><span className="lk-long">Action plan →</span><span className="lk-short">Plan →</span></a>
         </nav>
       </header>
 
@@ -332,9 +336,25 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
           <p className="landing__tagline">{BRAND.tagline}</p>
           <p className="landing__sub">
             {ready && m.methodology
-              ? <>{m.regions.length} regions ranked by typhoon hazard, exposure, vulnerability and past damage (model {m.header?.model}, {m.regions[0].priority.assessment_period_start.slice(0, 4)}–{m.regions[0].priority.assessment_period_end.slice(0, 4)}).</>
+              ? <>Decision support for typhoon preparedness: where to prepare first, what each of the {m.regions.length} regions needs, and who acts before a storm (model {m.header?.model}, {m.regions[0].priority.assessment_period_start.slice(0, 4)}–{m.regions[0].priority.assessment_period_end.slice(0, 4)}).</>
               : state.status === 'error' ? 'The backend is not answering, so there is nothing to show yet.' : 'Loading the results from the backend…'}
           </p>
+          {/* The three decisions the tool supports, as the first choice (Hick's Law: three options, each
+              phrased as the question its user is asking). The questions come from the backend's guidance. */}
+          {guide.data && (
+            <nav className="landing__decide" aria-label="What do you need to decide?">
+              <p className="landing__decide-h">What do you need to decide?</p>
+              <div className="landing__decide-row">
+                {guide.data.decisions.map((d) => (
+                  <a key={d.id} className="landing__decision" href={d.id === 'respond' ? href({ page: 'home', storm: '' }) : href({ page: d.id === 'prepare' ? 'plan' : 'funding' })}>
+                    <span className="landing__decision-tag">{d.id === 'prepare' ? 'Between storms' : d.id === 'respond' ? 'Storm approaching' : 'Budget season'}</span>
+                    <strong>{d.question}</strong>
+                    <small>{d.use}</small>
+                  </a>
+                ))}
+              </div>
+            </nav>
+          )}
           <button type="button" className="landing__play" onClick={() => setPhase('explore')} disabled={!ready} aria-describedby="landing-play-label">
             <span className="landing__pulse" aria-hidden="true" />
             <span className="landing__pulse landing__pulse--2" aria-hidden="true" />
@@ -342,7 +362,7 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
             <span className="sr-only">Explore the map</span>
           </button>
           <p id="landing-play-label" className="landing__playlabel">{ready ? 'Explore the map' : state.status === 'error' ? 'Backend unavailable' : 'Loading data…'}</p>
-          <a className="landing__quiet" href={href({ page: 'priorities' })}>or see the ranking</a>
+          <a className="landing__quiet" href={href({ page: 'priorities' })}>or see the full ranking</a>
         </section>
       )}
 
@@ -405,10 +425,11 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
           onScrub={(h) => { setPlaying(false); setT(Math.min(end, Math.max(0, h + view!.t0_hour))); }}
           onRegion={openRegion} compareSid={compareSid} onCompare={setCompareSid}
           onReplay={(s) => pickStorm(s)} onClose={() => setSimPanel(false)}
+          guide={guide.data ?? null}
         />
       )}
 
-      {selected && <RegionCard key={selected.psgc} r={selected} total={m.regions.filter((x) => x.priority.priority_rank != null).length} storm={storm} t={nowMs} onClose={() => closeRegion()} />}
+      {selected && <RegionCard key={selected.psgc} r={selected} total={m.regions.filter((x) => x.priority.priority_rank != null).length} storm={storm} t={nowMs} onClose={() => closeRegion()} guide={guide.data ?? null} />}
 
       {about && (
         <aside className="drawer" role="dialog" aria-modal="false" aria-labelledby="about-title">
@@ -440,11 +461,13 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
 
 /**
  * Region card (Law of Common Region: one container, chunked groups inside). Progressive disclosure:
- * the backend's three headline values, then its four factor scores, then the latest funding row;
+ * the backend's three headline values, then what to do here (tier, confidence and the first two
+ * actions from the decision guidance), then its four factor scores, then the latest funding row;
  * the full indicator table is one click away on the profile page.
  */
-function RegionCard({ r, total, storm, t, onClose }: { r: RegionView; total: number; storm: AnyStorm | null; t: number; onClose: () => void }) {
+function RegionCard({ r, total, storm, t, onClose, guide }: { r: RegionView; total: number; storm: AnyStorm | null; t: number; onClose: () => void; guide: Guide | null }) {
   const p = r.priority;
+  const need = guide?.regions.find((x) => x.region_psgc === r.psgc);
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { closeRef.current?.focus({ preventScroll: true }); }, []);
   const fund = r.funding.at(-1);
@@ -478,6 +501,13 @@ function RegionCard({ r, total, storm, t, onClose }: { r: RegionView; total: num
           <span className="region-stat__note">{p.calculation_status}</span>
         </div>
       </section>
+
+      {need && guide && (
+        <section className="region-card__needs" aria-label="What to do here">
+          <p className="region-card__eyebrow">What to do here</p>
+          <RegionNeeds r={need} guide={guide} limit={2} compact />
+        </section>
+      )}
 
       <ul className="region-card__factors" aria-label="Factor scores">
         {r.factors.map((f) => (

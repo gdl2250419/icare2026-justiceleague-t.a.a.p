@@ -131,3 +131,8 @@
   .rp .card__head { flex-wrap: wrap; }
   .rp .card__head > div:first-child { flex: 1 1 200px; }
 }
+
+/* what this region needs */
+.rp-needs__grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(220px, 1fr); gap: var(--s5); align-items: start; }
+.rp-needs__figs { grid-template-columns: 1fr 1fr; border-top: 0; padding-top: 0; }
+@media (max-width: 900px) { .rp-needs__grid { grid-template-columns: 1fr; } }

@@ -37,6 +37,7 @@ const ENDPOINTS = {
   simulation_index: ['SimulationIndexResponse', '/api/simulation', path.join(ROOT, 'data/ui/simulation/index.json')],
   simulation: ['SimulationResponse', '/api/simulation/{scenario}', path.join(ROOT, 'data/ui/simulation/amihan-moderate-sty.json')],
   simulation_analogs: ['SimulationAnalogsResponse', '/api/simulation/analogs', path.join(ROOT, 'data/ui/simulation/analogs.json')],
+  decision: ['DecisionResponse', '/api/decision', path.join(ROOT, 'data/ui/decision/guide.json')],
   health: ['HealthResponse', '/api/health', null],
 };
 // the API's own schemas win for methodology and validation_report: the backend's say only `data: object`
@@ -129,6 +130,9 @@ lines.push("export type PriorityClass = RegionalPriority['priority_classificatio
 lines.push("export type SimulationAnalog = SimulationResponse['analogs'][number];");
 lines.push("export type SimulationRegion = SimulationResponse['regions'][number];");
 lines.push("export type SimulationStorm = SimulationResponse['storm'];");
+lines.push("export type DecisionRegion = DecisionResponse['regions'][number];");
+lines.push("export type DecisionAction = DecisionRegion['actions'][number];");
+lines.push("export type StormStage = DecisionResponse['storm_stages'][number];");
 lines.push('');
 const outFile = path.join(ROOT, 'frontend/src/api/contract.gen.ts');
 fs.mkdirSync(path.dirname(outFile), { recursive: true });

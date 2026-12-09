@@ -55,3 +55,11 @@
   .sum-map__body { display: grid !important; justify-items: center; }
   .sum-key__hint { display: none; }
 }
+
+/* decisions requested */
+.sum-decide__meta { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.78rem; color: var(--muted); }
+.sum-decide__meta input { font: inherit; color: var(--ink); min-height: 32px; padding: 0 10px; margin-left: 6px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--glass-strong); }
+.sum-decide__table td { vertical-align: top; }
+.sum-decide__table .ds-conf { margin: 2px 4px 0 0; }
+.sum-decide__mark { white-space: nowrap; font-size: 0.74rem; color: var(--ink-2); }
+@media print { .sum-decide__meta input { border: 0; padding: 0; } }

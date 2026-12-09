@@ -615,6 +615,112 @@ export type SimulationAnalogsResponse = {
   })[];
 };
 
+/** /api/decision: GET /api/decision = data/ui/decision/guide.json (risk/decision.py). Advisory guidance: what to do, where, who leads and by when */
+export type DecisionResponse = {
+  schema_version: string;
+  data_class: "guidance";
+  model_version: string;
+  calculation_timestamp: string;
+  disclaimer: string;
+  rules: {
+    driver_min_score: number;
+    strong_driver_min_score: number;
+    vulnerability_watch_min_score: number;
+    thresholds: Record<string, number>;
+    notes: string[];
+  };
+  decisions: ({
+    id: "prepare" | "respond" | "fund";
+    question: string;
+    use: string;
+    users: string[];
+    page: string;
+  })[];
+  agencies: ({
+    id: "OCD" | "DSWD" | "LGU" | "DPWH" | "DHSUD" | "DOH" | "DILG" | "DBM" | "BLGF" | "PAGASA" | "PCG" | "DepEd" | "PSA";
+    name: string;
+    role: string;
+  })[];
+  regions: ({
+    region_psgc: string;
+    region_short: string;
+    region_name: string;
+    priority_rank: number | null;
+    priority_score: number | null;
+    priority_classification: "High Priority" | "Moderate Priority" | "Lower Priority" | "Unclassified";
+    tier: {
+      id: "act-first" | "plan" | "maintain" | "data-gap";
+      label: string;
+      text: string;
+    };
+    vulnerability_watch: boolean;
+    watch_text: string | null;
+    headline: string;
+    drivers: ({
+      factor_id: "A" | "B" | "C" | "D";
+      name: string;
+      score: number;
+      strong: boolean;
+    })[];
+    actions: ({
+      id: string;
+      title: string;
+      detail: string;
+      agencies: ("OCD" | "DSWD" | "LGU" | "DPWH" | "DHSUD" | "DOH" | "DILG" | "DBM" | "BLGF" | "PAGASA" | "PCG" | "DepEd" | "PSA")[];
+      basis: string;
+      driver: string;
+      driver_score: number | null;
+    })[];
+    flags: {
+      poverty: boolean;
+      weak_housing: boolean;
+      surge: boolean;
+      flood: boolean;
+      exposure: boolean;
+    };
+    planning: {
+      families: number | null;
+      family_reference_year: number | null;
+      families_near_typhoons_per_year: number | null;
+      poor_families: number | null;
+      poverty_pct: number | null;
+      weak_housing_pct: number | null;
+      households_weak_housing: number | null;
+      surge_zone_pct: number | null;
+    };
+    funding: {
+      fiscal_year: number;
+      per_family_php: number | null;
+      rank_lowest_first: number | null;
+      regions_compared: number;
+      lowest_third: boolean;
+      gap_flag: boolean;
+    };
+    confidence: {
+      level: "High" | "Medium" | "Low" | "Not rated";
+      largest_rank_shift: number | null;
+      class_change_pct: number | null;
+      variants: number | null;
+      text: string;
+    };
+  })[];
+  storm_stages: ({
+    id: string;
+    hours_before: number;
+    label: string;
+    actions: ({
+      id: string;
+      title: string;
+      agencies: ("OCD" | "DSWD" | "LGU" | "DPWH" | "DHSUD" | "DOH" | "DILG" | "DBM" | "BLGF" | "PAGASA" | "PCG" | "DepEd" | "PSA")[];
+      when: ("within_100km" | "direct_hit" | "severe" | "heavy_rain" | "poverty" | "weak_housing" | "surge")[];
+    })[];
+  })[];
+  conditions: ({
+    id: "within_100km" | "direct_hit" | "severe" | "heavy_rain" | "poverty" | "weak_housing" | "surge";
+    text: string;
+  })[];
+};
+
 /** /api/health: GET /api/health (api/server.py) */
 export type HealthResponse = {
   status: "ok" | "incomplete";
@@ -636,3 +742,6 @@ export type PriorityClass = RegionalPriority['priority_classification'];
 export type SimulationAnalog = SimulationResponse['analogs'][number];
 export type SimulationRegion = SimulationResponse['regions'][number];
 export type SimulationStorm = SimulationResponse['storm'];
+export type DecisionRegion = DecisionResponse['regions'][number];
+export type DecisionAction = DecisionRegion['actions'][number];
+export type StormStage = DecisionResponse['storm_stages'][number];
