@@ -265,6 +265,356 @@ export type StormResponse = {
   })[];
 };
 
+/** /api/simulation: GET /api/simulation = data/ui/simulation/index.json (risk/simulation.py). HYPOTHETICAL storms: the storms, scenario controls and one row per scenario */
+export type SimulationIndexResponse = {
+  schema_version: string;
+  simulated: true;
+  data_class: "simulated";
+  disclaimer: string;
+  issued: string;
+  storms: ({
+    key: "amihan" | "bagwis";
+    id: string;
+    name: string;
+    designation: string;
+    hypothetical: true;
+    focus: string;
+    description: string;
+    disclaimer: string;
+    default: string;
+  })[];
+  controls: {
+    speed: ({
+      id: "slow" | "moderate" | "fast";
+      label: string;
+      kph: number;
+      description: string;
+    })[];
+    intensity: ({
+      id: "sts" | "ty" | "sty";
+      label: string;
+      short: "TD" | "TS" | "STS" | "TY" | "STY";
+      peak_kph: number;
+    })[];
+  };
+  rain_levels: ({
+    id: "light" | "moderate" | "heavy" | "extreme";
+    label: string;
+    min_mm_h: number;
+  })[];
+  timeline_hours: number[];
+  scenarios: ({
+    id: string;
+    storm: "amihan" | "bagwis";
+    speed: "slow" | "moderate" | "fast";
+    intensity: "sts" | "ty" | "sty";
+    risk_score: number;
+    risk_level: "Low" | "Moderate" | "High" | "Very high";
+    peak_category: "TD" | "TS" | "STS" | "TY" | "STY" | null;
+    landfall_hour: number | null;
+    landfall_region_psgc: string | null;
+    peak_rain_mm_h: number;
+    top_analog_sid: string | null;
+  })[];
+  history_storms_compared: number;
+  method: {
+    similarity_weights: {
+      path: number;
+      speed: number;
+      intensity: number;
+    };
+    path_parts: {
+      track: number;
+      regions: number;
+    };
+    scales: {
+      track_km: number;
+      speed_kph: number;
+      wind_kph: number;
+      trend_kph: number;
+    };
+    comparison_domain: {
+      lon: number[];
+      lat: number[];
+    };
+    risk_weights: {
+      intensity: number;
+      analogs: number;
+      exposure: number;
+      reach: number;
+      duration: number;
+    };
+    wind_range_kph: number[];
+    reach_full: number;
+    duration_full_h: number;
+    analogs_in_score: number;
+    rain_model: {
+      name: string;
+      coefficients_in_per_day: Record<string, unknown>;
+    };
+    cone_radii_km: {
+      hour: number;
+      km: number;
+    }[];
+    notes: string[];
+  };
+  par_outline: number[][];
+};
+
+/** /api/simulation/{scenario}: GET /api/simulation/<storm>-<speed>-<intensity> = data/ui/simulation/<id>.json (risk/simulation.py). HYPOTHETICAL forecast scored against past storms */
+export type SimulationResponse = {
+  schema_version: string;
+  simulated: true;
+  data_class: "simulated";
+  disclaimer: string;
+  id: string;
+  storm_id: string;
+  name: string;
+  focus: string;
+  issued: string;
+  t0_index: number;
+  t0_hour: number;
+  controls: {
+    storm: "amihan" | "bagwis";
+    speed: "slow" | "moderate" | "fast";
+    intensity: "sts" | "ty" | "sty";
+  };
+  summary: {
+    category: "TD" | "TS" | "STS" | "TY" | "STY" | null;
+    current_wind_kph: number;
+    current_gust_kph: number;
+    current_category: "TD" | "TS" | "STS" | "TY" | "STY" | null;
+    current_pressure_hpa: number;
+    current_position: number[];
+    peak_wind_kph: number;
+    peak_gust_kph: number;
+    peak_category: "TD" | "TS" | "STS" | "TY" | "STY" | null;
+    forward_speed_kph: number;
+    heading_deg: number;
+    direction: string;
+    landfall: {
+      hour: number;
+      lon: number;
+      lat: number;
+      region_psgc: string;
+      wind_kph: number;
+      category: "TD" | "TS" | "STS" | "TY" | "STY" | null;
+      time: string;
+      region_short: string;
+    } | null;
+    hours_land_within_100km: number;
+    peak_rain_mm_h: number;
+  };
+  timeline: ({
+    hour: number;
+    time: string;
+    lon: number;
+    lat: number;
+    wind_kph: number;
+    gust_kph: number;
+    category: "TD" | "TS" | "STS" | "TY" | "STY" | null;
+    pressure_hpa: number;
+    speed_kph: number;
+    heading_deg: number;
+    outer_radius_km: number | null;
+    cone_radius_km: number;
+    rain_peak_mm_h: number;
+    phase: "Simulated past position" | "Intensifying" | "Steady" | "Weakening" | "Over land" | "Back over water";
+  })[];
+  cone: number[][];
+  cone_radii_km: {
+    hour: number;
+    km: number;
+  }[];
+  storm: {
+    sid: string;
+    name: string | null;
+    local_name: string | null;
+    season: number;
+    start: string;
+    end: string;
+    peak_wind_kph: number | null;
+    peak_category: "TD" | "TS" | "STS" | "TY" | "STY" | null;
+    size_source: "SIM";
+    max_outer_radius_km: number | null;
+    outer_threshold_kt: number;
+    bbox: number[];
+    time: string[];
+    hours: number[];
+    lon: number[];
+    lat: number[];
+    wind_kph: (number | null)[];
+    category: ("TD" | "TS" | "STS" | "TY" | "STY" | null)[];
+    pressure_hpa: (number | null)[];
+    speed_kph: (number | null)[];
+    heading_deg: (number | null)[];
+    outer_radius_km: (number | null)[];
+    rings: {
+      outer: (number[][] | null)[];
+      kt50: (number[][] | null)[];
+      kt64: (number[][] | null)[];
+    };
+    regions: ({
+      region_psgc: string;
+      min_distance_km: number;
+      crossed: boolean;
+      max_center_wind_kph: number | null;
+      first_within_100km: string;
+    })[];
+  };
+  rain: {
+    simulated: true;
+    center_mm_h: number[];
+    peak_mm_h: number[];
+    peak_radius_km: number[];
+    efold_km: number[];
+  };
+  regions: ({
+    region_psgc: string;
+    region_short: string;
+    region_name: string;
+    min_distance_km: number;
+    within_100km: boolean;
+    crossed: boolean;
+    in_cone: boolean;
+    first_within_100km: string | null;
+    hours_after_t0: number | null;
+    max_center_wind_kph: number | null;
+    proximity_weight: number;
+    population_exposure: number | null;
+    socioeconomic_vulnerability: number | null;
+    priority_score: number | null;
+    priority_classification: "High Priority" | "Moderate Priority" | "Lower Priority" | "Unclassified";
+    exposure_level: "Direct hit" | "Within 100 km" | "In forecast cone";
+    rain_total_mm: number;
+    rain_max_mm_h: number;
+    rain_level: "light" | "moderate" | "heavy" | "extreme" | null;
+  })[];
+  risk: {
+    score: number;
+    level: "Low" | "Moderate" | "High" | "Very high";
+    levels: ({
+      min: number;
+      label: "Low" | "Moderate" | "High" | "Very high";
+    })[];
+    parts: ({
+      id: "intensity" | "analogs" | "exposure" | "reach" | "duration";
+      label: string;
+      weight: number;
+      value: number;
+      points: number;
+      explanation: string;
+    })[];
+  };
+  analogs: ({
+    sid: string;
+    name: string | null;
+    local_name: string | null;
+    season: number;
+    start: string;
+    peak_wind_kph: number | null;
+    peak_category: "TD" | "TS" | "STS" | "TY" | "STY" | null;
+    near_land_wind_kph: number | null;
+    forward_speed_kph: number | null;
+    intensity_change_48h_kph: number | null;
+    regions_within_100km: string[];
+    crossed_regions: string[];
+    similarity: {
+      score: number;
+      path: number;
+      speed: number;
+      intensity: number;
+      track_distance_km: number;
+      shared_regions: string[];
+    };
+    land_outcome: number;
+    used_in_score: boolean;
+    why_similar: string[];
+    impacts: {
+      dromic?: {
+        report_id: string;
+        regions: number;
+        affected_persons: number;
+        displaced_persons: number;
+        houses_totally_damaged: number;
+        houses_partially_damaged: number;
+      };
+      redcross510?: {
+        municipalities: number;
+        max_rain_total_mm: number | null;
+        max_wind_ms: number | null;
+        municipalities_with_reported_damage: number;
+        mean_houses_destroyed_pct: number | null;
+      };
+    } | null;
+  })[];
+};
+
+/** /api/simulation/analogs: GET /api/simulation/analogs = data/ui/simulation/analogs.json (risk/simulation.py). HISTORICAL past storms and the similarity rule, to match a custom storm */
+export type SimulationAnalogsResponse = {
+  schema_version: string;
+  data_class: "historical";
+  description: string;
+  method: {
+    similarity_weights: {
+      path: number;
+      speed: number;
+      intensity: number;
+    };
+    path_parts: {
+      track: number;
+      regions: number;
+    };
+    scales: {
+      track_km: number;
+      speed_kph: number;
+      wind_kph: number;
+      trend_kph: number;
+    };
+    comparison_domain: {
+      lon: number[];
+      lat: number[];
+    };
+    track_step_h: number;
+    shown: number;
+  };
+  storms: ({
+    sid: string;
+    name: string | null;
+    local_name: string | null;
+    season: number;
+    start: string;
+    peak_wind_kph: number | null;
+    peak_category: "TD" | "TS" | "STS" | "TY" | "STY" | null;
+    near_wind_kph: number | null;
+    speed_kph: number | null;
+    trend_kph: number | null;
+    heading_deg: number | null;
+    regions: string[];
+    crossed: string[];
+    land_outcome: number;
+    lon: number[];
+    lat: number[];
+    impacts: {
+      dromic?: {
+        report_id: string;
+        regions: number;
+        affected_persons: number;
+        displaced_persons: number;
+        houses_totally_damaged: number;
+        houses_partially_damaged: number;
+      };
+      redcross510?: {
+        municipalities: number;
+        max_rain_total_mm: number | null;
+        max_wind_ms: number | null;
+        municipalities_with_reported_damage: number;
+        mean_houses_destroyed_pct: number | null;
+      };
+    } | null;
+  })[];
+};
+
 /** /api/health: GET /api/health (api/server.py) */
 export type HealthResponse = {
   status: "ok" | "incomplete";
@@ -283,3 +633,6 @@ export type StormSummary = StormsIndexResponse['storms'][number];
 export type StormCategory = StormsIndexResponse['categories'][number];
 export type RegionFeature = RegionsResponse['features'][number];
 export type PriorityClass = RegionalPriority['priority_classification'];
+export type SimulationAnalog = SimulationResponse['analogs'][number];
+export type SimulationRegion = SimulationResponse['regions'][number];
+export type SimulationStorm = SimulationResponse['storm'];

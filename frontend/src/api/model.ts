@@ -6,8 +6,33 @@
 import { useMemo } from 'react';
 import { combine, useResource } from './client';
 import type {
-  FactorResult, FundingRow, IndicatorResult, MethodologyResponse, PriorityClass, RegionalPriority, StormsIndexResponse,
+  FactorResult, FundingRow, IndicatorResult, MethodologyResponse, PriorityClass, RegionalPriority, SimulationAnalog, SimulationResponse,
+  SimulationStorm, StormResponse, StormsIndexResponse,
 } from './contract.gen';
+
+/** A storm the map can draw: a past storm (/api/storms/<sid>) or a HYPOTHETICAL one (/api/simulation/<id> or a custom storm), same shape. */
+export type AnyStorm = StormResponse | SimulationStorm;
+
+/**
+ * Where storm data comes from. Kept apart everywhere (picker groups, tags, file folders):
+ * - historical: NOAA IBTrACS tracks via the backend (/api/storms, data/ui/storms)
+ * - simulated: fictional storms (/api/simulation, data/ui/simulation, or a custom storm built in the browser)
+ * - forecast: reserved for a real forecast feed; none is connected, so the app never shows one
+ */
+export type DataClass = 'historical' | 'simulated' | 'forecast';
+export const dataClass = (s: AnyStorm): DataClass => (s.size_source === 'SIM' ? 'simulated' : 'historical');
+
+/** Simulated rain-rate profile per storm frame (R-CLIPER), from a scenario file or a custom storm. */
+export type RainField = SimulationResponse['rain'];
+
+/**
+ * A simulated storm as the panel and the map use it: a backend scenario (Amihan, Bagwis) or a custom
+ * storm built in the browser. A custom storm has no risk score (its past storms are matched in the browser): scores
+ * are computed by the backend for the preconfigured scenarios only.
+ */
+export type SimView = Omit<SimulationResponse, 'risk' | 'analogs' | 'controls'> & {
+  risk: SimulationResponse['risk'] | null; analogs: SimulationAnalog[]; controls: SimulationResponse['controls'] | null; custom: boolean;
+};
 
 /** Colour per backend class (sequential lightness, so it also reads in greyscale and for colour-blind viewers). */
 export const CLASS_STYLE: Record<PriorityClass, { color: string; ink: string; short: string }> = {

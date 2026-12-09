@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import type {
   FactorResultsResponse, FundingComparisonResponse, HealthResponse, IndicatorResultsResponse, MethodologyResponse,
-  RegionalPriorityResponse, RegionsResponse, StormResponse, StormsIndexResponse, ValidationReportResponse,
+  RegionalPriorityResponse, RegionsResponse, SimulationAnalogsResponse, SimulationIndexResponse, SimulationResponse, StormResponse, StormsIndexResponse, ValidationReportResponse,
 } from './contract.gen';
 
 const BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '');
@@ -30,6 +30,9 @@ export const endpoints = {
   regions: '/api/regions',
   storms: '/api/storms',
   storm: (sid: string) => `/api/storms/${encodeURIComponent(sid)}`,
+  simulation: '/api/simulation',
+  scenario: (id: string) => `/api/simulation/${encodeURIComponent(id)}`,
+  analogs: '/api/simulation/analogs',
 } as const;
 
 export interface Responses {
@@ -42,6 +45,7 @@ export interface Responses {
   '/api/validation': ValidationReportResponse;
   '/api/regions': RegionsResponse;
   '/api/storms': StormsIndexResponse;
+  '/api/simulation': SimulationIndexResponse;
 }
 
 export class ApiError extends Error {
@@ -89,6 +93,8 @@ async function request(path: string, etag?: string): Promise<{ data?: unknown; e
     const err = (body as { error?: string; hint?: string } | null)?.error;
     if (err === 'not_built') throw new ApiError('not_built', `The backend has not produced ${path} yet. ${(body as { hint?: string }).hint ?? ''}`.trim(), res.status);
     if (err === 'api_unreachable') throw new ApiError('network', `Cannot reach the backend API (${path}). ${(body as { hint?: string }).hint ?? ''}`.trim(), res.status);
+    // an API server started before the simulation routes existed answers 404 with no hint: say how to fix it
+    if (res.status === 404 && path.startsWith('/api/simulation')) throw new ApiError('not_found', `The running API server does not serve ${path}. It was probably started before this route was added: restart it (npm run dev from the repo root) and reload.`, 404);
     if (res.status === 404) throw new ApiError('not_found', `The backend has no ${path}.`, 404);
     // the Vite proxy answers 500/502/504 when the backend process is down
     if (res.status >= 500 && body === null) throw new ApiError('network', `Cannot reach the backend API (${path}). Is \`python -m api.server\` running?`, res.status);
@@ -143,6 +149,10 @@ export function useResource(path: string | null) {
 }
 
 export const useStorm = (sid: string | null) => useResource<StormResponse>(sid ? endpoints.storm(sid) : null);
+/** One scenario of a HYPOTHETICAL storm (risk/simulation.py), e.g. amihan-moderate-sty. */
+export const useScenario = (id: string | null) => useResource<SimulationResponse>(id ? endpoints.scenario(id) : null);
+/** Past storms (HISTORICAL observations) and the similarity rule, to match a custom storm in the browser. Loaded only when needed. */
+export const useAnalogLibrary = (on: boolean) => useResource<SimulationAnalogsResponse>(on ? endpoints.analogs : null);
 
 /** Several resources as one: loading until all have answered; error if any failed with nothing to show. */
 export function combine(...rs: (Resource<unknown> & { retry: () => void })[]) {

@@ -48,7 +48,17 @@ def test_storm_file(base):
     assert body == (ui_folder() / "storms" / f"{sid}.json").read_bytes()
 
 
-@pytest.mark.parametrize("path", ["/api/storms/../../risk/config", "/api/storms/notanid", "/api/nothing", "/etc/passwd", "/api/storms/2013306N07162/x"])
+def test_simulation_files(base):
+    status, _, body = get(f"{base}/api/simulation")
+    assert status == 200 and body == (ui_folder() / "simulation" / "index.json").read_bytes()
+    status, _, body = get(f"{base}/api/simulation/amihan-moderate-sty")
+    assert status == 200 and body == (ui_folder() / "simulation" / "amihan-moderate-sty.json").read_bytes()
+    status, _, body = get(f"{base}/api/simulation/analogs")
+    assert status == 200 and body == (ui_folder() / "simulation" / "analogs.json").read_bytes()
+
+
+@pytest.mark.parametrize("path", ["/api/storms/../../risk/config", "/api/storms/notanid", "/api/nothing", "/etc/passwd", "/api/storms/2013306N07162/x",
+                                  "/api/simulation/index", "/api/simulation/../storms_index", "/api/simulation/east-slow-ty", "/api/simulation/central-moderate-ty"])
 def test_unknown_paths_are_404(base, path):
     status, _, body = get(base + path)
     assert status == 404
@@ -70,7 +80,8 @@ def test_health(base):
 
 @pytest.mark.parametrize("name, schema", [("priority", "regional_priority"), ("factors", "factor_results"), ("indicators", "indicator_results"),
                                           ("funding", "funding_comparison"), ("methodology", "methodology"), ("validation", "validation_report"),
-                                          ("regions", "regions"), ("storms", "storms_index"), ("storms/2013306N07162", "storm")])
+                                          ("regions", "regions"), ("storms", "storms_index"), ("storms/2013306N07162", "storm"),
+                                          ("simulation", "simulation_index"), ("simulation/bagwis-fast-sts", "simulation")])
 def test_responses_match_the_contract(base, name, schema):
     """The front end's types are generated from these schemas (frontend/tools/contract.mjs)."""
     _, _, body = get(f"{base}/api/{name}")

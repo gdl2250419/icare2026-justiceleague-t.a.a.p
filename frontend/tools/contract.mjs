@@ -34,6 +34,9 @@ const ENDPOINTS = {
   regions: ['RegionsResponse', '/api/regions', path.join(ROOT, 'data/ui/regions.geojson')],
   storms_index: ['StormsIndexResponse', '/api/storms', path.join(ROOT, 'data/ui/storms_index.json')],
   storm: ['StormResponse', '/api/storms/{sid}', path.join(ROOT, 'data/ui/storms/2013306N07162.json')],
+  simulation_index: ['SimulationIndexResponse', '/api/simulation', path.join(ROOT, 'data/ui/simulation/index.json')],
+  simulation: ['SimulationResponse', '/api/simulation/{scenario}', path.join(ROOT, 'data/ui/simulation/amihan-moderate-sty.json')],
+  simulation_analogs: ['SimulationAnalogsResponse', '/api/simulation/analogs', path.join(ROOT, 'data/ui/simulation/analogs.json')],
   health: ['HealthResponse', '/api/health', null],
 };
 // the API's own schemas win for methodology and validation_report: the backend's say only `data: object`
@@ -123,6 +126,9 @@ lines.push("export type StormSummary = StormsIndexResponse['storms'][number];");
 lines.push("export type StormCategory = StormsIndexResponse['categories'][number];");
 lines.push("export type RegionFeature = RegionsResponse['features'][number];");
 lines.push("export type PriorityClass = RegionalPriority['priority_classification'];");
+lines.push("export type SimulationAnalog = SimulationResponse['analogs'][number];");
+lines.push("export type SimulationRegion = SimulationResponse['regions'][number];");
+lines.push("export type SimulationStorm = SimulationResponse['storm'];");
 lines.push('');
 const outFile = path.join(ROOT, 'frontend/src/api/contract.gen.ts');
 fs.mkdirSync(path.dirname(outFile), { recursive: true });
@@ -137,9 +143,9 @@ if (process.argv.includes('--check')) {
     if (!fs.existsSync(file)) errs.push('file missing (backend not built)');
     else validate(read(schemaFiles[name]), read(file), '$', errs);
     // every storm file, not just the sample
-    if (name === 'storm' && !errs.length) {
+    if ((name === 'storm' || name === 'simulation') && !errs.length) {
       const dir = path.dirname(file);
-      for (const f of fs.readdirSync(dir)) { validate(read(schemaFiles.storm), read(path.join(dir, f)), f, errs); if (errs.length) break; }
+      for (const f of fs.readdirSync(dir).filter((x) => x !== 'index.json' && x !== 'analogs.json')) { validate(read(schemaFiles[name]), read(path.join(dir, f)), f, errs); if (errs.length) break; }
     }
     console.log(`${errs.length ? 'FAIL' : 'ok  '} ${endpoint.padEnd(18)} ${path.relative(ROOT, file)}${errs.length ? '\n     ' + errs.slice(0, 5).join('\n     ') : ''}`);
     bad += errs.length ? 1 : 0;

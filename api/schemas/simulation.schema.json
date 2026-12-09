@@ -1,0 +1,1282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "simulation",
+  "description": "GET /api/simulation/<storm>-<speed>-<intensity> = data/ui/simulation/<id>.json (risk/simulation.py). HYPOTHETICAL forecast scored against past storms",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "simulated": {
+      "type": "boolean",
+      "enum": [
+        true
+      ]
+    },
+    "data_class": {
+      "type": "string",
+      "enum": [
+        "simulated"
+      ]
+    },
+    "disclaimer": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "storm_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "focus": {
+      "type": "string"
+    },
+    "issued": {
+      "type": "string"
+    },
+    "t0_index": {
+      "type": "integer"
+    },
+    "t0_hour": {
+      "type": "number"
+    },
+    "controls": {
+      "type": "object",
+      "properties": {
+        "storm": {
+          "type": "string",
+          "enum": [
+            "amihan",
+            "bagwis"
+          ]
+        },
+        "speed": {
+          "type": "string",
+          "enum": [
+            "slow",
+            "moderate",
+            "fast"
+          ]
+        },
+        "intensity": {
+          "type": "string",
+          "enum": [
+            "sts",
+            "ty",
+            "sty"
+          ]
+        }
+      },
+      "required": [
+        "storm",
+        "speed",
+        "intensity"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "TD",
+                "TS",
+                "STS",
+                "TY",
+                "STY"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current_wind_kph": {
+          "type": "integer"
+        },
+        "current_gust_kph": {
+          "type": "integer"
+        },
+        "current_category": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "TD",
+                "TS",
+                "STS",
+                "TY",
+                "STY"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current_pressure_hpa": {
+          "type": "integer"
+        },
+        "current_position": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "peak_wind_kph": {
+          "type": "integer"
+        },
+        "peak_gust_kph": {
+          "type": "integer"
+        },
+        "peak_category": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "TD",
+                "TS",
+                "STS",
+                "TY",
+                "STY"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "forward_speed_kph": {
+          "type": "number"
+        },
+        "heading_deg": {
+          "type": "integer"
+        },
+        "direction": {
+          "type": "string"
+        },
+        "landfall": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "hour": {
+                  "type": "number"
+                },
+                "lon": {
+                  "type": "number"
+                },
+                "lat": {
+                  "type": "number"
+                },
+                "region_psgc": {
+                  "type": "string"
+                },
+                "wind_kph": {
+                  "type": "integer"
+                },
+                "category": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "TD",
+                        "TS",
+                        "STS",
+                        "TY",
+                        "STY"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "time": {
+                  "type": "string"
+                },
+                "region_short": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "hour",
+                "lon",
+                "lat",
+                "region_psgc",
+                "wind_kph",
+                "category",
+                "time",
+                "region_short"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hours_land_within_100km": {
+          "type": "number"
+        },
+        "peak_rain_mm_h": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "category",
+        "current_wind_kph",
+        "current_gust_kph",
+        "current_category",
+        "current_pressure_hpa",
+        "current_position",
+        "peak_wind_kph",
+        "peak_gust_kph",
+        "peak_category",
+        "forward_speed_kph",
+        "heading_deg",
+        "direction",
+        "landfall",
+        "hours_land_within_100km",
+        "peak_rain_mm_h"
+      ]
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "hour": {
+            "type": "number"
+          },
+          "time": {
+            "type": "string"
+          },
+          "lon": {
+            "type": "number"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "wind_kph": {
+            "type": "integer"
+          },
+          "gust_kph": {
+            "type": "integer"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "TD",
+                  "TS",
+                  "STS",
+                  "TY",
+                  "STY"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pressure_hpa": {
+            "type": "integer"
+          },
+          "speed_kph": {
+            "type": "number"
+          },
+          "heading_deg": {
+            "type": "integer"
+          },
+          "outer_radius_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cone_radius_km": {
+            "type": "integer"
+          },
+          "rain_peak_mm_h": {
+            "type": "number"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "Simulated past position",
+              "Intensifying",
+              "Steady",
+              "Weakening",
+              "Over land",
+              "Back over water"
+            ]
+          }
+        },
+        "required": [
+          "hour",
+          "time",
+          "lon",
+          "lat",
+          "wind_kph",
+          "gust_kph",
+          "category",
+          "pressure_hpa",
+          "speed_kph",
+          "heading_deg",
+          "outer_radius_km",
+          "cone_radius_km",
+          "rain_peak_mm_h",
+          "phase"
+        ]
+      }
+    },
+    "cone": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "minItems": 4
+    },
+    "cone_radii_km": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "hour": {
+            "type": "number"
+          },
+          "km": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "hour",
+          "km"
+        ]
+      }
+    },
+    "storm": {
+      "description": "The simulated storm in the same shape as GET /api/storms/<sid>, so the map draws it the same way",
+      "type": "object",
+      "properties": {
+        "sid": {
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "local_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "season": {
+          "type": "integer"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "peak_wind_kph": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "peak_category": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "TD",
+                "TS",
+                "STS",
+                "TY",
+                "STY"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "size_source": {
+          "type": "string",
+          "enum": [
+            "SIM"
+          ]
+        },
+        "max_outer_radius_km": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outer_threshold_kt": {
+          "type": "integer"
+        },
+        "bbox": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "time": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hours": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "lon": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "lat": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "wind_kph": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "category": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "TD",
+                  "TS",
+                  "STS",
+                  "TY",
+                  "STY"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "pressure_hpa": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "speed_kph": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "heading_deg": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "outer_radius_km": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "rings": {
+          "type": "object",
+          "properties": {
+            "outer": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "kt50": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "kt64": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "outer",
+            "kt50",
+            "kt64"
+          ]
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "region_psgc": {
+                "type": "string",
+                "pattern": "^[0-9]{10}$"
+              },
+              "min_distance_km": {
+                "type": "integer"
+              },
+              "crossed": {
+                "type": "boolean"
+              },
+              "max_center_wind_kph": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "first_within_100km": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "region_psgc",
+              "min_distance_km",
+              "crossed",
+              "max_center_wind_kph",
+              "first_within_100km"
+            ]
+          }
+        }
+      },
+      "required": [
+        "sid",
+        "name",
+        "local_name",
+        "season",
+        "start",
+        "end",
+        "peak_wind_kph",
+        "peak_category",
+        "size_source",
+        "max_outer_radius_km",
+        "outer_threshold_kt",
+        "bbox",
+        "time",
+        "hours",
+        "lon",
+        "lat",
+        "wind_kph",
+        "category",
+        "pressure_hpa",
+        "speed_kph",
+        "heading_deg",
+        "outer_radius_km",
+        "rings",
+        "regions"
+      ]
+    },
+    "rain": {
+      "type": "object",
+      "properties": {
+        "simulated": {
+          "type": "boolean",
+          "enum": [
+            true
+          ]
+        },
+        "center_mm_h": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "peak_mm_h": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "peak_radius_km": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "efold_km": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "simulated",
+        "center_mm_h",
+        "peak_mm_h",
+        "peak_radius_km",
+        "efold_km"
+      ]
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "region_psgc": {
+            "type": "string"
+          },
+          "region_short": {
+            "type": "string"
+          },
+          "region_name": {
+            "type": "string"
+          },
+          "min_distance_km": {
+            "type": "integer"
+          },
+          "within_100km": {
+            "type": "boolean"
+          },
+          "crossed": {
+            "type": "boolean"
+          },
+          "in_cone": {
+            "type": "boolean"
+          },
+          "first_within_100km": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hours_after_t0": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "max_center_wind_kph": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proximity_weight": {
+            "type": "number"
+          },
+          "population_exposure": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "socioeconomic_vulnerability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priority_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priority_classification": {
+            "type": "string",
+            "enum": [
+              "High Priority",
+              "Moderate Priority",
+              "Lower Priority",
+              "Unclassified"
+            ]
+          },
+          "exposure_level": {
+            "type": "string",
+            "enum": [
+              "Direct hit",
+              "Within 100 km",
+              "In forecast cone"
+            ]
+          },
+          "rain_total_mm": {
+            "type": "integer"
+          },
+          "rain_max_mm_h": {
+            "type": "number"
+          },
+          "rain_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "light",
+                  "moderate",
+                  "heavy",
+                  "extreme"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "region_psgc",
+          "region_short",
+          "region_name",
+          "min_distance_km",
+          "within_100km",
+          "crossed",
+          "in_cone",
+          "first_within_100km",
+          "hours_after_t0",
+          "max_center_wind_kph",
+          "proximity_weight",
+          "population_exposure",
+          "socioeconomic_vulnerability",
+          "priority_score",
+          "priority_classification",
+          "exposure_level",
+          "rain_total_mm",
+          "rain_max_mm_h",
+          "rain_level"
+        ]
+      }
+    },
+    "risk": {
+      "type": "object",
+      "properties": {
+        "score": {
+          "type": "number"
+        },
+        "level": {
+          "type": "string",
+          "enum": [
+            "Low",
+            "Moderate",
+            "High",
+            "Very high"
+          ]
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "min": {
+                "type": "number"
+              },
+              "label": {
+                "type": "string",
+                "enum": [
+                  "Low",
+                  "Moderate",
+                  "High",
+                  "Very high"
+                ]
+              }
+            },
+            "required": [
+              "min",
+              "label"
+            ]
+          }
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "intensity",
+                  "analogs",
+                  "exposure",
+                  "reach",
+                  "duration"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "weight": {
+                "type": "number"
+              },
+              "value": {
+                "type": "number"
+              },
+              "points": {
+                "type": "number"
+              },
+              "explanation": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "weight",
+              "value",
+              "points",
+              "explanation"
+            ]
+          }
+        }
+      },
+      "required": [
+        "score",
+        "level",
+        "levels",
+        "parts"
+      ]
+    },
+    "analogs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sid": {
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "local_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "season": {
+            "type": "integer"
+          },
+          "start": {
+            "type": "string"
+          },
+          "peak_wind_kph": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "peak_category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "TD",
+                  "TS",
+                  "STS",
+                  "TY",
+                  "STY"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "near_land_wind_kph": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "forward_speed_kph": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "intensity_change_48h_kph": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "regions_within_100km": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "crossed_regions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "similarity": {
+            "type": "object",
+            "properties": {
+              "score": {
+                "type": "number"
+              },
+              "path": {
+                "type": "number"
+              },
+              "speed": {
+                "type": "number"
+              },
+              "intensity": {
+                "type": "number"
+              },
+              "track_distance_km": {
+                "type": "integer"
+              },
+              "shared_regions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "score",
+              "path",
+              "speed",
+              "intensity",
+              "track_distance_km",
+              "shared_regions"
+            ]
+          },
+          "land_outcome": {
+            "type": "number"
+          },
+          "used_in_score": {
+            "type": "boolean"
+          },
+          "why_similar": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "impacts": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "dromic": {
+                    "type": "object",
+                    "properties": {
+                      "report_id": {
+                        "type": "string"
+                      },
+                      "regions": {
+                        "type": "integer"
+                      },
+                      "affected_persons": {
+                        "type": "integer"
+                      },
+                      "displaced_persons": {
+                        "type": "integer"
+                      },
+                      "houses_totally_damaged": {
+                        "type": "integer"
+                      },
+                      "houses_partially_damaged": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "report_id",
+                      "regions",
+                      "affected_persons",
+                      "displaced_persons",
+                      "houses_totally_damaged",
+                      "houses_partially_damaged"
+                    ]
+                  },
+                  "redcross510": {
+                    "type": "object",
+                    "properties": {
+                      "municipalities": {
+                        "type": "integer"
+                      },
+                      "max_rain_total_mm": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "max_wind_ms": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "municipalities_with_reported_damage": {
+                        "type": "integer"
+                      },
+                      "mean_houses_destroyed_pct": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "municipalities",
+                      "max_rain_total_mm",
+                      "max_wind_ms",
+                      "municipalities_with_reported_damage",
+                      "mean_houses_destroyed_pct"
+                    ]
+                  }
+                },
+                "required": []
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "sid",
+          "name",
+          "local_name",
+          "season",
+          "start",
+          "peak_wind_kph",
+          "peak_category",
+          "near_land_wind_kph",
+          "forward_speed_kph",
+          "intensity_change_48h_kph",
+          "regions_within_100km",
+          "crossed_regions",
+          "similarity",
+          "land_outcome",
+          "used_in_score",
+          "why_similar",
+          "impacts"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "simulated",
+    "data_class",
+    "disclaimer",
+    "id",
+    "storm_id",
+    "name",
+    "focus",
+    "issued",
+    "t0_index",
+    "t0_hour",
+    "controls",
+    "summary",
+    "timeline",
+    "cone",
+    "cone_radii_km",
+    "storm",
+    "rain",
+    "regions",
+    "risk",
+    "analogs"
+  ]
+}

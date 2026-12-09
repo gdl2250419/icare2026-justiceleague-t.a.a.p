@@ -18,17 +18,17 @@
  */
 import './cesiumBase';
 import {
-  BoundingSphere, CameraEventType, Cartesian2, Cartesian3, Cartographic, CesiumWidget, Color,
+  BoundingSphere, CameraEventType, Cartesian2, Cartesian3, Cartographic, CesiumWidget, Color, Ellipsoid, IntersectionTests, Ray,
   CustomHeightmapTerrainProvider, HeadingPitchRange, ImageryLayer, KeyboardEventModifier,
   Math as CMath, PerspectiveFrustum, ScreenSpaceEventHandler, ScreenSpaceEventType, SceneTransforms,
 } from 'cesium';
 import 'cesium/Build/Cesium/Widgets/widgets.css';
-import type { RegionsResponse, StormResponse } from '../api/contract.gen';
-import { CLASS_STYLE, fmtScore, type RegionView } from '../api/model';
+import type { RegionsResponse } from '../api/contract.gen';
+import { CLASS_STYLE, fmtScore, type AnyStorm, type RainField, type RegionView } from '../api/model';
 import { loadHeightfield, type Heightfield } from './terrain';
 import { DEEP_SEA, DEG_M, FieldSource, highlightPainter, paintContours, paintedImagery, paintRelief } from './topoTiles';
 import { buildRegionGrid, type RegionGrid } from './regionGrid';
-import { StormLayer } from './stormLayer';
+import { DRAFT_H, StormLayer, type StormLayers } from './stormLayer';
 
 /** Extent of the bundled elevation tiles (z7, x 105–109, y 56–62), slightly inset. */
 const DATA = { west: 115.4, east: 129.3, south: 2.9, north: 22.4 };
@@ -76,6 +76,18 @@ export class CesiumMap {
   onContextLost?: () => void;
   onUserMove?: () => void;
   onTerrain?: (state: 'terrain' | 'flat') => void;
+  /** Plotting a custom storm: a click on the map gives a point instead of selecting a region. */
+  onPick?: (lon: number, lat: number) => void;
+  /** A plotted point dragged to a new place (on release). */
+  onMovePoint?: (i: number, lon: number, lat: number) => void;
+  /** A course drawn freehand (on release), in the order it was drawn. */
+  onStroke?: (path: [number, number][]) => void;
+  private pickMode: false | 'click' | 'draw' = false;
+  private editable = false;           // plotted points can be dragged
+  private dragging: { i: number; pts: [number, number][] } | null = null;
+  private drawing: [number, number][] | null = null;
+  private lastSample: Cartesian2 | null = null;
+  private dragAt: Cartesian2 | null = null;  // latest pointer position of a drag, applied once per frame
 
   constructor(host: HTMLElement, geo: RegionsResponse, regions: RegionView[], creditContainer?: HTMLElement) {
     this.regions = regions;
@@ -133,7 +145,14 @@ export class CesiumMap {
       this.pendingMove = Cartesian2.clone(m.endPosition);
     }, ScreenSpaceEventType.MOUSE_MOVE);
     this.handler.setInputAction((c: { position: Cartesian2 }) => this.click(c.position), ScreenSpaceEventType.LEFT_CLICK);
-    canvas.addEventListener('pointerleave', () => { this.pendingMove = null; this.setHover(null, null); });
+    // grabbing a plotted point or drawing a course: the gesture is caught before it reaches the canvas,
+    // so the camera never sees it (it would otherwise pan, and drift on with inertia after release)
+    const box = this.widget.container as HTMLElement;
+    box.addEventListener('pointerdown', this.onDown, true);
+    box.addEventListener('pointermove', this.onDragMove, true);
+    box.addEventListener('pointerup', this.onDragEnd, true);
+    box.addEventListener('pointercancel', this.onDragEnd, true);
+    canvas.addEventListener('pointerleave', () => { this.pendingMove = null; this.setHover(null, null); this.storm.setCursor(null); });
 
     this.labelLayer = document.createElement('div');
     this.labelLayer.className = 'globe-labels';
@@ -363,11 +382,90 @@ export class CesiumMap {
       this.onHover?.(psgc);
     }
     this.tip.classList.toggle('is-on', !!psgc);
-    this.widget.canvas.style.cursor = psgc ? 'pointer' : 'grab';
+    this.widget.canvas.style.cursor = this.pickMode ? 'crosshair' : psgc ? 'pointer' : 'grab';
     if (!changed) this.placeLabels();
   }
 
+  /** Index of the plotted point under a screen position (within a finger's reach), or -1. */
+  private dotAt(pos: Cartesian2): number {
+    const pts = this.storm.draftPoints, tmp = new Cartesian2();
+    let best = -1, bestD = 16 * 16;
+    pts.forEach(([x, y], i) => {
+      const s = SceneTransforms.worldToWindowCoordinates(this.widget.scene, Cartesian3.fromDegrees(x, y, DRAFT_H), tmp);
+      if (!s) return;
+      const d = (s.x - pos.x) ** 2 + (s.y - pos.y) ** 2;
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    return best;
+  }
+
+  private local(e: PointerEvent) {
+    const r = this.widget.canvas.getBoundingClientRect();
+    return new Cartesian2(e.clientX - r.left, e.clientY - r.top);
+  }
+
+  /** Pointer down: grab a plotted point, or start drawing a course. Otherwise the map takes it. */
+  private onDown = (e: PointerEvent) => {
+    if (e.button !== 0 || e.target !== this.widget.canvas || this.dragging || this.drawing) return;
+    const pos = this.local(e);
+    const i = this.editable ? this.dotAt(pos) : -1;
+    if (i >= 0) this.dragging = { i, pts: this.storm.draftPoints.map((p) => [...p] as [number, number]) };
+    else if (this.pickMode === 'draw') {
+      const p = this.plotPoint(pos);
+      this.drawing = p ? [p] : [];
+      this.lastSample = pos;
+    } else return;
+    e.stopPropagation(); e.preventDefault();
+    this.widget.canvas.setPointerCapture?.(e.pointerId);
+    this.widget.camera.cancelFlight();
+    this.storm.setCursor(null);
+    this.widget.canvas.style.cursor = this.dragging ? 'grabbing' : 'crosshair';
+  };
+  private onDragMove = (e: PointerEvent) => {
+    if (!this.dragging && !this.drawing) return;
+    e.stopPropagation();
+    this.dragAt = this.local(e);
+  };
+  private onDragEnd = (e: PointerEvent) => {
+    if (!this.dragging && !this.drawing) return;
+    e.stopPropagation();
+    this.dragAt = this.local(e);
+    this.release();
+  };
+
+  /** Pointer moved while a point is held or a course is being drawn. */
+  private drag(pos: Cartesian2) {
+    const p = this.plotPoint(pos);
+    if (!p) return;
+    if (this.dragging) {
+      this.dragging.pts[this.dragging.i] = p;
+      this.storm.setDraft(this.dragging.pts);
+    } else if (this.drawing) {
+      // a sample every few pixels is plenty; the course is simplified on release
+      if (this.lastSample && Cartesian2.distance(this.lastSample, pos) < 4) return;
+      this.lastSample = Cartesian2.clone(pos);
+      this.drawing.push(p);
+      this.storm.setStroke(this.drawing);
+    }
+  }
+
+  private release() {
+    if (!this.dragging && !this.drawing) return;
+    if (this.dragAt) { this.drag(this.dragAt); this.dragAt = null; }
+    const d = this.dragging, path = this.drawing;
+    this.dragging = null; this.drawing = null; this.lastSample = null;
+    this.storm.setStroke(null);
+    if (d) { const [x, y] = d.pts[d.i]; this.onMovePoint?.(d.i, x, y); }
+    else if (path && path.length > 1) this.onStroke?.(path);
+  }
+
   private click(pos: Cartesian2) {
+    if (this.pickMode === 'draw') return;
+    if (this.pickMode) {
+      const p = this.plotPoint(pos);
+      if (p) this.onPick?.(p[0], p[1]);
+      return;
+    }
     const r = this.regionAt(pos);
     this.lockedRegion = r;
     this.applyRegion();
@@ -392,15 +490,59 @@ export class CesiumMap {
     this.lastTick = now;
     if (this.dim !== this.dimTo || this.fadingOut.size || (this.shownHighlight && this.shownHighlight.alpha < 1)) this.stepFade(this.reducedMotion ? 1 : Math.min(1, dt / FADE_MS));
     if (this.contours) this.contours.alpha = Math.max(0, Math.min(1, (1_500_000 - this.widget.camera.positionCartographic.height) / 900_000));
-    if (this.pendingMove) { const m = this.pendingMove; this.pendingMove = null; this.setHover(this.regionAt(m), m); }
+    if (this.dragAt && (this.dragging || this.drawing)) { this.drag(this.dragAt); this.dragAt = null; }
+    if (this.pendingMove) {
+      const m = this.pendingMove; this.pendingMove = null;
+      if (!this.dragging && !this.drawing) {
+        if (this.pickMode === 'click') this.storm.setCursor(this.plotPoint(m));
+        this.setHover(this.regionAt(m), m);
+        if (this.editable && this.dotAt(m) >= 0) { this.storm.setCursor(null); this.widget.canvas.style.cursor = 'grab'; }
+      }
+    }
     this.raf = requestAnimationFrame(this.tick);
   };
 
   /* ---------------- cyclone ---------------- */
-  setStorm(storm: StormResponse | null, par: number[][]) {
-    this.storm.set(storm, par);
+  /** rain: the simulated rain profile (simulated storms only); t0: hours from the first frame to the advisory (simulated storms only). */
+  setStorm(storm: AnyStorm | null, par: number[][], rain: RainField | null = null, t0: number | null = null) {
+    this.storm.set(storm, par, rain, t0);
     if (!storm) this.setStormHits([]);
   }
+  setStormLayers(layers: StormLayers) { this.storm.setLayers(layers); }
+  /** Points of a custom storm being plotted, and whether a click adds one. */
+  setStormDraft(points: [number, number][]) { this.storm.setDraft(points); }
+  /**
+   * Where a plotted point goes for a screen position. Storm graphics float DRAFT_H above the ground
+   * (so they clear the raised terrain); picking the ground instead would put the dot, on the tilted
+   * map, visibly away from the pointer. So the pointer's ray meets a shell at that height, and the
+   * dot is drawn exactly under the pointer.
+   */
+  private plotPoint(pos: Cartesian2): [number, number] | null {
+    const ray = this.widget.camera.getPickRay(pos);
+    if (!ray) return null;
+    const r = Ellipsoid.WGS84.radii;
+    const shell = new Ellipsoid(r.x + DRAFT_H, r.y + DRAFT_H, r.z + DRAFT_H);
+    const hit = IntersectionTests.rayEllipsoid(ray, shell);
+    if (!hit) return null;
+    const c = Cartographic.fromCartesian(Ray.getPoint(ray, hit.start), Ellipsoid.WGS84);
+    return [CMath.toDegrees(c.longitude), CMath.toDegrees(c.latitude)];
+  }
+  /**
+   * How the map takes a custom storm's track: 'click' adds a point per click, 'draw' takes a course
+   * drawn with the pointer held down. editable: plotted points can be dragged to a new place.
+   */
+  setPickMode(on: false | 'click' | 'draw', editable = false) {
+    if (on !== 'click') this.storm.setCursor(null);
+    this.pickMode = on;
+    this.editable = editable;
+    // leaving draw mode mid-stroke (Esc) drops the stroke
+    if (on !== 'draw' && this.drawing) { this.drawing = null; this.lastSample = null; this.dragAt = null; this.storm.setStroke(null); }
+    if (!editable) this.release();
+    this.widget.canvas.style.cursor = on ? 'crosshair' : 'grab';
+    this.widget.canvas.setAttribute('aria-describedby', on ? 'plot-hint' : '');
+  }
+  /** Forecast cone and a past track to compare with (hypothetical storm only); set after setStorm. */
+  setStormOverlay(cone: number[][] | null, compare: { lon: number[]; lat: number[]; label: string } | null) { this.storm.setOverlay(cone, compare); }
   setStormTime(t: number) { this.storm.setTime(t); }
   setStormHits(ids: string[]) {
     if (ids.length === this.stormHits.size && ids.every((id) => this.stormHits.has(id))) return;
@@ -412,17 +554,25 @@ export class CesiumMap {
    * the home view), so choosing a storm never swings the country off-centre. The camera only pulls
    * back as far as the storm's track (backend bbox) needs, and never past the zoom-out limit.
    */
-  frameStorm(bbox: number[], seconds = 1.6) {
+  frameStorm(bbox: number[], seconds = 1.6, insets: { left?: number; bottom?: number } = {}) {
     this.savedView = null;
     const [w, s, e, n] = bbox;
     const [clon, clat] = HOME_CENTRE;
     const cos = Math.cos(CMath.toRadians(clat));
     // widest reach of the track from the centre, east-west and north-south, in metres
     const reach = Math.max(Math.abs(w - clon) * cos, Math.abs(e - clon) * cos, Math.abs(s - clat), Math.abs(n - clat)) * DEG_M;
+    // cards over the map (left panel, bottom controls): fit the view into what they leave open
+    const cw = this.widget.canvas.clientWidth || 1, ch = this.widget.canvas.clientHeight || 1;
+    const left = Math.min(insets.left ?? 0, cw * 0.6), bottom = Math.min(insets.bottom ?? 0, ch * 0.6);
+    const free = Math.max(0.4, Math.min((cw - left) / cw, (ch - bottom) / ch));
     // (×0.92: on a long tilted view the Earth's curvature adds a little height)
     const limit = (0.92 * this.widget.scene.screenSpaceCameraController.maximumZoomDistance) / Math.sin(CMath.toRadians(HOME_PITCH));
-    const range = Math.min(limit, Math.max(HOME_RANGE, reach * 1.25));
-    this.flyToSphere(clon, clat, 0, range, -HOME_PITCH, seconds);
+    const range = Math.min(limit, Math.max(HOME_RANGE, reach * 1.25) / Math.sqrt(free));
+    // move the camera's centre so the Philippines sits in the middle of the open area
+    const visibleW = 2 * range * Math.tan(0.5), visibleH = (2 * range * Math.tan(0.4)) / Math.SQRT1_2;
+    const shiftLon = ((left / cw / 2) * visibleW) / (DEG_M * cos);
+    const shiftLat = ((bottom / ch / 2) * visibleH) / DEG_M;
+    this.flyToSphere(clon - shiftLon, clat - shiftLat, 0, range, -HOME_PITCH, seconds);
   }
 
   /**
@@ -508,11 +658,16 @@ export class CesiumMap {
   };
 
   dispose() {
+    const box = this.widget.container as HTMLElement;
+    box.removeEventListener('pointerdown', this.onDown, true);
+    box.removeEventListener('pointermove', this.onDragMove, true);
+    box.removeEventListener('pointerup', this.onDragEnd, true);
+    box.removeEventListener('pointercancel', this.onDragEnd, true);
     this.disposed = true;
     cancelAnimationFrame(this.raf);
     this.removePostRender();
     this.resizeObs.disconnect();
-    this.storm.clear();
+    this.storm.dispose();
     this.handler.destroy();
     this.widget.canvas.removeEventListener('keydown', this.onKey);
     this.labelLayer.remove();

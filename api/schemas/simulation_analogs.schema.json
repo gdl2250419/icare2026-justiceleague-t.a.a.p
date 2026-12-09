@@ -1,0 +1,366 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "simulation_analogs",
+  "description": "GET /api/simulation/analogs = data/ui/simulation/analogs.json (risk/simulation.py). HISTORICAL past storms and the similarity rule, to match a custom storm",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "data_class": {
+      "type": "string",
+      "enum": [
+        "historical"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "method": {
+      "type": "object",
+      "properties": {
+        "similarity_weights": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "number"
+            },
+            "speed": {
+              "type": "number"
+            },
+            "intensity": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "path",
+            "speed",
+            "intensity"
+          ]
+        },
+        "path_parts": {
+          "type": "object",
+          "properties": {
+            "track": {
+              "type": "number"
+            },
+            "regions": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "track",
+            "regions"
+          ]
+        },
+        "scales": {
+          "type": "object",
+          "properties": {
+            "track_km": {
+              "type": "number"
+            },
+            "speed_kph": {
+              "type": "number"
+            },
+            "wind_kph": {
+              "type": "number"
+            },
+            "trend_kph": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "track_km",
+            "speed_kph",
+            "wind_kph",
+            "trend_kph"
+          ]
+        },
+        "comparison_domain": {
+          "type": "object",
+          "properties": {
+            "lon": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "lat": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "required": [
+            "lon",
+            "lat"
+          ]
+        },
+        "track_step_h": {
+          "type": "number"
+        },
+        "shown": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "similarity_weights",
+        "path_parts",
+        "scales",
+        "comparison_domain",
+        "track_step_h",
+        "shown"
+      ]
+    },
+    "storms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sid": {
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "local_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "season": {
+            "type": "integer"
+          },
+          "start": {
+            "type": "string"
+          },
+          "peak_wind_kph": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "peak_category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "TD",
+                  "TS",
+                  "STS",
+                  "TY",
+                  "STY"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "near_wind_kph": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "speed_kph": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trend_kph": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "heading_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "crossed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "land_outcome": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "lat": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "impacts": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "dromic": {
+                    "type": "object",
+                    "properties": {
+                      "report_id": {
+                        "type": "string"
+                      },
+                      "regions": {
+                        "type": "integer"
+                      },
+                      "affected_persons": {
+                        "type": "integer"
+                      },
+                      "displaced_persons": {
+                        "type": "integer"
+                      },
+                      "houses_totally_damaged": {
+                        "type": "integer"
+                      },
+                      "houses_partially_damaged": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "report_id",
+                      "regions",
+                      "affected_persons",
+                      "displaced_persons",
+                      "houses_totally_damaged",
+                      "houses_partially_damaged"
+                    ]
+                  },
+                  "redcross510": {
+                    "type": "object",
+                    "properties": {
+                      "municipalities": {
+                        "type": "integer"
+                      },
+                      "max_rain_total_mm": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "max_wind_ms": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "municipalities_with_reported_damage": {
+                        "type": "integer"
+                      },
+                      "mean_houses_destroyed_pct": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "municipalities",
+                      "max_rain_total_mm",
+                      "max_wind_ms",
+                      "municipalities_with_reported_damage",
+                      "mean_houses_destroyed_pct"
+                    ]
+                  }
+                },
+                "required": []
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "sid",
+          "name",
+          "local_name",
+          "season",
+          "start",
+          "peak_wind_kph",
+          "peak_category",
+          "near_wind_kph",
+          "speed_kph",
+          "trend_kph",
+          "heading_deg",
+          "regions",
+          "crossed",
+          "land_outcome",
+          "lon",
+          "lat",
+          "impacts"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "data_class",
+    "description",
+    "method",
+    "storms"
+  ]
+}

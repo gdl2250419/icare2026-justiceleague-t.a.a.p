@@ -21,6 +21,9 @@ Endpoints (all GET, all JSON):
 | /api/regions               | data/ui/regions.geojson                                     |
 | /api/storms                | data/ui/storms_index.json                                   |
 | /api/storms/<sid>          | data/ui/storms/<sid>.json                                   |
+| /api/simulation            | data/ui/simulation/index.json (HYPOTHETICAL storms)         |
+| /api/simulation/<scenario> | data/ui/simulation/<scenario>.json (risk/simulation.py)     |
+| /api/simulation/analogs    | data/ui/simulation/analogs.json (HISTORICAL past storms)    |
 
 Settings (environment): ICARE_API_HOST (127.0.0.1), ICARE_API_PORT (8000), ICARE_CORS_ORIGIN (*),
 ICARE_OUTPUTS (model output folder; default from risk/config.json), ICARE_UI_DATA (default data/ui).
@@ -38,6 +41,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SID = re.compile(r"^[0-9]{7}[NS][0-9]{5}$")  # IBTrACS storm id, e.g. 2013306N07162
+SCENARIO = re.compile(r"^(amihan|bagwis)-(slow|moderate|fast)-(sts|ty|sty)$")  # simulated storms, risk/simulation.py
 
 MODEL_FILES = {
     "priority": "regional_priority.json",
@@ -75,6 +79,12 @@ def resolve(path: str) -> Path | None:
         return ui_folder() / "storms_index.json"
     if len(parts) == 3 and name == "storms" and SID.match(parts[2]):
         return ui_folder() / "storms" / f"{parts[2]}.json"
+    if len(parts) == 2 and name == "simulation":
+        return ui_folder() / "simulation" / "index.json"
+    if len(parts) == 3 and name == "simulation" and parts[2] == "analogs":
+        return ui_folder() / "simulation" / "analogs.json"
+    if len(parts) == 3 and name == "simulation" and SCENARIO.match(parts[2]):
+        return ui_folder() / "simulation" / f"{parts[2]}.json"
     return None
 
 
@@ -88,6 +98,7 @@ def health() -> dict:
     files = {k: (folder / f).exists() for k, f in MODEL_FILES.items()}
     files["regions"] = (ui_folder() / "regions.geojson").exists()
     files["storms"] = (ui_folder() / "storms_index.json").exists()
+    files["simulation"] = (ui_folder() / "simulation" / "index.json").exists()
     return {"status": "ok" if all(files.values()) else "incomplete", **head, "files": files}
 
 
