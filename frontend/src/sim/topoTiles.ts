@@ -185,6 +185,35 @@ export function highlightPainter(grid: RegionGrid, k: number, color: string): { 
   return { paint, bounds };
 }
 
+/**
+ * Every region filled with its own colour (null: left unpainted), with a thin white outline: the
+ * storm-risk layer. One layer for all regions, so the map repaints once when the scores change.
+ */
+export function regionFillPainter(grid: RegionGrid, colors: (string | null)[], opacity = 0.72): Painter {
+  const rgb = colors.map((c) => (c ? hexRgb(c) : null));
+  return (img, f) => {
+    const d = img.data, b = f.b;
+    const dLon = (b.east - b.west) / S, dLat = (b.north - b.south) / S;
+    const ox = Math.max(dLon, 0.006), oy = Math.max(dLat, 0.006);
+    for (let y = 0; y < S; y++) {
+      const lat = b.north - (y + 0.5) * dLat;
+      for (let x = 0; x < S; x++) {
+        const lon = b.west + (x + 0.5) * dLon, k = grid.at(lon, lat);
+        const c = k >= 0 ? rgb[k] : null;
+        if (!c) continue;
+        const i = y * S + x, o = i * 4;
+        const edge = grid.at(lon + ox, lat) !== k || grid.at(lon - ox, lat) !== k || grid.at(lon, lat + oy) !== k || grid.at(lon, lat - oy) !== k;
+        if (edge) { d[o] = 255; d[o + 1] = 255; d[o + 2] = 255; d[o + 3] = 170; continue; }
+        const a = f.a[i];
+        if (a <= 0.02) continue;
+        const s = 0.6 + 0.57 * f.shade[i];
+        d[o] = Math.min(255, c[0] * s); d[o + 1] = Math.min(255, c[1] * s); d[o + 2] = Math.min(255, c[2] * s);
+        d[o + 3] = 255 * opacity * a;
+      }
+    }
+  };
+}
+
 const hexRgb = (h: string) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
 /* ---------------- cooperative scheduler: paints a few tiles per slice, never blocks a frame for long ---------------- */

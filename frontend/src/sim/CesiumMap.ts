@@ -8,8 +8,10 @@
  *   basemap asset), exaggerated ×16 so relief reads at national scale. Shaded relief and contours
  *   are painted per tile at the zoom the camera needs (topoTiles.ts). The backend's region
  *   outlines double as the land mask that hides sea artefacts in the coarse elevation data.
- * - At rest the map is plain terrain with one dot per region (class colour). Hovering paints that region
- *   and shows a pill; the selected and storm-reached regions get full labels. Labels never overlap.
+ * - At rest the map is plain terrain with one neutral dot per region: no storm, no risk score. Once a
+ *   simulated storm is played, every region is filled and its dot coloured by its storm risk score
+ *   (regionRisk.ts, setRisk). Hovering paints that region and shows a pill; the selected and
+ *   storm-reached regions get full labels. Labels never overlap.
  *
  * Jakob's Law: Google-Maps-style gestures. Left-drag moves, scroll zooms, right-drag (or
  * Ctrl/Shift+drag) tilts. Fitts's Law: the whole region area is the hover/click target.
@@ -24,9 +26,10 @@ import {
 } from 'cesium';
 import 'cesium/Build/Cesium/Widgets/widgets.css';
 import type { RegionsResponse } from '../api/contract.gen';
-import { CLASS_STYLE, fmtScore, type AnyStorm, type RainField, type RegionView } from '../api/model';
+import { fmtScore, type AnyStorm, type RainField, type RegionView } from '../api/model';
 import { loadHeightfield, type Heightfield } from './terrain';
-import { DEEP_SEA, DEG_M, FieldSource, highlightPainter, paintContours, paintedImagery, paintRelief } from './topoTiles';
+import { DEEP_SEA, DEG_M, FieldSource, highlightPainter, paintContours, paintedImagery, paintRelief, regionFillPainter } from './topoTiles';
+import { NEUTRAL_COLOR, type RiskMap } from './regionRisk';
 import { buildRegionGrid, type RegionGrid } from './regionGrid';
 import { DRAFT_H, StormLayer, type StormLayers } from './stormLayer';
 
@@ -70,6 +73,9 @@ export class CesiumMap {
   private storm: StormLayer;
   /** Regions the storm has come within 100 km of so far (backend: storm.regions[].first_within_100km). */
   private stormHits = new Set<string>();
+  /** Storm risk per region (null: no storm played yet, every region neutral). */
+  private risk: RiskMap | null = null;
+  private riskLayer: ImageryLayer | null = null;
 
   onHover?: (psgc: string | null) => void;
   onSelect?: (psgc: string | null) => void;
@@ -132,7 +138,7 @@ export class CesiumMap {
 
     const canvas = this.widget.canvas;
     canvas.tabIndex = 0;
-    canvas.setAttribute('aria-label', 'Interactive 3D map with one dot per region, coloured by priority class; hover a region to show its area. Drag to move, right-drag to tilt, scroll to zoom, arrow keys to move. The same data is in the Priorities table.');
+    canvas.setAttribute('aria-label', 'Interactive 3D map with one dot per region, neutral until a simulated storm is played, then coloured by storm risk; hover a region to show its area. Drag to move, right-drag to tilt, scroll to zoom, arrow keys to move. The same data is in the Priorities table.');
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.onContextLost?.(); });
     const userMove = () => { this.widget.camera.cancelFlight(); this.onUserMove?.(); };
     canvas.addEventListener('pointerdown', userMove);
@@ -211,6 +217,7 @@ export class CesiumMap {
         l.pos = Cartesian3.fromDegrees(lon, lat, Math.max(0, hf.sample(lon, lat)) * EXAGGERATION);
       }
       this.onTerrain?.('terrain');
+      this.applyRiskLayer();
       this.applyRegion();
     } catch (e) {
       console.warn('[CesiumMap] topography unavailable', e);
@@ -228,12 +235,45 @@ export class CesiumMap {
       const el = document.createElement('div');
       el.className = 'globe-label';
       el.innerHTML = '<i></i><span></span><b></b>';
-      (el.querySelector('i') as HTMLElement).style.background = CLASS_STYLE[r.priority.priority_classification].color;
       el.querySelector('span')!.textContent = r.priority.region_short;
-      el.querySelector('b')!.textContent = fmtScore(r.priority.priority_score);
       const [lon, lat] = this.grid.label[k];
       this.labels.set(id, { el, pos: Cartesian3.fromDegrees(lon, lat), w: 0, h: 0 });
     });
+    this.paintLabels();
+  }
+
+  private riskColor(psgc: string) { return this.risk?.get(psgc)?.color ?? NEUTRAL_COLOR; }
+
+  /** Dot colour and number of every label: the storm risk score, or neutral and blank before a storm is played. */
+  private paintLabels() {
+    for (const [id, l] of this.labels) {
+      (l.el.querySelector('i') as HTMLElement).style.background = this.riskColor(id);
+      l.el.querySelector('b')!.textContent = fmtScore(this.risk?.get(id)?.score);
+    }
+  }
+
+  /**
+   * Storm risk per region (regionRisk.ts), or null for the neutral map. Fills every region with its
+   * risk colour, recolours the dots and resets the cached hover highlights (their colour follows the risk).
+   */
+  setRisk(risk: RiskMap | null) {
+    if (risk === this.risk) return;
+    this.risk = risk;
+    this.paintLabels();
+    for (const l of this.highlights.values()) this.widget.imageryLayers.remove(l, true);
+    this.highlights.clear(); this.fadingOut.clear(); this.shownHighlight = null;
+    this.applyRiskLayer();
+    const hover = this.hoverRegion, pos = this.hoverPos;
+    if (hover) { this.hoverRegion = null; this.setHover(hover, pos); } else this.applyRegion();
+  }
+
+  private applyRiskLayer() {
+    if (this.riskLayer) { this.widget.imageryLayers.remove(this.riskLayer, true); this.riskLayer = null; }
+    if (!this.risk || !this.fields) return;
+    const colors = this.grid.ids.map((id) => this.risk!.get(id)?.color ?? null);
+    this.riskLayer = new ImageryLayer(paintedImagery(this.fields, regionFillPainter(this.grid, colors), DATA));
+    this.widget.imageryLayers.add(this.riskLayer);
+    if (this.contours) this.widget.imageryLayers.raiseToTop(this.contours);
   }
 
   /** Runs after every Cesium frame: positions labels and hides any that would overlap. */
@@ -318,7 +358,7 @@ export class CesiumMap {
     if (region && k >= 0 && this.fields) {
       let layer = this.highlights.get(region);
       if (!layer) {
-        const color = CLASS_STYLE[this.view.get(region)?.priority.priority_classification ?? 'Unclassified'].color;
+        const color = this.riskColor(region);
         const { paint, bounds } = highlightPainter(this.grid, k, color);
         layer = new ImageryLayer(paintedImagery(this.fields, paint, bounds));
         this.widget.imageryLayers.add(layer);
@@ -370,11 +410,11 @@ export class CesiumMap {
       const r = psgc ? this.view.get(psgc) : null;
       if (r) {
         // Hick's / Miller's Law: one pill with the region, its class and its score; the rest waits for the click
-        const hit = this.stormHits.has(r.psgc);
+        const hit = this.stormHits.has(r.psgc), risk = this.risk?.get(r.psgc);
         this.tip.innerHTML = `<i></i><span></span><b></b>${hit ? '<em>storm within 100 km</em>' : ''}`;
-        (this.tip.querySelector('i') as HTMLElement).style.background = CLASS_STYLE[r.priority.priority_classification].color;
-        this.tip.querySelector('span')!.textContent = `${r.priority.region_short} · ${CLASS_STYLE[r.priority.priority_classification].short}`;
-        this.tip.querySelector('b')!.textContent = fmtScore(r.priority.priority_score);
+        (this.tip.querySelector('i') as HTMLElement).style.background = this.riskColor(r.psgc);
+        this.tip.querySelector('span')!.textContent = `${r.priority.region_short} · ${risk ? `${risk.level} risk` : 'no storm simulated'}`;
+        this.tip.querySelector('b')!.textContent = fmtScore(risk?.score);
         this.tip.classList.toggle('is-storm', hit);
         this.tipW = this.tip.offsetWidth; this.tipH = this.tip.offsetHeight;
       }
