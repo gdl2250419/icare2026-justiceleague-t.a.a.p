@@ -409,6 +409,16 @@ npm run dev
 
 **4. Open <http://localhost:5173>** in your browser. To stop the app, press `Ctrl+C` in the terminal.
 
+### Present it live with a public link
+
+To let an audience open the app on their own phones or laptops while you present, install the tunnel tool once (`winget install Cloudflare.cloudflared`), then run from the repo root:
+
+```bash
+npm run present
+```
+
+This builds the app, starts the backend and front end, and prints a public `https://<random>.trycloudflare.com` link to share. The link stops working when you close the window or the laptop goes offline, and it is different each time you run the command. To start faster when nothing has changed, use `npm run present -- --no-build`.
+
 ### Optional: recalculate the scores or run the tests
 
 This needs the Python packages. Create a virtual environment and turn it on:

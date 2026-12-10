@@ -4,6 +4,7 @@
   "description": "Backend (Python: etl/, risk/, api/) and front end (frontend/, React + Vite). See README.md, section 'Run the app'.",
   "scripts": {
     "dev": "node frontend/tools/dev-all.mjs",
+    "present": "node frontend/tools/present.mjs",
     "api": "python -m api.server",
     "web": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend run build",
