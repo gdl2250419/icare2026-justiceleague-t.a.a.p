@@ -357,6 +357,22 @@ export type SimulationIndexResponse = {
       km: number;
     }[];
     notes: string[];
+    storm_impact: {
+      wind_range_kph: number[];
+      rain_range_mm: number[];
+      hazard_weights: {
+        wind: number;
+        rain: number;
+      };
+      powers: {
+        hazard: number;
+        people: number;
+      };
+      levels: {
+        min: number;
+        label: string;
+      }[];
+    };
   };
   par_outline: number[][];
 };
@@ -489,6 +505,15 @@ export type SimulationResponse = {
     rain_total_mm: number;
     rain_max_mm_h: number;
     rain_level: "light" | "moderate" | "heavy" | "extreme" | null;
+    storm_impact: {
+      score: number;
+      level: "Severe" | "High" | "Moderate" | "Low";
+      wind: number;
+      rain: number;
+      hazard: number;
+      people: number;
+      rank: number;
+    };
   })[];
   risk: {
     score: number;
@@ -717,6 +742,12 @@ export type DecisionResponse = {
   })[];
   conditions: ({
     id: "within_100km" | "direct_hit" | "severe" | "heavy_rain" | "poverty" | "weak_housing" | "surge";
+    text: string;
+  })[];
+  storm_tiers: ({
+    id: "act-now" | "prepare" | "monitor" | "outside";
+    label: string;
+    levels: ("Severe" | "High" | "Moderate" | "Low")[];
     text: string;
   })[];
 };

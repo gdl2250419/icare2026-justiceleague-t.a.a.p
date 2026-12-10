@@ -879,6 +879,48 @@
                 "type": "null"
               }
             ]
+          },
+          "storm_impact": {
+            "type": "object",
+            "description": "This storm's impact on the region (risk/simulation.py storm_impact): hazard^0.6 x people at risk^0.4",
+            "properties": {
+              "score": {
+                "type": "number"
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "Severe",
+                  "High",
+                  "Moderate",
+                  "Low"
+                ]
+              },
+              "wind": {
+                "type": "number"
+              },
+              "rain": {
+                "type": "number"
+              },
+              "hazard": {
+                "type": "number"
+              },
+              "people": {
+                "type": "number"
+              },
+              "rank": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "score",
+              "level",
+              "wind",
+              "rain",
+              "hazard",
+              "people",
+              "rank"
+            ]
           }
         },
         "required": [
@@ -900,7 +942,8 @@
           "exposure_level",
           "rain_total_mm",
           "rain_max_mm_h",
-          "rain_level"
+          "rain_level",
+          "storm_impact"
         ]
       }
     },

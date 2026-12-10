@@ -63,3 +63,5 @@
 .sum-decide__table .ds-conf { margin: 2px 4px 0 0; }
 .sum-decide__mark { white-space: nowrap; font-size: 0.74rem; color: var(--ink-2); }
 @media print { .sum-decide__meta input { border: 0; padding: 0; } }
+.sum-decide__why { margin-top: 3px; font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+.sum-decide__table td:nth-child(2) { max-width: 520px; }

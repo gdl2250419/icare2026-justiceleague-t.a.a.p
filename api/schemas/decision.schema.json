@@ -656,6 +656,47 @@
           "text"
         ]
       }
+    },
+    "storm_tiers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "act-now",
+              "prepare",
+              "monitor",
+              "outside"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Severe",
+                "High",
+                "Moderate",
+                "Low"
+              ]
+            }
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "levels",
+          "text"
+        ]
+      }
     }
   },
   "required": [
@@ -669,6 +710,7 @@
     "agencies",
     "regions",
     "storm_stages",
-    "conditions"
+    "conditions",
+    "storm_tiers"
   ]
 }

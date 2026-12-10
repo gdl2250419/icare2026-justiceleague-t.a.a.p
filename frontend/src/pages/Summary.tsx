@@ -138,7 +138,7 @@ function Decisions({ g }: { g: Guide }) {
   const rows: { what: React.ReactNode; where: string; lead: string[]; why: React.ReactNode }[] = [
     { what: 'Pilot pre-disaster risk assessments and early action plans', where: first.map((r) => r.region_short).join(', '), lead: ['OCD', 'LGU'],
       why: <>{shift != null ? `Rank moves at most ${shift} place${shift === 1 ? '' : 's'} across ${first[0]?.confidence.variants} tested versions of the model. ` : ''}{first.map((r) => <ConfidenceTag key={r.region_psgc} c={r.confidence} />)}</> },
-    ...first.flatMap((r) => r.actions.slice(0, 2).map((a) => ({ what: a.title, where: r.region_short, lead: a.agencies, why: <>{a.basis}; driver scores {a.driver_score?.toFixed(0) ?? '–'} of 100</> }))),
+    ...sameActions(first),
     ...(watch.length ? [{ what: 'Keep anticipatory cash aid and shelter plans ready', where: watch.map((r) => r.region_short).join(', '), lead: ['DSWD', 'LGU'],
       why: <>Lower priority overall, but vulnerability is among the highest of all regions</> }] : []),
     ...(gaps.length ? [{ what: 'Draft early action plans funded from the LDRRMF', where: gaps.map((r) => r.region_short).join(', '), lead: ['LGU', 'DILG', 'BLGF'],
@@ -154,15 +154,14 @@ function Decisions({ g }: { g: Guide }) {
         </span>
       </div>
       <table className="sum-decide__table">
-        <thead><tr><th className="num">#</th><th>Recommended action</th><th>Where</th><th>Lead</th><th>Why</th><th className="sum-decide__mark">Decision</th></tr></thead>
+        <thead><tr><th className="num">#</th><th>Recommended action and why</th><th>Where</th><th>Lead</th><th className="sum-decide__mark">Decision</th></tr></thead>
         <tbody>
           {rows.map((x, i) => (
             <tr key={i}>
               <td className="num muted">{i + 1}</td>
-              <td><strong>{x.what}</strong></td>
+              <td><strong>{x.what}</strong><div className="sum-decide__why">{x.why}</div></td>
               <td>{x.where}</td>
               <td><AgencyTags ids={x.lead} guide={g} /></td>
-              <td className="small">{x.why}</td>
               <td className="sum-decide__mark"><span aria-hidden="true">☐ Approve ☐ Revise</span></td>
             </tr>
           ))}
@@ -171,4 +170,27 @@ function Decisions({ g }: { g: Guide }) {
       <p className="small muted" style={{ marginTop: 8 }}>{g.disclaimer}</p>
     </section>
   );
+}
+
+/**
+ * The act-first regions' first two actions, one row per action (not per region): when two regions
+ * share an action it is one decision, so it is listed once with both regions. Family counts in the
+ * titles are added up.
+ */
+function sameActions(first: Guide['regions']) {
+  const by = new Map<string, { titles: string[]; where: string[]; lead: string[]; basis: string; scores: number[] }>();
+  for (const r of first) for (const a of r.actions.slice(0, 2)) {
+    const x = by.get(a.id) ?? { titles: [], where: [], lead: a.agencies, basis: a.basis, scores: [] };
+    x.titles.push(a.title); x.where.push(r.region_short);
+    if (a.driver_score != null) x.scores.push(Math.round(a.driver_score));
+    by.set(a.id, x);
+  }
+  return [...by.values()].map((x) => {
+    const nums = x.titles.map((t) => Number(t.match(/\d[\d,]*/)?.[0].replace(/,/g, '') ?? NaN));
+    const title = x.titles.length > 1 && nums.every((n) => !Number.isNaN(n))
+      ? x.titles[0].replace(/\d[\d,]*/, nums.reduce((p, n) => p + n, 0).toLocaleString('en-PH'))
+      : x.titles[0];
+    return { what: title, where: x.where.join(', '), lead: x.lead,
+      why: <>{x.basis}; driver score{x.scores.length > 1 ? 's' : ''} {x.scores.join(' and ')} of 100</> };
+  });
 }

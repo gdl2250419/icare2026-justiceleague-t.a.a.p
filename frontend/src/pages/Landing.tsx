@@ -37,7 +37,7 @@ import { MapNav } from '../components/MapChrome';
 import { StormSearch, type UpcomingStorm } from '../components/StormSearch';
 import { SimPanel, SimTag } from '../components/SimPanel';
 import { COMPARE_COLOR, DEFAULT_LAYERS, LEAD_HOURS, frameAt, trendAt, type StormLayers } from '../sim/stormLayer';
-import { CUSTOM_DEFAULT, CUSTOM_ID, CUSTOM_LIMITS, buildCustomStorm, round2, simplifyCourse, type CustomInput } from '../sim/customStorm';
+import { CUSTOM_DEFAULT, CUSTOM_ID, CUSTOM_LIMITS, buildCustomStorm, loadCustom, round2, saveCustom, simplifyCourse, type CustomInput } from '../sim/customStorm';
 
 /** How the map takes a custom storm's track: off, a point per click, or a course drawn with the pointer. */
 type PlotMode = false | 'click' | 'draw';
@@ -122,7 +122,9 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
   const simKey = simMeta?.key ?? null;
   const scen = useMemo(() => (simKey && shownScen && shownScen.controls.storm === simKey ? anchorScenario(shownScen, t0) : null), [simKey, shownScen, t0]);
   // the custom storm: built in the browser from the plotted points (same rules as the backend's)
-  const [custom, setCustom] = useState<CustomInput>(CUSTOM_DEFAULT);
+  // the last plotted storm comes back after leaving the map, and the action plan can rank regions by it
+  const [custom, setCustom] = useState<CustomInput>(() => loadCustom() ?? CUSTOM_DEFAULT);
+  useEffect(() => { if (isCustom) saveCustom(custom); }, [isCustom, custom]);
   const analogLib = useAnalogLibrary(isCustom);
   const customView = useMemo(() => (isCustom && geo.data && m.regions.length ? buildCustomStorm(custom, geo.data, m.regions, t0, analogLib.data ?? null) : null), [isCustom, custom, geo.data, m.regions, t0, analogLib.data]);
   const view = useMemo<SimView | null>(() => (isCustom ? customView : scen ? { ...scen, custom: false } : null), [isCustom, customView, scen]);

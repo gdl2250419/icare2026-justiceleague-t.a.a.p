@@ -19,7 +19,8 @@
    "Tier follows the priority class; a Lower Priority region with vulnerability of 90 or more is flagged for watch.",
    "Confidence: High if the class changed in 5% or fewer of the 42 tested versions and the rank moved 3 places or fewer; Medium up to 10% and 5 places; otherwise Low.",
    "Planning figures use PSA 2023 families with the region's poverty and weak-housing shares. They size preparation and are not forecasts of people affected.",
-   "Storm windows count back from when the storm centre first comes within 100 km of the region."
+   "Storm windows count back from when the storm centre first comes within 100 km of the region.",
+   "With a storm chosen, regions are triaged by that storm's impact on them (Severe or High: act now; Moderate: prepare; Low: monitor), from risk/simulation.py. Without one, by the between-storm priority."
   ]
  },
  "decisions": [
@@ -2100,6 +2101,39 @@
   {
    "id": "surge",
    "text": "Storm surge zone (A4) scores 60 or more"
+  }
+ ],
+ "storm_tiers": [
+  {
+   "id": "act-now",
+   "label": "Act now",
+   "levels": [
+    "Severe",
+    "High"
+   ],
+   "text": "This storm hits hard where many vulnerable people live: first call on relief stock, teams and funds."
+  },
+  {
+   "id": "prepare",
+   "label": "Prepare",
+   "levels": [
+    "Moderate"
+   ],
+   "text": "Real but lesser impact: open the early windows and be ready to scale up if the track shifts."
+  },
+  {
+   "id": "monitor",
+   "label": "Monitor",
+   "levels": [
+    "Low"
+   ],
+   "text": "Near the track or in the forecast cone with low expected impact: keep on alert."
+  },
+  {
+   "id": "outside",
+   "label": "Outside this storm's reach",
+   "levels": [],
+   "text": "Not within 100 km or in the forecast cone: keep the between-storm plan and support the hit regions."
   }
  ]
 }

@@ -118,6 +118,20 @@ TIERS = {
     "Unclassified": ("data-gap", "Fill the data gap", "The score is incomplete, so priority is unknown."),
 }
 
+# When a storm is chosen, regions are triaged by that storm's impact on them (risk/simulation.py
+# storm_impact: hazard^0.6 x people at risk^0.4), not by the between-storm priority. `levels`: the
+# impact levels that fall in the tier; regions the storm does not reach keep the between-storm plan.
+STORM_TIERS = [
+    {"id": "act-now", "label": "Act now", "levels": ["Severe", "High"],
+     "text": "This storm hits hard where many vulnerable people live: first call on relief stock, teams and funds."},
+    {"id": "prepare", "label": "Prepare", "levels": ["Moderate"],
+     "text": "Real but lesser impact: open the early windows and be ready to scale up if the track shifts."},
+    {"id": "monitor", "label": "Monitor", "levels": ["Low"],
+     "text": "Near the track or in the forecast cone with low expected impact: keep on alert."},
+    {"id": "outside", "label": "Outside this storm's reach", "levels": [],
+     "text": "Not within 100 km or in the forecast cone: keep the between-storm plan and support the hit regions."},
+]
+
 # Storm action windows, applied by the app to each region within reach of a simulated or custom storm.
 # `when`: conditions that must all hold for the region (see CONDITIONS).
 STAGES = [
@@ -289,11 +303,14 @@ def build() -> dict:
                             "Medium up to 10% and 5 places; otherwise Low.",
                             "Planning figures use PSA 2023 families with the region's poverty and weak-housing shares. They size preparation and are "
                             "not forecasts of people affected.",
-                            "Storm windows count back from when the storm centre first comes within 100 km of the region."]},
+                            "Storm windows count back from when the storm centre first comes within 100 km of the region.",
+                            "With a storm chosen, regions are triaged by that storm's impact on them (Severe or High: act now; Moderate: "
+                            "prepare; Low: monitor), from risk/simulation.py. Without one, by the between-storm priority."]},
         "decisions": DECISIONS,
         "agencies": [{"id": a, "name": n, "role": r} for a, n, r in AGENCIES],
         "regions": regions,
         "storm_stages": STAGES, "conditions": [{"id": k, "text": v} for k, v in CONDITIONS.items()],
+        "storm_tiers": STORM_TIERS,
     }
 
 
@@ -334,6 +351,8 @@ def schema() -> dict:
                 "storm_stages": arr(obj({"id": S, "hours_before": N, "label": S,
                                          "actions": arr(obj({"id": S, "title": S, "agencies": arr(agency), "when": arr(cond)}))})),
                 "conditions": arr(obj({"id": cond, "text": S})),
+                "storm_tiers": arr(obj({"id": {"type": "string", "enum": [t["id"] for t in STORM_TIERS]}, "label": S,
+                                        "levels": arr({"type": "string", "enum": ["Severe", "High", "Moderate", "Low"]}), "text": S})),
             })}
 
 

@@ -7,19 +7,22 @@ import { useEffect, useState } from 'react';
 export type Route =
   | { page: 'home'; storm?: string }
   | { page: 'priorities' }
-  | { page: 'plan'; agency?: string; focus?: string }
+  | { page: 'plan'; agency?: string; focus?: string; storm?: string }
   | { page: 'area'; id?: string }
   | { page: 'funding' }
   | { page: 'summary' }
   | { page: 'method' };
 
 export function parseHash(hash: string): Route {
-  const [, page, id] = hash.replace(/^#/, '').split('/');
+  const [, page, id, id2, id3] = hash.replace(/^#/, '').split('/');
   const arg = id ? decodeURIComponent(id) : undefined;
   switch (page) {
     case 'priorities': case 'overview': return { page: 'priorities' }; // 'overview' = old link
     // #/plan/<agency id> filters by lead agency; #/plan/<10-digit region code> opens that region
-    case 'plan': case 'actions': return arg && /^[0-9]{10}$/.test(arg) ? { page: 'plan', focus: arg } : { page: 'plan', agency: arg };
+    // #/plan/storm/<storm id>[/<agency id>] ranks the regions by that storm's impact on them
+    case 'plan': case 'actions':
+      if (arg === 'storm' && id2) return { page: 'plan', storm: decodeURIComponent(id2), agency: id3 ? decodeURIComponent(id3) : undefined };
+      return arg && /^[0-9]{10}$/.test(arg) ? { page: 'plan', focus: arg } : { page: 'plan', agency: arg };
     case 'area': return { page: 'area', id: arg };
     case 'funding': return { page: 'funding' };
     case 'summary': return { page: 'summary' };
@@ -32,6 +35,7 @@ export function parseHash(hash: string): Route {
 
 export const href = (r: Route) => {
   if (r.page === 'home') return r.storm != null ? `#/storm/${encodeURIComponent(r.storm)}` : '#/';
+  if (r.page === 'plan' && r.storm) return `#/plan/storm/${encodeURIComponent(r.storm)}${r.agency ? `/${encodeURIComponent(r.agency)}` : ''}`;
   return `#/${r.page}${r.page === 'area' && r.id ? `/${encodeURIComponent(r.id)}` : r.page === 'plan' && (r.focus || r.agency) ? `/${encodeURIComponent((r.focus || r.agency)!)}` : ''}`;
 };
 export const navigate = (r: Route) => { window.location.hash = href(r); };

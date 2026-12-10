@@ -55,7 +55,7 @@ export default function App() {
       </header>
 
       <main id="main" tabIndex={-1}>
-        {route.page === 'plan' && <Plan agency={route.agency} focus={route.focus} />}
+        {route.page === 'plan' && <Plan agency={route.agency} focus={route.focus} storm={route.storm} />}
         {route.page === 'priorities' && <Priorities />}
         {route.page === 'area' && <Region id={route.id} />}
         {route.page === 'funding' && <Funding />}

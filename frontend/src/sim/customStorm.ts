@@ -7,9 +7,9 @@
  * a backend scenario, so the map and the panel draw it the same way.
  *
  * Past storms: matched with the backend's own similarity rule (risk/simulation.py similarity()), on
- * the historical library it publishes (GET /api/simulation/analogs). What it does NOT do: score
- * risk (the backend does that for the preconfigured scenarios only) or change anything in the risk
- * model. Each region keeps its backend priority score and class, shown as they are.
+ * the historical library it publishes (GET /api/simulation/analogs). Storm impact per region uses
+ * the backend's stated rule (see IMPACT). What it does NOT do: score the storm's overall risk (the
+ * backend does that for the preconfigured scenarios only) or change anything in the risk model. Each region keeps its backend priority score and class, shown as they are.
  */
 import type { RegionsResponse, SimulationAnalogsResponse, SimulationResponse } from '../api/contract.gen';
 import type { RegionView, SimView } from '../api/model';
@@ -29,6 +29,17 @@ export const CUSTOM_DEFAULT: CustomInput = {
   points: [[131.5, 9.8], [126.2, 10.6], [123.4, 11.2], [120.6, 12.0], [117.5, 13.0]],
   peakKph: 175, speedKph: 18, size: 1, moisture: 1,
 };
+/** The last custom storm, kept for this browser tab so the action plan can rank regions by it too. */
+const KEY = 'taaap.customStorm';
+export function loadCustom(): CustomInput | null {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(KEY) ?? 'null');
+    return v && Array.isArray(v.points) && v.points.length >= 2 ? { ...CUSTOM_DEFAULT, ...v } : null;
+  } catch { return null; }
+}
+export function saveCustom(input: CustomInput) {
+  try { sessionStorage.setItem(KEY, JSON.stringify(input)); } catch { /* storage off: the plan just won't offer it */ }
+}
 /** Plotted coordinates are kept to 0.01°. */
 export const round2 = (v: number) => Math.round(v * 100) / 100;
 
@@ -38,6 +49,26 @@ const FINE_H = 0.5, FRAME_H = 3, HORIZON_H = 120, PER = 40, START = 65, GUST = 1
 const CONE: [number, number][] = [[0, 30], [24, 90], [48, 160], [72, 240], [96, 320], [120, 400]];
 const TIMELINE_H = [0, 6, 12, 24, 48, 72];
 const ASYM = [1.15, 1.0, 0.8, 0.95]; // NE, SE, SW, NW (as the backend)
+
+/**
+ * Storm impact per region: the backend rule (risk/simulation.py storm_impact, IMPACT_*), repeated here
+ * because a custom storm exists only in the browser. tests/test_simulation.py checks these constants
+ * match the backend's.
+ */
+export const IMPACT = { windRange: [62, 280], rainRange: [50, 400], hazard: { wind: 0.6, rain: 0.4 }, power: { hazard: 0.6, people: 0.4 },
+  levels: [[50, 'Severe'], [30, 'High'], [15, 'Moderate'], [0, 'Low']] } as const;
+type ImpactLevel = (typeof IMPACT.levels)[number][1];
+const clamp01 = (v: number, lo: number, hi: number) => Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
+const r1 = (v: number) => Math.round(v * 10) / 10;
+export function stormImpact(maxWind: number | null, proximity: number, rainMm: number, b: number | null, c: number | null) {
+  const wind = 100 * clamp01(maxWind ?? 0, IMPACT.windRange[0], IMPACT.windRange[1]) * proximity;
+  const rain = 100 * clamp01(rainMm, IMPACT.rainRange[0], IMPACT.rainRange[1]);
+  const hazard = IMPACT.hazard.wind * wind + IMPACT.hazard.rain * rain;
+  const people = (25 * (b ?? 0) + 20 * (c ?? 0)) / 45;
+  const score = hazard > 0 && people > 0 ? (hazard / 100) ** IMPACT.power.hazard * (people / 100) ** IMPACT.power.people * 100 : 0;
+  const level = IMPACT.levels.find(([lo]) => r1(score) >= lo)![1] as ImpactLevel;
+  return { score: r1(score), level, wind: r1(wind), rain: r1(rain), hazard: r1(hazard), people: r1(people), rank: 0 };
+}
 const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 
 type Cat = 'TD' | 'TS' | 'STS' | 'TY' | 'STY';
@@ -209,10 +240,13 @@ export function buildCustomStorm(input: CustomInput, geo: RegionsResponse, model
       priority_score: rv?.priority.priority_score ?? null, priority_classification: rv?.priority.priority_classification ?? 'Unclassified',
       exposure_level: crossed ? 'Direct hit' as const : within ? 'Within 100 km' as const : 'In forecast cone' as const,
       rain_total_mm: Math.round(r.rain), rain_max_mm_h: Math.round(r.rainMax * 10) / 10, rain_level: rainLevel(r.rainMax),
+      storm_impact: stormImpact(r.maxWind, crossed ? 1 : within ? Math.round((1 - r.min / BUFFER_KM) * 1000) / 1000 : 0, Math.round(r.rain), f('B'), f('C')),
     };
   };
   const exposure = rows.filter((r) => r.first >= 0 || r.inCone).map(view)
     .sort((a, b) => Number(!a.within_100km) - Number(!b.within_100km) || (a.hours_after_t0 ?? 1e9) - (b.hours_after_t0 ?? 1e9) || a.min_distance_km - b.min_distance_km);
+  [...exposure].sort((a, b) => b.storm_impact.score - a.storm_impact.score || (a.hours_after_t0 ?? 1e9) - (b.hours_after_t0 ?? 1e9))
+    .forEach((r, k) => { r.storm_impact.rank = k + 1; });
 
   // frames for the map
   // every 3 h, plus the moment the centre passes each plotted point and the end of the track, so the

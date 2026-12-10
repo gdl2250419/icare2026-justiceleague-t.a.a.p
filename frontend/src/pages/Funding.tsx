@@ -53,29 +53,37 @@ function Body({ m, guide }: { m: ReturnType<typeof useModel>; guide: Guide | nul
         {modGaps.length > 0 && year === modGaps[0].funding.fiscal_year && <> {flagged.length ? 'Also' : 'But'} <strong>{modGaps.map((r) => r.region_short).join(', ')}</strong> {modGaps.length === 1 ? 'is' : 'are'} moderate priority with funds in the lowest third: the action plan recommends early action plans there.</>}
       </Takeaway>
 
-      {gaps.length > 0 && guide && (
-        <section className="card" style={{ marginTop: 'var(--s5)' }} aria-labelledby="gap-h">
-          <div className="card__head">
-            <div>
-              <h2 id="gap-h">Where money lags risk: recommended response</h2>
-              <p className="card__sub">Regions with moderate or high priority whose local disaster funds per family are in the lowest third, FY {gaps[0].funding.fiscal_year}. Funds are not part of the score; this does not measure how much is needed.</p>
+      {gaps.length > 0 && guide && (() => {
+        // the same response applies to every flagged region: say it once, then list where
+        const act = gaps[0].actions.find((x) => x.id === 'fund');
+        return (
+          <section className="card fund-resp" style={{ marginTop: 'var(--s5)' }} aria-labelledby="gap-h">
+            <div className="fund-resp__head">
+              <span className="eyebrow">Recommended response</span>
+              <h2 id="gap-h">{act?.title ?? 'Draft an early action plan'}</h2>
+              {act && <AgencyTags ids={act.agencies} guide={guide} />}
+              <p className="card__sub">For regions with moderate or high priority whose local disaster funds per family are in the lowest third (FY {gaps[0].funding.fiscal_year}). Plan what to buy, for whom and on which trigger. {act?.basis}.</p>
             </div>
-            <a className="btn" href={href({ page: 'plan', agency: 'DILG' })}>DILG tasks in the action plan</a>
-          </div>
-          <ul className="fund-gaps">
-            {gaps.map((r) => {
-              const a = r.actions.find((x) => x.id === 'fund');
-              return (
-                <li key={r.region_psgc}>
-                  <div><a href={href({ page: 'plan', focus: r.region_psgc })}><strong>{r.region_short}</strong></a> <ClassBadge value={r.priority_classification} short /> <ConfidenceTag c={r.confidence} /></div>
-                  <div className="fund-gaps__num"><b>₱{r.funding.per_family_php?.toLocaleString('en-PH') ?? '–'}</b><small>per family · {r.funding.rank_lowest_first} of {r.funding.regions_compared} from lowest</small></div>
-                  {a && <div className="fund-gaps__act"><strong>{a.title}</strong><AgencyTags ids={a.agencies} guide={guide} /><p className="small muted">{a.detail} {a.basis}.</p></div>}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
+            <div className="table-wrap">
+              <table>
+                <thead><tr><th>Region</th><th>Priority</th><th className="num">Funds per family</th><th>Lowest of {gaps[0].funding.regions_compared}</th><th>Ranking confidence</th><th /></tr></thead>
+                <tbody>
+                  {gaps.map((r) => (
+                    <tr key={r.region_psgc}>
+                      <td><strong>{r.region_short}</strong></td>
+                      <td><ClassBadge value={r.priority_classification} short /></td>
+                      <td className="num"><strong className="fund-resp__php">₱{r.funding.per_family_php?.toLocaleString('en-PH') ?? '–'}</strong></td>
+                      <td>{r.funding.rank_lowest_first ? ordinal(r.funding.rank_lowest_first) : '–'}</td>
+                      <td><ConfidenceTag c={r.confidence} /></td>
+                      <td><a href={href({ page: 'plan', focus: r.region_psgc })}>See its plan</a></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        );
+      })()}
 
       <section className="card" style={{ marginTop: 'var(--s5)' }} aria-labelledby="fy-h">
         <div className="card__head">
@@ -129,3 +137,5 @@ function FundingRowView({ r, max }: { r: FundingRow; max: number }) {
     </tr>
   );
 }
+
+const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'].at(n % 10) ?? 'th'}`;

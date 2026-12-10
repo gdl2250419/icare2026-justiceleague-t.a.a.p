@@ -99,3 +99,53 @@ def test_the_analog_library_is_historical_and_matches_the_scenarios():
     for s in lib["storms"]:
         assert len(s["lon"]) == len(s["lat"]) >= 1
         assert (DATA / "ui" / "storms" / f"{s['sid']}.json").exists()  # a real past storm the app can replay
+
+
+# --- storm impact per region: which regions this storm hurts most ------------------------------
+
+def test_storm_impact_ranks_every_region_once_and_matches_its_rule():
+    from risk.simulation import IMPACT_LEVELS, storm_impact
+    for d in DOCS.values():
+        rows = d["regions"]
+        assert sorted(r["storm_impact"]["rank"] for r in rows) == list(range(1, len(rows) + 1))
+        for r in rows:
+            s = r["storm_impact"]
+            again = storm_impact(r["max_center_wind_kph"], r["proximity_weight"], r["rain_total_mm"],
+                                 r["population_exposure"], r["socioeconomic_vulnerability"])
+            assert s == {**again, "rank": s["rank"]}
+            assert 0 <= s["score"] <= 100 and s["level"] == next(n for lo, n in IMPACT_LEVELS if s["score"] >= lo)
+        by_rank = sorted(rows, key=lambda r: r["storm_impact"]["rank"])
+        assert [r["storm_impact"]["score"] for r in by_rank] == sorted((r["storm_impact"]["score"] for r in rows), reverse=True)
+
+
+@pytest.mark.parametrize("storm", STORMS)
+@pytest.mark.parametrize("speed", SPEEDS)
+def test_a_stronger_storm_never_lowers_a_regions_impact(storm, speed):
+    docs = [DOCS[f"{storm}-{speed}-{i}"] for i in ("sts", "ty", "sty")]
+    for a, b in zip(docs, docs[1:]):
+        hit = {r["region_psgc"]: r["storm_impact"]["score"] for r in a["regions"] if r["within_100km"]}
+        for r in b["regions"]:
+            if r["region_psgc"] in hit:
+                assert r["storm_impact"]["score"] >= hit[r["region_psgc"]] - 0.1
+
+
+def test_regions_the_storm_crosses_outrank_regions_it_misses():
+    for d in DOCS.values():
+        crossed = [r["storm_impact"]["score"] for r in d["regions"] if r["crossed"]]
+        missed = [r["storm_impact"]["score"] for r in d["regions"] if not r["within_100km"]]
+        if crossed and missed:
+            assert min(crossed) > max(missed)
+
+
+def test_the_custom_storm_uses_the_same_impact_rule():
+    """frontend/src/sim/customStorm.ts repeats the rule for storms plotted in the browser: same constants."""
+    import re
+    from risk.simulation import IMPACT_HAZARD, IMPACT_LEVELS, IMPACT_POWER, IMPACT_RAIN_MM, WIND_RANGE
+    ts = (DATA.parent / "frontend" / "src" / "sim" / "customStorm.ts").read_text(encoding="utf-8")
+    block = re.search(r"export const IMPACT = \{(.+?)\} as const;", ts, re.S).group(1)
+    assert f"windRange: [{WIND_RANGE[0]}, {WIND_RANGE[1]}]" in block
+    assert f"rainRange: [{IMPACT_RAIN_MM[0]}, {IMPACT_RAIN_MM[1]}]" in block
+    assert f"hazard: {{ wind: {IMPACT_HAZARD['wind']}, rain: {IMPACT_HAZARD['rain']} }}" in block
+    assert f"power: {{ hazard: {IMPACT_POWER['hazard']}, people: {IMPACT_POWER['people']} }}" in block
+    assert "levels: [" + ", ".join(f"[{lo}, '{n}']" for lo, n in IMPACT_LEVELS) + "]" in block
+    assert "(25 * (b ?? 0) + 20 * (c ?? 0)) / 45" in ts

@@ -17,6 +17,7 @@ export function agencyName(g: Guide | null | undefined, id: string) {
 export interface StormRegion {
   region_psgc: string; region_short: string; within_100km: boolean; crossed: boolean; in_cone: boolean;
   hours_after_t0: number | null; rain_level: string | null; max_center_wind_kph: number | null;
+  storm_impact: { score: number; level: 'Severe' | 'High' | 'Moderate' | 'Low'; rank: number };
 }
 export interface WindowAction { id: string; title: string; agencies: string[] }
 export interface Window { stage: StormStage; due: number; status: 'passed' | 'now' | 'next' | 'later'; actions: WindowAction[] }
@@ -62,3 +63,14 @@ export function stormPlan(guide: Guide, regions: StormRegion[], now: number): Re
 }
 
 export const fmtLead = (h: number) => (h <= 0 ? 'now' : h < 1 ? `${Math.round(h * 60)} min` : `${Math.round(h)} h`);
+
+/** Storm impact levels (risk/simulation.py IMPACT_LEVELS): colour and text ink, darkest = most severe. */
+export const IMPACT_STYLE: Record<string, { color: string; ink: string }> = {
+  Severe: { color: '#7a0b12', ink: '#ffffff' },
+  High: { color: '#c62828', ink: '#ffffff' },
+  Moderate: { color: '#ef8a3a', ink: '#2a1300' },
+  Low: { color: '#d9d4cc', ink: '#2a2a2a' },
+};
+
+/** Due time relative to the advisory (T0), for a plan read before the storm starts playing. */
+export const fmtDue = (h: number) => (h < 0 ? `T${Math.round(h)} h` : h === 0 ? 'T0' : `T+${Math.round(h)} h`);

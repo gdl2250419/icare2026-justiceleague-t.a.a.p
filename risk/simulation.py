@@ -140,6 +140,21 @@ REACH_FULL = 6              # proximity-weighted regions in reach for 100
 DURATION_FULL_H = 36        # hours with land within 100 km for 100
 LEVELS = [(75, "Very high"), (50, "High"), (25, "Moderate"), (0, "Low")]
 
+# Storm impact per region (which regions does THIS storm hurt most?). INFORM-style: a weighted
+# geometric mean of the storm's hazard at the region and the people at risk there, so a region ranks
+# high only if the storm hits it hard AND many vulnerable people live there.
+#   wind  = centre wind while within 100 km, 62 -> 0 and 280 km/h -> 100, times the proximity weight
+#           (1 for a direct hit, falling to 0 at 100 km)
+#   rain  = simulated storm-total rain at the region's nearest point, 50 -> 0 and 400 mm -> 100
+#   hazard = 60% wind + 40% rain
+#   people at risk = population exposure (factor B, 25 pts) and socioeconomic vulnerability (factor C, 20 pts)
+#   impact = hazard^0.6 x people^0.4 (0-100)
+# The same rule runs in the browser for a custom storm (frontend/src/sim/customStorm.ts).
+IMPACT_RAIN_MM = (50, 400)
+IMPACT_HAZARD = {"wind": 0.6, "rain": 0.4}
+IMPACT_POWER = {"hazard": 0.6, "people": 0.4}
+IMPACT_LEVELS = [(50, "Severe"), (30, "High"), (15, "Moderate"), (0, "Low")]
+
 
 # ---------------------------------------------------------------- geometry
 def haversine(lon1, lat1, lon2, lat2):
@@ -445,6 +460,17 @@ def forecast(storm_key: str, speed_id: str, intensity_id: str, land_geo, regions
 
 
 # ---------------------------------------------------------------- similarity
+def storm_impact(max_wind, proximity, rain_mm, b, c) -> dict:
+    """One region's storm impact (see IMPACT_*): the parts and the 0-100 score, rounded as published."""
+    wind = 100 * scale(max_wind or 0, *WIND_RANGE) * proximity
+    rain = 100 * scale(rain_mm, *IMPACT_RAIN_MM)
+    hazard = IMPACT_HAZARD["wind"] * wind + IMPACT_HAZARD["rain"] * rain
+    people = (25 * (b or 0) + 20 * (c or 0)) / 45
+    score = (hazard / 100) ** IMPACT_POWER["hazard"] * (people / 100) ** IMPACT_POWER["people"] * 100 if hazard > 0 and people > 0 else 0.0
+    return {"score": round(score, 1), "level": next(n for lo, n in IMPACT_LEVELS if round(score, 1) >= lo),
+            "wind": round(wind, 1), "rain": round(rain, 1), "hazard": round(hazard, 1), "people": round(people, 1)}
+
+
 def mean_track_distance(ax, ay, bx, by) -> float:
     """Symmetric mean closest distance (km) between two sampled tracks."""
     if len(ax) == 0 or len(bx) == 0:
@@ -585,8 +611,13 @@ def scenario(storm_key, speed_id, intensity_id, history, factors, impacts, land_
             "population_exposure": fac.get("factor_B"), "socioeconomic_vulnerability": fac.get("factor_C"),
             "priority_score": fac["priority_score"], "priority_classification": fac["priority_classification"],
             "exposure_level": "Direct hit" if r.get("crossed") else "Within 100 km" if r["within_100km"] else "In forecast cone",
-            "rain_total_mm": r["rain_total_mm"], "rain_max_mm_h": r["rain_max_mm_h"], "rain_level": r["rain_level"]})
+            "rain_total_mm": r["rain_total_mm"], "rain_max_mm_h": r["rain_max_mm_h"], "rain_level": r["rain_level"],
+            "storm_impact": storm_impact(r.get("max_center_wind_kph"), r.get("proximity_weight", 0.0), r["rain_total_mm"],
+                                         fac.get("factor_B"), fac.get("factor_C"))})
     exposure_rows.sort(key=lambda r: (not r["within_100km"], r["hours_after_t0"] if r["hours_after_t0"] is not None else 1e9, r["min_distance_km"]))
+    # rank by impact (ties: earlier arrival first)
+    for k, r in enumerate(sorted(exposure_rows, key=lambda r: (-r["storm_impact"]["score"], r["hours_after_t0"] if r["hours_after_t0"] is not None else 1e9))):
+        r["storm_impact"]["rank"] = k + 1
 
     lf = f["landfall"]
     prof = [rain_profile(x) for x in fw]
@@ -638,6 +669,8 @@ def method() -> dict:
         "comparison_domain": {"lon": list(DOMAIN[:2]), "lat": list(DOMAIN[2:])},
         "risk_weights": WEIGHTS, "wind_range_kph": list(WIND_RANGE), "reach_full": REACH_FULL, "duration_full_h": DURATION_FULL_H,
         "rain_model": {"name": "R-CLIPER (Tuleya, DeMaria & Kuligowski 2007)", "coefficients_in_per_day": RAIN},
+        "storm_impact": {"wind_range_kph": list(WIND_RANGE), "rain_range_mm": list(IMPACT_RAIN_MM), "hazard_weights": IMPACT_HAZARD,
+                         "powers": IMPACT_POWER, "levels": [{"min": lo, "label": n} for lo, n in IMPACT_LEVELS]},
         "analogs_in_score": N_SCORE_ANALOGS, "cone_radii_km": [{"hour": h, "km": km} for h, km in CONE],
         "notes": [
             "Similarity = 50% path (60% mean distance between the tracks over the Philippines, scaled by heading; 40% share of regions within 100 km in common), "
@@ -650,6 +683,9 @@ def method() -> dict:
             "Rainfall is SIMULATED from the storm's wind with the R-CLIPER rain-rate profile; it is not an observation or a PAGASA rainfall "
             "forecast. Region totals are at the region's point nearest the centre, from T0 on. Levels: light < 2.5, moderate 2.5-7.5, "
             "heavy 7.5-15 (PAGASA yellow band), extreme 15 mm/h or more (PAGASA orange and red bands).",
+            "Storm impact per region = hazard^0.6 x people at risk^0.4. Hazard = 60% wind (centre wind within 100 km, 62-280 km/h, "
+            "times the proximity weight) + 40% simulated storm-total rain (50-400 mm). People at risk = factors B (25) and C (20). "
+            "Levels: Severe 50+, High 30-50, Moderate 15-30, Low below 15. It ranks regions for this storm only.",
             "Each region keeps its backend priority score and class; the simulation does not change or recompute the risk model.",
         ],
     }

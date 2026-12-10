@@ -13,27 +13,36 @@
  *   confidence; people in families, not index points.
  * - Trade-offs: pick up to three regions to compare side by side (which gets the stock first?).
  * - Hand-off: export the task list as CSV, or print it for a council meeting.
+ * - Rank for a storm: pick Amihan, Bagwis or the custom storm and the regions are re-ranked by that
+ *   storm's impact on them (PlanStorm.tsx); "between storms" is the long-run priority.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useDecision } from '../api/client';
+import { PlanToolbar } from '../components/PlanToolbar';
+import { StormPlan } from './PlanStorm';
 import type { DecisionRegion } from '../api/contract.gen';
 import { CLASS_STYLE, fmtDate } from '../api/model';
 import { ActionItem, ConfidenceTag, DriverChips } from '../components/decision';
 import { fmtCount, type Guide } from '../api/decision';
 import { BackendState, ClassBadge, PageHead, SourceBadge, Takeaway } from '../components/ui';
-import { href, navigate } from '../state/router';
+import { href } from '../state/router';
 import './plan.css';
 
 const LANES = ['act-first', 'plan', 'maintain', 'data-gap'] as const;
 
-export default function Plan({ agency, focus }: { agency?: string; focus?: string }) {
+export default function Plan({ agency, focus, storm }: { agency?: string; focus?: string; storm?: string }) {
   const d = useDecision();
   return (
     <>
-      <PageHead eyebrow="Action plan · between storms" title="Where to prepare first, and for what"
-        intro={<>For disaster councils, OCD, DSWD, DPWH, DHSUD and local governments. Each region's recommended actions follow from what drives its risk. They are advisory: the decision stays with you. <a href={href({ page: 'method' })}>How the ranking is made</a></>} />
+      {storm
+        ? <PageHead eyebrow="Action plan · storm coming" title="Where this storm needs action first"
+          intro={<>Regions ranked by this storm's impact on them: its wind and rain where it passes, and how many vulnerable people live there. A region the storm hits hard moves to the top, whatever its rank between storms. Advisory: follow PAGASA and your local disaster office.</>} />
+        : <PageHead eyebrow="Action plan · between storms" title="Where to prepare first, and for what"
+          intro={<>For disaster councils, OCD, DSWD, DPWH, DHSUD and local governments. Each region's recommended actions follow from what drives its risk. They are advisory: the decision stays with you. <a href={href({ page: 'method' })}>How the ranking is made</a></>} />}
       <BackendState {...d} onRetry={d.retry} height={520}>
-        {() => <Body g={d.data!} agency={agency ?? null} focus={focus ?? null} />}
+        {() => (storm
+          ? <StormPlan g={d.data!} sid={storm} agency={agency ?? null} />
+          : <Body g={d.data!} agency={agency ?? null} focus={focus ?? null} />)}
       </BackendState>
     </>
   );
@@ -60,7 +69,6 @@ function Body({ g, agency, focus }: { g: Guide; agency: string | null; focus: st
   const lanes = LANES.map((id) => ({ id, rows: g.regions.filter((r) => r.tier.id === id && (!agency || mine(r).length)) }));
   const first = g.regions.filter((r) => r.tier.id === 'act-first');
   const watch = g.regions.filter((r) => r.vulnerability_watch);
-  const gaps = g.regions.filter((r) => r.funding.gap_flag);
   const tasks = g.regions.reduce((n, r) => n + mine(r).length, 0);
   // the drivers every act-first region shares, strongest first
   const shared = first.length ? first[0].drivers.filter((d) => first.every((r) => r.drivers.some((x) => x.factor_id === d.factor_id))).map((d) => d.name) : [];
@@ -73,30 +81,12 @@ function Body({ g, agency, focus }: { g: Guide; agency: string | null; focus: st
         <span>Ranking confidence: {first.map((r) => `${r.region_short} ${r.confidence.level.toLowerCase()}`).join(', ')}</span>
       </>}>
         {agency
-          ? <><strong>{agencyLabel(g, agency)}</strong> leads or joins {tasks} action{tasks === 1 ? '' : 's'} in {regionsWithTasks} region{regionsWithTasks === 1 ? '' : 's'}{first.some((r) => mine(r).length) ? <>, starting with {first.filter((r) => mine(r).length).map((r) => r.region_short).join(' and ')}</> : null}.</>
-          : <>Act first in <strong>{first.map((r) => r.region_short).join(' and ')}</strong>{shared.length ? <>, where {joinWords(shared.map((x) => x.toLowerCase()))} all score high</> : null}. Start with {lowerFirst(first[0]?.actions[0]?.title ?? '')} and {lowerFirst(first[0]?.actions[1]?.title ?? '')}.
-            {watch.length > 0 && <> Keep watch on {watch.map((r) => r.region_short).join(' and ')}, where vulnerability is high despite a lower score.</>}</>}
+          ? <><strong>{agencyLabel(g, agency)}</strong> has {tasks} task{tasks === 1 ? '' : 's'} in {regionsWithTasks} region{regionsWithTasks === 1 ? '' : 's'}{first.some((r) => mine(r).length) ? <>, starting with {joinWords(first.filter((r) => mine(r).length).map((r) => r.region_short))}</> : null}.</>
+          : <>Act first in <strong>{joinWords(first.map((r) => r.region_short))}</strong>{shared.length ? <>: {joinWords(shared.map((x) => x.toLowerCase()))} all score high there</> : null}.
+            {watch.length > 0 && <> Keep watch on {joinWords(watch.map((r) => r.region_short))}.</>}</>}
       </Takeaway>
 
-      <div className="plan-bar no-print" role="group" aria-label="Show actions for">
-        <label className="field plan-bar__agency">
-          <span>Show actions for</span>
-          <select value={agency ?? ''} onChange={(e) => navigate({ page: 'plan', agency: e.target.value || undefined })}>
-            <option value="">All agencies</option>
-            {involved.map((id) => <option key={id} value={id}>{id} · {agencyLabel(g, id)}</option>)}
-          </select>
-        </label>
-        <div className="plan-bar__stats" aria-live="polite">
-          <span><b>{first.length}</b> act first</span>
-          <span><b>{g.regions.filter((r) => r.tier.id === 'plan').length}</b> plan this season</span>
-          <span><b>{watch.length}</b> on vulnerability watch</span>
-          <span><b>{gaps.length}</b> with a funding gap</span>
-        </div>
-        <div className="plan-bar__out">
-          <button className="btn" onClick={() => exportCsv(g, agency)}>Export tasks (CSV)</button>
-          <button className="btn" onClick={() => window.print()}>Print</button>
-        </div>
-      </div>
+      <PlanToolbar g={g} storm={null} agency={agency} agencies={involved} onExport={() => exportCsv(g, agency)} />
 
       {picked.length > 0 && <Compare g={g} ids={picked} onRemove={toggle} />}
 
@@ -106,9 +96,24 @@ function Body({ g, agency, focus }: { g: Guide; agency: string | null; focus: st
             <h2 id={`lane-${l.id}`}>{l.rows[0].tier.label} <span className="muted">· {l.rows.length} region{l.rows.length === 1 ? '' : 's'}</span></h2>
             <p>{l.rows[0].tier.text}</p>
           </header>
-          <div className="plan-grid">
-            {l.rows.map((r) => <RegionCard key={r.region_psgc} r={r} g={g} agency={agency} actions={mine(r)} open={open === r.region_psgc} onToggle={(v) => setOpen(v ? r.region_psgc : null)} picked={picked.includes(r.region_psgc)} onPick={() => toggle(r.region_psgc)} />)}
-          </div>
+          {l.id === 'act-first'
+            ? <div className="plan-grid">
+              {l.rows.map((r) => <RegionCard key={r.region_psgc} r={r} g={g} agency={agency} actions={mine(r)} open={open === r.region_psgc} onToggle={(v) => setOpen(v ? r.region_psgc : null)} picked={picked.includes(r.region_psgc)} onPick={() => toggle(r.region_psgc)} />)}
+            </div>
+            // the other lanes start folded: one line per region, opened on demand (progressive disclosure)
+            : <div className="plan-rows">
+              {l.rows.map((r) => (
+                <details key={r.region_psgc} id={`plan-${r.region_psgc}`} className="plan-row" open={open === r.region_psgc} onToggle={(e) => { const v = (e.target as HTMLDetailsElement).open; if (v) setOpen(r.region_psgc); else if (open === r.region_psgc) setOpen(null); }}>
+                  <summary>
+                    <span className="rank" style={{ background: CLASS_STYLE[r.priority_classification].color, color: CLASS_STYLE[r.priority_classification].ink }}>{r.priority_rank ?? '–'}</span>
+                    <span className="plan-row__name"><strong>{r.region_short}</strong>{r.vulnerability_watch && <span className="ds-watch">Watch</span>}</span>
+                    <span className="plan-row__first"><span className="muted">Do first: </span>{mine(r)[0]?.title ?? 'No task for this agency'}</span>
+                    <span className="plan-row__more" aria-hidden="true">Details</span>
+                  </summary>
+                  <RegionCard r={r} g={g} agency={agency} actions={mine(r)} open picked={picked.includes(r.region_psgc)} onPick={() => toggle(r.region_psgc)} embedded />
+                </details>
+              ))}
+            </div>}
         </section>
       ))}
 
@@ -121,16 +126,16 @@ function Body({ g, agency, focus }: { g: Guide; agency: string | null; focus: st
   );
 }
 
-function RegionCard({ r, g, agency, actions, open, onToggle, picked, onPick }: {
-  r: DecisionRegion; g: Guide; agency: string | null; actions: DecisionRegion['actions']; open: boolean; onToggle: (v: boolean) => void;
-  picked: boolean; onPick: () => void;
+function RegionCard({ r, g, agency, actions, open, onToggle, picked, onPick, embedded = false }: {
+  r: DecisionRegion; g: Guide; agency: string | null; actions: DecisionRegion['actions']; open: boolean; onToggle?: (v: boolean) => void;
+  picked: boolean; onPick: () => void; embedded?: boolean;
 }) {
   const style = CLASS_STYLE[r.priority_classification];
   const p = r.planning, f = r.funding;
   const top = actions.slice(0, 2), rest = actions.slice(2);
   return (
-    <article id={`plan-${r.region_psgc}`} className={`card plan-card${r.tier.id === 'act-first' ? ' plan-card--first' : ''}`} aria-labelledby={`pc-${r.region_psgc}`}>
-      <header className="plan-card__head">
+    <article id={embedded ? undefined : `plan-${r.region_psgc}`} className={embedded ? 'plan-card plan-card--embedded' : `card plan-card${r.tier.id === 'act-first' ? ' plan-card--first' : ''}`} aria-labelledby={`pc-${r.region_psgc}`}>
+      <header className={`plan-card__head${embedded ? ' plan-card__head--embedded' : ''}`}>
         <span className="rank" style={{ background: style.color, color: style.ink }} aria-label={r.priority_rank ? `Rank ${r.priority_rank}` : 'Not ranked'}>{r.priority_rank ?? '–'}</span>
         <div>
           <h3 id={`pc-${r.region_psgc}`}><a href={href({ page: 'area', id: r.region_psgc })}>{r.region_short}</a></h3>
@@ -150,7 +155,7 @@ function RegionCard({ r, g, agency, actions, open, onToggle, picked, onPick }: {
         <span className="plan-k">{agency ? `${agency} tasks` : 'Do first'}</span>
         <ol className="ds-actions">{top.map((a) => <ActionItem key={a.id} a={a} guide={g} active={agency} />)}</ol>
         {rest.length > 0 && (
-          <details className="plan-more" open={open} onToggle={(e) => onToggle((e.target as HTMLDetailsElement).open)}>
+          <details className="plan-more" open={embedded || open} onToggle={(e) => onToggle?.((e.target as HTMLDetailsElement).open)}>
             <summary>{rest.length} more action{rest.length === 1 ? '' : 's'}</summary>
             <ol className="ds-actions" start={3}>{rest.map((a) => <ActionItem key={a.id} a={a} guide={g} active={agency} />)}</ol>
           </details>
@@ -167,14 +172,13 @@ function RegionCard({ r, g, agency, actions, open, onToggle, picked, onPick }: {
           <dt>LGU funds / family, FY {f.fiscal_year}</dt><dd>{f.per_family_php == null ? '–' : `₱${f.per_family_php.toLocaleString('en-PH')}`}{f.gap_flag && <small> lowest third</small>}</dd>
         </div>
       </dl>
-      <p className="plan-card__foot small muted">{r.confidence.text} Planning figures size preparation; they are not forecasts of people affected.</p>
+      <p className="plan-card__foot small muted">{r.confidence.text}</p>
     </article>
   );
 }
 
 const agencyLabel = (g: Guide, id: string) => g.agencies.find((a) => a.id === id)?.name ?? id;
 const joinWords = (w: string[]) => (w.length < 2 ? w.join('') : `${w.slice(0, -1).join(', ')} and ${w.at(-1)}`);
-const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'].at(n % 10) ?? 'th'}`;
 
 /** The task list, one row per region × action, for a council's own tracker. */
