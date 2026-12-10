@@ -1,7 +1,7 @@
 {
  "schema_version": "1.0.0",
  "model_version": "3.0.0",
- "calculation_timestamp": "2026-12-06T19:52:27+00:00",
+ "calculation_timestamp": "2026-12-09T05:31:25+00:00",
  "data": {
   "model_name": "Philippine Regional Typhoon Risk and Priority Assessment",
   "model_version": "3.0.0",
@@ -152,9 +152,9 @@
    "data/clean/dromic_region_event.parquet": "b596ee5bcba54c71a6d5f1bd7e5995ec31697d451e38624782ee775633b30830",
    "data/clean/redcross510_municipality.parquet": "a33399886a61af327bee148b50a20ae0cf57e00026d3f96cef9e267c37c798fa",
    "data/clean/redcross510_storm_municipality.parquet": "dfa6473e7e4fced2f304e836fdd7290018ce770bc69e44d4ec041e1dab991bc2",
-   "data/reference/province_region.csv": "9568e83019f12e1da3749ee4c10291895490b7e64f10900ca11549fa267472da",
-   "data/reference/province_aliases.csv": "89ff2d5d5f7479db03c5bae7ad5bf312ab0d5666fbdbefce8c86f9234489c633",
-   "data/reference/noah_coverage.csv": "a74e3a314da7e0a358b3bd29533fd31e81b45a9e22e4ae13249a4ffebae26695",
+   "data/reference/province_region.csv": "8418994f58e6b310eff4fba646f348a1055d13bdf12dd706762548d58ab8d3c5",
+   "data/reference/province_aliases.csv": "94ce16e96992e97a5f7c44e499a9851dacad11ea04c72e9e60528265417d9716",
+   "data/reference/noah_coverage.csv": "b875d596824930874cbc32c8a1dc6467c01b45f9e42e3e001580a9f529c4417f",
    "data/PSA/Poverty/Poverty_Thresholds_Incidence/subnational_poverty_incidence_2018_2023.parquet": "fefdad0cd06b43a77a882f3f5818d7d709550e1938cfcfbc83165f8d966f6c40",
    "data/PSA/Poverty/Poverty_Magnitudes/subnational_poverty_magnitudes_2018_2023.parquet": "61d509aaca9f65e5c0dbb08a028cfbf964d3a747abdb75059cfad5e7a3eae9af",
    "data/LGF/LDRRMF/lgu_ldrrmf_2018_2025.parquet": "ef1f375e65a5411ae0df8e83128de8a0bb5cc3de529099c0ddf7e544fd9f5e26"

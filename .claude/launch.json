@@ -4,7 +4,23 @@
     {
       "name": "api",
       "runtimeExecutable": ".venv/Scripts/python.exe",
-      "runtimeArgs": ["-m", "api.server", "--port", "8000"],
+      "runtimeArgs": [
+        "-m",
+        "api.server",
+        "--port",
+        "8000"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "api-posix",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": [
+        "-m",
+        "api.server",
+        "--port",
+        "8000"
+      ],
       "port": 8000
     },
     {

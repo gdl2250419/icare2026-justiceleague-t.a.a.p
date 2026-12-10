@@ -1,7 +1,7 @@
 {
  "schema_version": "1.0.0",
  "model_version": "3.0.0",
- "calculation_timestamp": "2026-12-06T19:52:27+00:00",
+ "calculation_timestamp": "2026-12-09T05:31:25+00:00",
  "data": {
   "indicator_coverage": {
    "A1": {
@@ -42,7 +42,7 @@
    "A2": -0.6500185182897256,
    "A3": -0.6366624758234125,
    "A4": 1.9367425108758014,
-   "B1": 1.1614364693491437,
+   "B1": 1.1614364693491441,
    "C1": -0.05963385804669443,
    "C2": -0.27018651058201315,
    "D1": 1.7276764288356303
@@ -272,7 +272,7 @@
      "A2"
     ],
     "n": 18,
-    "spearman": 0.5096459380409059,
+    "spearman": 0.5096459380409061,
     "pearson": 0.5188777153866015,
     "flagged": false,
     "overlap": null
@@ -295,7 +295,7 @@
     ],
     "n": 17,
     "spearman": 0.14714901600862315,
-    "pearson": -0.0225756062879876,
+    "pearson": -0.02257560628798758,
     "flagged": false,
     "overlap": null
    },
@@ -305,8 +305,8 @@
      "B1"
     ],
     "n": 18,
-    "spearman": 0.7248323113586973,
-    "pearson": 0.4955363119342019,
+    "spearman": 0.7248323113586974,
+    "pearson": 0.4955363119342021,
     "flagged": true,
     "overlap": "Both use storm tracks. B1 also depends on how many families live there"
    },
@@ -316,7 +316,7 @@
      "C1"
     ],
     "n": 18,
-    "spearman": -0.4189049586776858,
+    "spearman": -0.41890495867768607,
     "pearson": -0.4107887910359751,
     "flagged": false,
     "overlap": null
@@ -328,7 +328,7 @@
     ],
     "n": 17,
     "spearman": -0.5469038428320494,
-    "pearson": -0.5355833275727166,
+    "pearson": -0.5355833275727168,
     "flagged": false,
     "overlap": null
    },
@@ -339,7 +339,7 @@
     ],
     "n": 17,
     "spearman": 0.5358676666314026,
-    "pearson": 0.31082418699103553,
+    "pearson": 0.31082418699103564,
     "flagged": true,
     "overlap": "More storms, more chances of damage"
    },
@@ -371,8 +371,8 @@
      "B1"
     ],
     "n": 18,
-    "spearman": 0.24246417676271914,
-    "pearson": 0.11699026302831501,
+    "spearman": 0.24246417676271917,
+    "pearson": 0.11699026302831513,
     "flagged": false,
     "overlap": null
    },
@@ -382,8 +382,8 @@
      "C1"
     ],
     "n": 18,
-    "spearman": -0.018740810796192674,
-    "pearson": -0.12303196537994592,
+    "spearman": -0.01874081079619268,
+    "pearson": -0.12303196537994589,
     "flagged": false,
     "overlap": null
    },
@@ -394,7 +394,7 @@
     ],
     "n": 17,
     "spearman": -0.1076113092351493,
-    "pearson": -0.13546014396346973,
+    "pearson": -0.13546014396346975,
     "flagged": false,
     "overlap": null
    },
@@ -405,7 +405,7 @@
     ],
     "n": 17,
     "spearman": 0.8955239986925068,
-    "pearson": 0.6236678907905757,
+    "pearson": 0.6236678907905758,
     "flagged": true,
     "overlap": "Stronger storms destroy more houses: a hazard and its result"
    },
@@ -415,8 +415,8 @@
      "A4"
     ],
     "n": 16,
-    "spearman": 0.13529411764705884,
-    "pearson": 0.3234787494582263,
+    "spearman": 0.13529411764705881,
+    "pearson": 0.32347874945822624,
     "flagged": false,
     "overlap": null
    },
@@ -449,7 +449,7 @@
     ],
     "n": 17,
     "spearman": -0.7745098039215688,
-    "pearson": -0.7274542245076283,
+    "pearson": -0.7274542245076281,
     "flagged": false,
     "overlap": null
    },
@@ -460,7 +460,7 @@
     ],
     "n": 17,
     "spearman": 0.3308823529411765,
-    "pearson": 0.3184734018317568,
+    "pearson": 0.3184734018317569,
     "flagged": false,
     "overlap": null
    },
@@ -471,7 +471,7 @@
     ],
     "n": 17,
     "spearman": 0.20098039215686278,
-    "pearson": 0.30542999462359155,
+    "pearson": 0.3054299946235912,
     "flagged": false,
     "overlap": null
    },
@@ -482,7 +482,7 @@
     ],
     "n": 17,
     "spearman": 0.08583692600503016,
-    "pearson": -0.26273292960835914,
+    "pearson": -0.2627329296083591,
     "flagged": false,
     "overlap": null
    },
@@ -493,7 +493,7 @@
     ],
     "n": 16,
     "spearman": -0.0764705882352941,
-    "pearson": -0.2745346265235785,
+    "pearson": -0.2745346265235786,
     "flagged": false,
     "overlap": null
    },
@@ -504,7 +504,7 @@
     ],
     "n": 16,
     "spearman": 0.311764705882353,
-    "pearson": 0.10164704932841674,
+    "pearson": 0.10164704932841677,
     "flagged": false,
     "overlap": null
    },
@@ -514,7 +514,7 @@
      "C1"
     ],
     "n": 18,
-    "spearman": -0.6773361769961614,
+    "spearman": -0.6773361769961616,
     "pearson": -0.6532886312688274,
     "flagged": false,
     "overlap": null
@@ -526,7 +526,7 @@
     ],
     "n": 17,
     "spearman": -0.8970588235294119,
-    "pearson": -0.8347731199531975,
+    "pearson": -0.8347731199531977,
     "flagged": true,
     "overlap": "Opposite directions: populous regions have stronger housing"
    },
@@ -537,7 +537,7 @@
     ],
     "n": 17,
     "spearman": 0.32843137254901966,
-    "pearson": 0.01718946471066645,
+    "pearson": 0.017189464710666447,
     "flagged": false,
     "overlap": null
    },
@@ -570,7 +570,7 @@
     ],
     "n": 17,
     "spearman": -0.15686274509803924,
-    "pearson": 0.2014381224952775,
+    "pearson": 0.20143812249527754,
     "flagged": false,
     "overlap": null
    }
@@ -4633,21 +4633,21 @@
      "results": [
       {
        "region_psgc": "0100000000",
-       "score_change": -16.03305910294666,
+       "score_change": -16.033059102946666,
        "rank_change": 2,
        "classification": "Moderate Priority",
        "classification_changed": false
       },
       {
        "region_psgc": "0200000000",
-       "score_change": -16.23522247747985,
+       "score_change": -16.23522247747986,
        "rank_change": 3,
        "classification": "Moderate Priority",
        "classification_changed": false
       },
       {
        "region_psgc": "0300000000",
-       "score_change": -8.662708694414803,
+       "score_change": -8.662708694414818,
        "rank_change": -3,
        "classification": "Moderate Priority",
        "classification_changed": false
@@ -4682,7 +4682,7 @@
       },
       {
        "region_psgc": "0800000000",
-       "score_change": -11.447140877212995,
+       "score_change": -11.447140877213002,
        "rank_change": 0,
        "classification": "Moderate Priority",
        "classification_changed": true
@@ -4696,7 +4696,7 @@
       },
       {
        "region_psgc": "1000000000",
-       "score_change": -8.506350893354412,
+       "score_change": -8.506350893354416,
        "rank_change": 0,
        "classification": "Lower Priority",
        "classification_changed": false
@@ -4717,7 +4717,7 @@
       },
       {
        "region_psgc": "1300000000",
-       "score_change": -6.981297638886282,
+       "score_change": -6.9812976388863035,
        "rank_change": -3,
        "classification": "Lower Priority",
        "classification_changed": true
@@ -4761,7 +4761,7 @@
      "results": [
       {
        "region_psgc": "0100000000",
-       "score_change": 6.134345820030042,
+       "score_change": 6.134345820030049,
        "rank_change": 2,
        "classification": "Moderate Priority",
        "classification_changed": false
@@ -4803,7 +4803,7 @@
       },
       {
        "region_psgc": "0700000000",
-       "score_change": 12.616647199797995,
+       "score_change": 12.61664719979801,
        "rank_change": -1,
        "classification": "Moderate Priority",
        "classification_changed": false
@@ -4859,7 +4859,7 @@
       },
       {
        "region_psgc": "1600000000",
-       "score_change": 19.54064438610243,
+       "score_change": 19.540644386102414,
        "rank_change": -5,
        "classification": "Moderate Priority",
        "classification_changed": false
@@ -4945,7 +4945,7 @@
       },
       {
        "region_psgc": "0900000000",
-       "score_change": -5.26887288200604,
+       "score_change": -5.268872882006036,
        "rank_change": -2,
        "classification": "Lower Priority",
        "classification_changed": false
@@ -4973,14 +4973,14 @@
       },
       {
        "region_psgc": "1300000000",
-       "score_change": -2.3304748787845426,
+       "score_change": -2.330474878784557,
        "rank_change": -3,
        "classification": "Moderate Priority",
        "classification_changed": false
       },
       {
        "region_psgc": "1400000000",
-       "score_change": -12.417504674459543,
+       "score_change": -12.417504674459536,
        "rank_change": 1,
        "classification": "Lower Priority",
        "classification_changed": true
