@@ -10,6 +10,7 @@ import Funding from './pages/Funding';
 import Summary from './pages/Summary';
 import Method from './pages/Method';
 import { BRAND } from './brand';
+import { StormContext } from './components/StormContext';
 
 /*
  * Navigation. Hick's Law + Miller's Law: four primary destinations and two secondary ones.
@@ -53,6 +54,9 @@ export default function App() {
           <a className="btn btn--primary" href={href({ page: 'home' })}>Map</a>
         </div>
       </header>
+
+      {/* every page but Disaster funds and Method follows one simulated storm */}
+      {['plan', 'priorities', 'area', 'summary'].includes(route.page) && <StormContext />}
 
       <main id="main" tabIndex={-1}>
         {route.page === 'plan' && <Plan agency={route.agency} focus={route.focus} storm={route.storm} />}

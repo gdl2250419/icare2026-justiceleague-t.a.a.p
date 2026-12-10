@@ -38,6 +38,7 @@ import { MapNav } from '../components/MapChrome';
 import { StormSearch, type UpcomingStorm } from '../components/StormSearch';
 import { PastStormRiskPanel, SimPanel, SimTag } from '../components/SimPanel';
 import { COMPARE_COLOR, DEFAULT_LAYERS, LEAD_HOURS, frameAt, trendAt, type StormLayers } from '../sim/stormLayer';
+import { setActiveStorm } from '../sim/activeStorm';
 import { CUSTOM_DEFAULT, CUSTOM_ID, CUSTOM_LIMITS, buildCustomStorm, loadCustom, matchStormHistory, round2, saveCustom, simplifyCourse, type CustomInput } from '../sim/customStorm';
 
 /** How the map takes a custom storm's track: off, a point per click, or a course drawn with the pointer. */
@@ -126,6 +127,8 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
   // the last plotted storm comes back after leaving the map, and the action plan can rank regions by it
   const [custom, setCustom] = useState<CustomInput>(() => loadCustom() ?? CUSTOM_DEFAULT);
   useEffect(() => { if (isCustom) saveCustom(custom); }, [isCustom, custom]);
+  // the simulated storm picked here is the one every page plans for
+  useEffect(() => { if (activeSid && isSim) setActiveStorm(activeSid); }, [activeSid, isSim]);
   // the past-storm library: for a custom storm, and for a replayed past storm (both matched in the browser)
   const analogLib = useAnalogLibrary(isCustom || (stormOn && !!activeSid && !isSim));
   const customView = useMemo(() => (isCustom && geo.data && m.regions.length ? buildCustomStorm(custom, geo.data, m.regions, t0, analogLib.data ?? null) : null), [isCustom, custom, geo.data, m.regions, t0, analogLib.data]);
@@ -359,20 +362,19 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
           <p className="landing__tagline">{BRAND.tagline}</p>
           <p className="landing__sub">
             {ready && m.methodology
-              ? <>Decision support for typhoon preparedness: where to prepare first, what each of the {m.regions.length} regions needs, and who acts before a storm (model {m.header?.model}, {m.regions[0].priority.assessment_period_start.slice(0, 4)}–{m.regions[0].priority.assessment_period_end.slice(0, 4)}).</>
+              ? <>Typhoon decision support for the Philippines' {m.regions.length} regions.</>
               : state.status === 'error' ? 'The backend is not answering, so there is nothing to show yet.' : 'Loading the results from the backend…'}
           </p>
           {/* The three decisions the tool supports, as the first choice (Hick's Law: three options, each
               phrased as the question its user is asking). The questions come from the backend's guidance. */}
           {guide.data && (
             <nav className="landing__decide" aria-label="What do you need to decide?">
-              <p className="landing__decide-h">What do you need to decide?</p>
               <div className="landing__decide-row">
                 {guide.data.decisions.map((d) => (
                   <a key={d.id} className="landing__decision" href={d.id === 'respond' ? href({ page: 'home', storm: '' }) : href({ page: d.id === 'prepare' ? 'plan' : 'funding' })}>
-                    <span className="landing__decision-tag">{d.id === 'prepare' ? 'Between storms' : d.id === 'respond' ? 'Storm approaching' : 'Budget season'}</span>
+                    <span className="landing__decision-tag">{d.id === 'prepare' ? 'Storm forecast' : d.id === 'respond' ? 'Storm approaching' : 'Budget season'}</span>
                     <strong>{d.question}</strong>
-                    <small>{d.use}</small>
+                    <span className="sr-only">{d.use}</span>
                   </a>
                 ))}
               </div>
@@ -385,7 +387,6 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
             <span className="sr-only">Explore the map</span>
           </button>
           <p id="landing-play-label" className="landing__playlabel">{ready ? 'Explore the map' : state.status === 'error' ? 'Backend unavailable' : 'Loading data…'}</p>
-          <a className="landing__quiet" href={href({ page: 'priorities' })}>or see the full ranking</a>
         </section>
       )}
 

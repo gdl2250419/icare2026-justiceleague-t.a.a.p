@@ -679,12 +679,15 @@
             "items": {
               "type": "string",
               "enum": [
-                "Severe",
+                "Very high",
                 "High",
                 "Moderate",
                 "Low"
               ]
             }
+          },
+          "min_score": {
+            "type": "number"
           },
           "text": {
             "type": "string"
@@ -694,6 +697,7 @@
           "id",
           "label",
           "levels",
+          "min_score",
           "text"
         ]
       }

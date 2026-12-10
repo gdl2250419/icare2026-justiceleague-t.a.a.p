@@ -24,8 +24,8 @@ import { CATEGORY_COLOR, CLASS_ORDER, CLASS_STYLE, categoryColor, fmtDate, fmtDa
 import { RAIN_COLORS } from '../sim/fields';
 import { useStorm } from '../api/client';
 import { COMPARE_COLOR } from '../sim/stormLayer';
-import { NEUTRAL_COLOR, RISK_LEVELS, RISK_WEIGHTS, type RiskMap } from '../sim/regionRisk';
-import { IMPACT_STYLE, fmtCount, fmtLead, stormPlan, type Guide, type RegionPlan } from '../api/decision';
+import { NEUTRAL_COLOR, RISK_LEVELS, RISK_WEIGHTS, type RegionRisk as RegionRiskT, type RiskMap } from '../sim/regionRisk';
+import { fmtCount, fmtLead, stormPlan, type Guide, type RegionPlan } from '../api/decision';
 import { href } from '../state/router';
 import { CUSTOM_ID } from '../sim/customStorm';
 import { AgencyTags } from './decision';
@@ -138,7 +138,7 @@ export function SimPanel({ index, view: scen, regionNames, geo, nowHour, nowWind
       {tab === 'regions' && <RegionRisk risk={regionRisk} regionNames={regionNames} onRegion={onRegion} onPlay={onPlay} name={name}
         analogs={scen.analogs} pastNote={pastNote} compareSid={compareSid} onCompare={onCompare} onReplay={onReplay} />}
 
-      {tab === 'act' && guide && <Act view={scen} guide={guide} nowHour={nowHour} onRegion={onRegion} onScrub={onScrub} />}
+      {tab === 'act' && guide && <Act view={scen} guide={guide} nowHour={nowHour} onRegion={onRegion} onScrub={onScrub} risk={regionRisk} />}
 
       {tab === 'exposure' && <Exposure view={scen} onRegion={onRegion} />}
 
@@ -513,14 +513,16 @@ function TrackThumb({ sid, land, sim }: { sid: string; land: string; sim: SimVie
  * were already due before the advisory (T0) are called out, because their actions must be squeezed
  * into the time left. The stages and conditions come from the backend; only the clock is applied here.
  */
-function Act({ view, guide, nowHour, onRegion, onScrub }: { view: SimView; guide: Guide; nowHour: number; onRegion: (psgc: string) => void; onScrub: (h: number) => void }) {
+function Act({ view, guide, nowHour, onRegion, onScrub, risk }: { view: SimView; guide: Guide; nowHour: number; onRegion: (psgc: string) => void; onScrub: (h: number) => void; risk: RiskMap | null }) {
   const plans = useMemo(() => stormPlan(guide, view.regions, nowHour), [guide, view.regions, nowHour]);
   const coming = plans.filter((p) => p.impact > nowHour);
   const lead = coming[0];
   const openNow = lead?.windows.find((w) => w.status === 'now');
   const late = plans.filter((p) => p.lateAtT0 > 0);
   const cone = view.regions.filter((r) => !r.within_100km && r.in_cone);
-  const top = [...view.regions].sort((x, y) => x.storm_impact.rank - y.storm_impact.rank).filter((r) => r.storm_impact.level !== 'Low').slice(0, 3);
+  // the map's Region risk, once the storm is played (grey until then)
+  const top = risk ? [...risk.values()].filter((r) => r.score >= 20).sort((x, y) => y.score - x.score).slice(0, 3) : [];
+  const short = new Map(view.regions.map((r) => [r.region_psgc, r.region_short]));
   const sid = view.custom ? CUSTOM_ID : view.storm.sid;
   return (
     <section id="sim-pane-act" role="tabpanel" aria-labelledby="sim-tab-act" className="sim-pane ds-storm">
@@ -535,27 +537,27 @@ function Act({ view, guide, nowHour, onRegion, onScrub }: { view: SimView; guide
           </> : <p className="ds-decide__next">Every region in reach has been reached. Move to response: rescue, relief and damage assessment.</p>}
           {late.length > 0 && nowHour <= 0.5 && <p className="ds-decide__warn">Short warning: {late.length} region{late.length === 1 ? '' : 's'} already past {late.length === 1 ? 'its' : 'their'} first deadline{late.length === 1 ? '' : 's'}.</p>}
           {top.length > 0 && (
-            <p className="ds-decide__sub">Hit hardest: {top.map((r, k) => <span key={r.region_psgc} className="ds-decide__hit"><i style={{ background: IMPACT_STYLE[r.storm_impact.level].color }} aria-hidden="true" />{k + 1}. {r.region_short}</span>)}</p>
+            <p className="ds-decide__sub">Most at risk: {top.map((r, k) => <span key={r.psgc} className="ds-decide__hit"><i style={{ background: r.color }} aria-hidden="true" />{k + 1}. {short.get(r.psgc) ?? r.psgc}</span>)}</p>
           )}
           <a className="ds-decide__cta" href={href({ page: 'plan', storm: sid })}>Open the full plan for this storm</a>
         </div>
       )}
       {plans.length > 0 && <h3 className="ds-storm__h">By region, in order of arrival</h3>}
-      {plans.map((p, k) => <ActRegion key={p.region.region_psgc} p={p} guide={guide} nowHour={nowHour} open={k === 0 || p === lead} onRegion={onRegion} onScrub={onScrub} />)}
+      {plans.map((p, k) => <ActRegion key={p.region.region_psgc} p={p} risk={risk?.get(p.region.region_psgc) ?? null} guide={guide} nowHour={nowHour} open={k === 0 || p === lead} onRegion={onRegion} onScrub={onScrub} />)}
       <p className="sim-facts">Deadlines count back from when the storm centre first comes within 100 km of each region. Tap a deadline to move the storm there. Advisory only: follow PAGASA and your local disaster office.</p>
     </section>
   );
 }
 
-function ActRegion({ p, guide, nowHour, open, onRegion, onScrub }: { p: RegionPlan; guide: Guide; nowHour: number; open: boolean; onRegion: (psgc: string) => void; onScrub: (h: number) => void }) {
+function ActRegion({ p, risk, guide, nowHour, open, onRegion, onScrub }: { p: RegionPlan; risk: RegionRiskT | null; guide: Guide; nowHour: number; open: boolean; onRegion: (psgc: string) => void; onScrub: (h: number) => void }) {
   const r = p.region, g = p.guide;
   const cls = g?.priority_classification;
   const reached = p.impact <= nowHour;
-  const tags = [r.crossed ? 'Direct hit' : 'Within 100 km', r.rain_level ? `${RAIN_LABEL[r.rain_level]} rain` : null, `${r.storm_impact.level} impact`].filter(Boolean).join(' · ');
+  const tags = [r.crossed ? 'Direct hit' : 'Within 100 km', r.rain_level ? `${RAIN_LABEL[r.rain_level]} rain` : null, risk ? `${risk.level} risk` : null].filter(Boolean).join(' · ');
   return (
     <details className="ds-storm__region" open={open}>
       <summary>
-        <i className="ds-storm__dot" style={{ background: IMPACT_STYLE[r.storm_impact.level].color }} aria-hidden="true" title={cls ? `${cls} between storms` : undefined} />
+        <i className="ds-storm__dot" style={{ background: risk?.color ?? NEUTRAL_COLOR }} aria-hidden="true" title={cls ? `${cls} between storms` : undefined} />
         <span className="ds-storm__name">{r.region_short}<small>{tags}</small></span>
         <span className="ds-storm__eta">{reached ? 'Reached' : `in ${fmtLead(p.impact - nowHour)}`}<small>{rel(p.impact)}</small></span>
       </summary>

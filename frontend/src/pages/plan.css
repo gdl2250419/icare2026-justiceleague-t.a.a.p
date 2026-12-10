@@ -131,3 +131,9 @@
   .plan-rank__bar { width: 60px; }
   .plan-rank th:nth-child(6), .plan-rank td:nth-child(6) { display: none; }
 }
+.plan-prep { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.plan-prep > li { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.plan-prep > li:first-child { border-top: 0; padding-top: 0; }
+.plan-prep ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 0.9rem; }
+.plan-prep ul li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+@media (max-width: 700px) { .plan-prep > li { grid-template-columns: 1fr; } }

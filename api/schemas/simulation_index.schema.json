@@ -464,78 +464,6 @@
           "items": {
             "type": "string"
           }
-        },
-        "storm_impact": {
-          "type": "object",
-          "properties": {
-            "wind_range_kph": {
-              "type": "array",
-              "items": {
-                "type": "number"
-              }
-            },
-            "rain_range_mm": {
-              "type": "array",
-              "items": {
-                "type": "number"
-              }
-            },
-            "hazard_weights": {
-              "type": "object",
-              "properties": {
-                "wind": {
-                  "type": "number"
-                },
-                "rain": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "wind",
-                "rain"
-              ]
-            },
-            "powers": {
-              "type": "object",
-              "properties": {
-                "hazard": {
-                  "type": "number"
-                },
-                "people": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "hazard",
-                "people"
-              ]
-            },
-            "levels": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "min": {
-                    "type": "number"
-                  },
-                  "label": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "min",
-                  "label"
-                ]
-              }
-            }
-          },
-          "required": [
-            "wind_range_kph",
-            "rain_range_mm",
-            "hazard_weights",
-            "powers",
-            "levels"
-          ]
         }
       },
       "required": [
@@ -550,8 +478,7 @@
         "analogs_in_score",
         "rain_model",
         "cone_radii_km",
-        "notes",
-        "storm_impact"
+        "notes"
       ]
     },
     "par_outline": {

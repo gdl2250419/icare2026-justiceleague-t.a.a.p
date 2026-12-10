@@ -136,3 +136,10 @@
 .rp-needs__grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(220px, 1fr); gap: var(--s5); align-items: start; }
 .rp-needs__figs { grid-template-columns: 1fr 1fr; border-top: 0; padding-top: 0; }
 @media (max-width: 900px) { .rp-needs__grid { grid-template-columns: 1fr; } }
+.rp-storm__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.rp-storm h2 { margin: 6px 0; display: flex; gap: 10px; align-items: baseline; font-size: 1.6rem; }
+.rp-storm h2 .risk-badge { font-size: 0.9rem; }
+.rp-storm__parts { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.rp-storm__parts li { display: grid; grid-template-columns: 170px minmax(80px, 1fr) 36px minmax(0, 1.4fr); gap: 10px; align-items: center; font-size: 0.9rem; }
+.rp-section-h { margin: var(--s6, 32px) 0 0; font-size: 1.05rem; color: var(--ink-2, #3d4454); }
+@media (max-width: 700px) { .rp-storm__parts li { grid-template-columns: 1fr 40px; } .rp-storm__parts .plan-rank__bar, .rp-storm__parts small { grid-column: 1 / -1; } }

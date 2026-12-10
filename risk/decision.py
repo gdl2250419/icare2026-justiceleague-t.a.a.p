@@ -64,8 +64,8 @@ AGENCIES = [
 ]
 
 DECISIONS = [
-    {"id": "prepare", "question": "Where should we prepare first, and for what?",
-     "use": "Between storms: rank regions, see what drives each one's risk and which actions and agencies it points to.",
+    {"id": "prepare", "question": "Which regions will this storm hit hardest, and what do they need?",
+     "use": "Before a storm: rank regions by the simulated storm's risk to them, see what drives it and which actions and agencies it points to.",
      "users": ["NDRRMC", "OCD", "Regional DRRM councils", "DSWD", "DPWH", "DHSUD"], "page": "plan"},
     {"id": "respond", "question": "A storm is coming: who must act, on what, and by when?",
      "use": "Before landfall: for each region in reach, the hours to impact and the action windows still open.",
@@ -118,18 +118,19 @@ TIERS = {
     "Unclassified": ("data-gap", "Fill the data gap", "The score is incomplete, so priority is unknown."),
 }
 
-# When a storm is chosen, regions are triaged by that storm's impact on them (risk/simulation.py
-# storm_impact: hazard^0.6 x people at risk^0.4), not by the between-storm priority. `levels`: the
-# impact levels that fall in the tier; regions the storm does not reach keep the between-storm plan.
+# Regions are triaged by the simulated storm's risk to them (the map's Region risk: the storm's wind,
+# hours at storm force and what similar past storms did there, scaled by the region's exposure and
+# vulnerability; frontend/src/sim/regionRisk.ts). `levels`: the risk levels in the tier; `min_score`:
+# below it a Low region is outside the storm's reach.
 STORM_TIERS = [
-    {"id": "act-now", "label": "Act now", "levels": ["Severe", "High"],
-     "text": "This storm hits hard where many vulnerable people live: first call on relief stock, teams and funds."},
-    {"id": "prepare", "label": "Prepare", "levels": ["Moderate"],
-     "text": "Real but lesser impact: open the early windows and be ready to scale up if the track shifts."},
-    {"id": "monitor", "label": "Monitor", "levels": ["Low"],
-     "text": "Near the track or in the forecast cone with low expected impact: keep on alert."},
-    {"id": "outside", "label": "Outside this storm's reach", "levels": [],
-     "text": "Not within 100 km or in the forecast cone: keep the between-storm plan and support the hit regions."},
+    {"id": "act-now", "label": "Act now", "levels": ["Very high", "High"], "min_score": 40,
+     "text": "This storm puts these regions at high risk: first call on relief stock, teams and funds."},
+    {"id": "prepare", "label": "Prepare", "levels": ["Moderate"], "min_score": 20,
+     "text": "Real but lesser risk: open the early windows and be ready to scale up if the track shifts."},
+    {"id": "monitor", "label": "Monitor", "levels": ["Low"], "min_score": 1,
+     "text": "Some risk from this storm: keep on alert."},
+    {"id": "outside", "label": "Outside this storm's reach", "levels": ["Low"], "min_score": 0,
+     "text": "This storm barely reaches these regions: keep normal readiness and support the hit regions."},
 ]
 
 # Storm action windows, applied by the app to each region within reach of a simulated or custom storm.
@@ -304,8 +305,9 @@ def build() -> dict:
                             "Planning figures use PSA 2023 families with the region's poverty and weak-housing shares. They size preparation and are "
                             "not forecasts of people affected.",
                             "Storm windows count back from when the storm centre first comes within 100 km of the region.",
-                            "With a storm chosen, regions are triaged by that storm's impact on them (Severe or High: act now; Moderate: "
-                            "prepare; Low: monitor), from risk/simulation.py. Without one, by the between-storm priority."]},
+                            "Regions are triaged by the simulated storm's risk to them (Very high or High: act now; Moderate: prepare; "
+                            "Low: monitor, or outside the storm's reach below 1 of 100). The long-run priority above sets each region's "
+                            "background actions and its exposure and vulnerability."]},
         "decisions": DECISIONS,
         "agencies": [{"id": a, "name": n, "role": r} for a, n, r in AGENCIES],
         "regions": regions,
@@ -352,7 +354,8 @@ def schema() -> dict:
                                          "actions": arr(obj({"id": S, "title": S, "agencies": arr(agency), "when": arr(cond)}))})),
                 "conditions": arr(obj({"id": cond, "text": S})),
                 "storm_tiers": arr(obj({"id": {"type": "string", "enum": [t["id"] for t in STORM_TIERS]}, "label": S,
-                                        "levels": arr({"type": "string", "enum": ["Severe", "High", "Moderate", "Low"]}), "text": S})),
+                                        "levels": arr({"type": "string", "enum": ["Very high", "High", "Moderate", "Low"]}),
+                                        "min_score": N, "text": S})),
             })}
 
 

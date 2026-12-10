@@ -355,3 +355,17 @@ details > summary { cursor: pointer; color: var(--brand-2); font-weight: 600; mi
 .fund-resp__head { display: grid; gap: 6px; justify-items: start; margin-bottom: var(--s3); }
 .fund-resp__head h2 { margin: 0; }
 .fund-resp__php { color: var(--warn-ink); }
+
+/* storm bar: which simulated storm every number follows */
+.storm-ctx { position: sticky; top: 0; z-index: 30; margin: 0 auto; padding: 0 var(--s5); }
+.storm-ctx__inner { max-width: var(--max, 1200px); margin: 10px auto 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 12px 8px 16px; border-radius: 18px; background: #14215c; color: #fff; box-shadow: 0 6px 22px rgb(16 30 90 / 0.22); }
+.storm-ctx__k { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ffd166; }
+.storm-ctx__opts { display: flex; flex-wrap: wrap; gap: 4px; }
+.storm-ctx__opt { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.22); background: transparent; color: #dfe6ff; font: 650 0.86rem var(--font); cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
+.storm-ctx__opt:hover { background: rgb(255 255 255 / 0.1); color: #fff; }
+.storm-ctx__opt.is-on { background: #ffd166; border-color: #ffd166; color: #2a1d00; }
+.storm-ctx__opt--add { border-style: dashed; }
+.storm-ctx__tag { font-size: 0.7rem; font-weight: 700; color: #c7d2ff; }
+.storm-ctx__map { margin-left: auto; color: #fff; font-weight: 700; font-size: 0.86rem; }
+@media (max-width: 700px) { .storm-ctx { padding: 0 12px; } .storm-ctx__map { margin-left: 0; } .storm-ctx__tag { width: 100%; } }
+.risk-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; color: #1b1b1b; white-space: nowrap; }

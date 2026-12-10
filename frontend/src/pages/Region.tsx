@@ -1,6 +1,10 @@
 /**
  * Region profile: one region's result from the backend, read top to bottom like a story.
  *
+ * 0. First: what the active simulated storm (storm bar, sim/activeStorm.ts) means for this region:
+ *    its storm risk, rank and what drives it (the map's Region risk, regionRisk.ts). Pre-emptive: the
+ *    region's long-run priority below is background.
+ *
  * Layout and the UX laws behind it:
  * 1. Header with the region picker beside the title (Proximity: the control sits next to what it changes).
  * 2. Summary panel: score gauge, class, rank among all regions and how far that rank can move, in one
@@ -21,12 +25,15 @@
  */
 import { useMemo, type CSSProperties } from 'react';
 import { useDecision, useResource } from '../api/client';
-import { fmtCount } from '../api/decision';
+import { fmtCount, fmtLead, tierFor } from '../api/decision';
+import { useStormRisk } from '../sim/useStormRisk';
+import { CUSTOM_ID } from '../sim/customStorm';
 import { RegionNeeds } from '../components/decision';
 import { CLASS_STYLE, categoryColor, CATEGORY_COLOR, fmtDay, fmtNum, fmtPhp, fmtPhpBig, fmtRaw, fmtScore, useModel, type RegionView } from '../api/model';
 import type { PriorityClass } from '../api/contract.gen';
 import { BackendState, ClassBadge, Empty } from '../components/ui';
 import { href, navigate } from '../state/router';
+import './plan.css';
 import './region.css';
 
 type Model = ReturnType<typeof useModel>;
@@ -43,6 +50,7 @@ const median = (xs: number[]) => {
 
 export default function Region({ id }: { id?: string }) {
   const m = useModel();
+  const s = useStormRisk();
   const r = m.regions.find((x) => x.psgc === id) ?? null;
   return (
     <>
@@ -50,13 +58,16 @@ export default function Region({ id }: { id?: string }) {
         <div>
           <span className="eyebrow">Region profile</span>
           <h1>{r ? r.priority.region_name : 'Region profiles'}</h1>
-          <p>One region's priority, what drives it, and its local disaster funds.</p>
+          <p>What the simulated storm means for one region, what to prepare, and its long-run priority and local funds.</p>
         </div>
         {m.regions.length > 0 && (
           <label className="field rp-pick">Region
             <select value={r?.psgc ?? ''} onChange={(e) => navigate({ page: 'area', id: e.target.value })}>
               {!r && <option value="">Choose a region…</option>}
-              {m.regions.map((x) => <option key={x.psgc} value={x.psgc}>{x.priority.priority_rank != null ? `#${x.priority.priority_rank} ` : ''}{x.priority.region_short} · {x.priority.region_name}</option>)}
+              {[...m.regions].sort((a, b) => (s.byId.get(a.psgc)?.rank ?? 99) - (s.byId.get(b.psgc)?.rank ?? 99)).map((x) => {
+                const k = s.byId.get(x.psgc)?.rank;
+                return <option key={x.psgc} value={x.psgc}>{k != null ? `#${k} ` : ''}{x.priority.region_short} · {x.priority.region_name}</option>;
+              })}
             </select>
           </label>
         )}
@@ -71,8 +82,10 @@ export default function Region({ id }: { id?: string }) {
 function Profile({ r, m }: { r: RegionView; m: Model }) {
   return (
     <div className="rp">
-      <Summary r={r} m={m} />
+      <StormSummary psgc={r.psgc} />
       <Needs psgc={r.psgc} />
+      <h2 className="rp-section-h">Long-run typhoon priority (background)</h2>
+      <Summary r={r} m={m} />
       <Build r={r} m={m} />
       <Indicators r={r} m={m} />
       <div className="rp-context">
@@ -83,20 +96,62 @@ function Profile({ r, m }: { r: RegionView; m: Model }) {
   );
 }
 
+/* ---------- 0. what the simulated storm means here ---------- */
+
+function StormSummary({ psgc }: { psgc: string }) {
+  const s = useStormRisk();
+  const r = s.byId.get(psgc);
+  const row = s.view?.regions.find((x) => x.region_psgc === psgc);
+  if (s.status === 'none') return <section className="card rp-storm"><p>No custom storm plotted yet. <a href={href({ page: 'home', storm: CUSTOM_ID })}>Plot one on the map</a> or pick a storm above.</p></section>;
+  if (!r) return <section className="card rp-storm" aria-busy="true"><p className="muted">Working out this storm's risk…</p></section>;
+  const n = s.ranked.length;
+  const parts = [
+    ['Wind felt', r.parts.wind, r.feltWindKph >= 39 ? `${r.feltWindKph} km/h at most` : 'little wind'],
+    ['Hours at storm force', r.parts.duration, `${Math.round(r.galeHours)} h at 89 km/h or more`],
+    ['Similar past storms', r.parts.analogs, `${r.pastHits.length} of ${s.view?.analogs.length ?? 0} came within 100 km`],
+    ['People at risk', r.parts.vulnerability, 'exposure and vulnerability (factors B and C)'],
+  ] as const;
+  return (
+    <section className="card rp-storm" aria-labelledby="storm-h" style={{ borderTop: `6px solid ${r.color}` }}>
+      <div className="rp-storm__top">
+        <div>
+          <span className="eyebrow">For {s.name} · simulated</span>
+          <h2 id="storm-h"><span className="risk-badge" style={{ background: r.color }}>{r.level} risk</span> <strong>{r.score.toFixed(0)}</strong><small> / 100</small></h2>
+          <p className="rp-reading">{r.rank === 1 ? 'The region most at risk' : `#${r.rank} most at risk`} of {n} from this storm. {row?.hours_after_t0 != null ? `The centre comes within 100 km in ${fmtLead(row.hours_after_t0)}.` : `The centre passes ${r.minDistanceKm} km away at its closest.`}</p>
+        </div>
+        <a className="btn" href={href({ page: 'plan', focus: psgc })}>See its tasks in the action plan</a>
+      </div>
+      <ul className="rp-storm__parts">
+        {parts.map(([k, v, note]) => (
+          <li key={k}>
+            <span>{k}</span>
+            <span className="plan-rank__bar" aria-hidden="true"><b style={{ width: `${v}%`, background: r.color }} /></span>
+            <strong>{v}</strong>
+            <small className="muted">{note}</small>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /* ---------- 1b. what this region needs (decision guidance, risk/decision.py) ---------- */
 
 /** Right after the summary (Serial Position: the answer, then what to do about it, then why). */
 function Needs({ psgc }: { psgc: string }) {
   const d = useDecision();
+  const s = useStormRisk();
   const need = d.data?.regions.find((x) => x.region_psgc === psgc);
   if (d.status !== 'ready' || !need || !d.data) return null;
   const p = need.planning;
+  const risk = s.byId.get(psgc);
+  const tier = risk ? tierFor(d.data, risk.score) : null;
   return (
     <section className="card rp-needs" aria-labelledby="needs-h">
       <div className="card__head">
         <div>
           <h2 id="needs-h">What this region needs</h2>
-          <p className="card__sub">{need.tier.text} Actions follow from the factors that score {d.data.rules.driver_min_score} or more. Advisory: decisions stay with the regional council and LGUs.</p>
+          <p className="card__sub">{tier ? <><strong>{tier.label} for {s.name}.</strong> {tier.text} </> : null}Actions follow from what drives the region's risk (factors scoring {d.data.rules.driver_min_score} or more). Advisory: decisions stay with the regional council and LGUs.</p>
         </div>
       </div>
       <div className="rp-needs__grid">
