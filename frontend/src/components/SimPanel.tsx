@@ -20,14 +20,15 @@
  */
 import { useMemo, useState } from 'react';
 import type { RegionsResponse, SimulationAnalog, SimulationIndexResponse } from '../api/contract.gen';
-import { CATEGORY_COLOR, CLASS_ORDER, CLASS_STYLE, categoryColor, fmtDate, fmtDay, fmtNum, fmtScore, stormTitle, type SimView } from '../api/model';
+import { CATEGORY_COLOR, CLASS_ORDER, CLASS_STYLE, categoryColor, fmtDate, fmtDay, fmtNum, fmtScore, stormTitle, type AnyStorm, type SimView } from '../api/model';
 import { RAIN_COLORS } from '../sim/fields';
 import { useStorm } from '../api/client';
 import { COMPARE_COLOR } from '../sim/stormLayer';
+import { NEUTRAL_COLOR, RISK_LEVELS, RISK_WEIGHTS, type RiskMap } from '../sim/regionRisk';
 import { fmtCount, fmtLead, stormPlan, type Guide, type RegionPlan } from '../api/decision';
 import { AgencyTags } from './decision';
 
-type Tab = 'act' | 'forecast' | 'exposure' | 'risk' | 'past';
+type Tab = 'regions' | 'act' | 'forecast' | 'exposure' | 'risk' | 'past';
 const RAIN_LABEL: Record<string, string> = { light: 'Light', moderate: 'Moderate', heavy: 'Heavy', extreme: 'Extreme' };
 const LEVEL_COLOR: Record<string, string> = { Low: '#7fd3c8', Moderate: '#f4c542', High: '#f08a24', 'Very high': '#d7263d' };
 /** Wind scale for the intensity indicator, km/h (the backend's PAGASA classes: TD, TS 62+, STS 89+, TY 118+, STY 185+). */
@@ -41,7 +42,7 @@ export function SimTag({ kind = 'sim' }: { kind?: 'sim' | 'hist' }) {
 
 const rel = (h: number) => (h === 0 ? 'T0' : `T${h > 0 ? '+' : '−'}${Math.abs(Math.round(h))} h`);
 
-export function SimPanel({ index, view: scen, regionNames, geo, nowHour, nowWind, nowCategory, onScrub, onRegion, compareSid, onCompare, onReplay, onClose, loading, pastNote = null, guide = null }: {
+export function SimPanel({ index, view: scen, regionNames, geo, nowHour, nowWind, nowCategory, onScrub, onRegion, compareSid, onCompare, onReplay, onClose, loading, pastNote = null, guide = null, regionRisk = null, onPlay }: {
   index: SimulationIndexResponse | null; view: SimView; regionNames: Map<string, string>; geo: RegionsResponse | undefined;
   /** playback time in hours relative to the advisory (T0) */
   nowHour: number; nowWind: number | null; nowCategory: string | null;
@@ -51,15 +52,17 @@ export function SimPanel({ index, view: scen, regionNames, geo, nowHour, nowWind
   pastNote?: string | null;
   /** decision guidance (risk/decision.py): the storm action windows and each region's flags */
   guide?: Guide | null;
+  /** storm risk per region (null until the storm is played: every region neutral) */
+  regionRisk?: RiskMap | null; onPlay?: () => void;
 }) {
-  // decision first: the Act tab opens by default when the guidance is there
-  const [want, setTab] = useState<Tab>('act');
+  // the Region risk tab opens first: it holds the play prompt, then the scores
+  const [want, setTab] = useState<Tab>('regions');
   const s = scen.summary;
   const lf = s.landfall;
   const risk = scen.risk;
   const land = useLandOutline(geo);
   const name = scen.custom ? 'The custom storm' : `Typhoon ${scen.name}`;
-  const tabs: [Tab, string][] = [...(guide ? [['act', 'Act'] as [Tab, string]] : []), ['forecast', 'Forecast'], ['exposure', 'Exposure']];
+  const tabs: [Tab, string][] = [['regions', 'Region risk'], ...(guide ? [['act', 'Act'] as [Tab, string]] : []), ['forecast', 'Forecast'], ['exposure', 'Exposure']];
   if (risk) tabs.push(['risk', `Risk ${risk.score.toFixed(0)}`]);
   // a custom storm always has the tab, so a missing past-storm library is explained instead of hidden
   if (scen.analogs.length || scen.custom) tabs.push(['past', 'Past storms']);
@@ -130,6 +133,9 @@ export function SimPanel({ index, view: scen, regionNames, geo, nowHour, nowWind
         </section>
       )}
 
+      {tab === 'regions' && <RegionRisk risk={regionRisk} regionNames={regionNames} onRegion={onRegion} onPlay={onPlay} name={name}
+        analogs={scen.analogs} pastNote={pastNote} compareSid={compareSid} onCompare={onCompare} onReplay={onReplay} />}
+
       {tab === 'act' && guide && <Act view={scen} guide={guide} nowHour={nowHour} onRegion={onRegion} onScrub={onScrub} />}
 
       {tab === 'exposure' && <Exposure view={scen} onRegion={onRegion} />}
@@ -183,11 +189,11 @@ export function SimPanel({ index, view: scen, regionNames, geo, nowHour, nowWind
         </section>
       )}
 
-      {tab === 'past' && index && (
+      {tab === 'past' && (
         <section id="sim-pane-past" role="tabpanel" aria-labelledby="sim-tab-past" className="sim-pane">
           {!scen.analogs.length && <p className="sim-facts" role={pastNote?.startsWith('Loading') ? 'status' : 'alert'}>{pastNote ?? 'No past storm came close enough to this track to compare. Add points that reach the Philippines.'}</p>}
           <p className="sim-facts">{scen.custom
-            ? <>The {scen.analogs.length} past storms most like your custom storm in path, forward speed and intensity, out of {index?.history_storms_compared ?? 'the'} compared, matched in your browser with the same rule as Amihan and Bagwis. Their tracks and impacts are <strong>historical observations</strong>; a custom storm gets no risk score. Pick <em>Map</em> to draw a track next to yours.</>
+            ? <>The {scen.analogs.length} past storms most like your custom storm in path, forward speed and intensity, out of {index?.history_storms_compared ?? 'the'} compared, matched in your browser with the same rule as Amihan and Bagwis. Their tracks and impacts are <strong>historical observations</strong>; the Region risk tab scores each region with them when you press play. Pick <em>Map</em> to draw a track next to yours.</>
             : <>The {scen.analogs.length} past storms most like this scenario in path, forward speed and intensity, out of {index?.history_storms_compared}. Their tracks and impacts are <strong>historical observations</strong>; the score uses the top {index?.method.analogs_in_score}. Pick <em>Map</em> to draw a track next to the forecast.</>}</p>
           <ol className="sim-analogs">
             {scen.analogs.map((a, i) => (
@@ -198,6 +204,134 @@ export function SimPanel({ index, view: scen, regionNames, geo, nowHour, nowWind
           <p className="region-card__note">Tracks: NOAA IBTrACS v04r01 via the backend. Impacts: DSWD DROMIC terminal reports (2020 onwards) and Red Cross 510 municipal data, where the backend has them. Winds are JTWC 1-minute values × 0.93, as everywhere in the app.</p>
         </section>
       )}
+    </aside>
+  );
+}
+
+/**
+ * Region risk tab: every region's storm risk score, highest first, once the storm has been played.
+ * Before that the regions are neutral and the tab says how to get a score (press play).
+ */
+function RegionRisk({ risk, regionNames, onRegion, onPlay, name, analogs, pastNote, compareSid, onCompare, onReplay, kind = 'sim' }: {
+  risk: RiskMap | null; regionNames: Map<string, string>; onRegion: (psgc: string) => void; onPlay?: () => void; name: string;
+  analogs: SimulationAnalog[]; pastNote: string | null; compareSid: string | null; onCompare: (sid: string | null) => void; onReplay: (sid: string) => void;
+  kind?: 'sim' | 'hist';
+}) {
+  const used = (
+    <PastStormsUsed analogs={analogs} note={pastNote} regionNames={regionNames} compareSid={compareSid} onCompare={onCompare} onReplay={onReplay} />
+  );
+  if (!risk) {
+    return (
+      <section id="sim-pane-regions" role="tabpanel" aria-labelledby="sim-tab-regions" className="sim-pane">
+        <div className="sim-exposure__sum">
+          <span className="region-stat__label">Storm risk per region {kind === 'sim' ? <SimTag /> : <span className="sim-tag">Calculated</span>}</span>
+          <ul className="map-key__classes"><li><i style={{ background: NEUTRAL_COLOR }} aria-hidden="true" />No risk score yet: every region is neutral</li></ul>
+          <p className="region-card__note">{name} has not been played yet. Press play to calculate each region’s risk by comparing this storm with past storms on path, intensity, size and forward speed.</p>
+          {onPlay && <button type="button" className="sim-play" onClick={onPlay}>▶ Play the storm and calculate risk</button>}
+        </div>
+        {used}
+      </section>
+    );
+  }
+  const rows = [...risk.values()].sort((a, b) => b.score - a.score);
+  const counts = RISK_LEVELS.map((l) => [l, rows.filter((r) => r.level === l.level).length] as const).filter(([, n]) => n);
+  return (
+    <section id="sim-pane-regions" role="tabpanel" aria-labelledby="sim-tab-regions" className="sim-pane">
+      <div className="sim-exposure__sum">
+        <span className="region-stat__label">Storm risk per region <SimTag /></span>
+        <ul className="map-key__classes">
+          {counts.map(([l, n]) => <li key={l.level}><i style={{ background: l.color }} aria-hidden="true" />{l.level}<b>{n}</b></li>)}
+        </ul>
+      </div>
+      <ul className="sim-regions sim-regions--risk">
+        {rows.map((r) => (
+          <li key={r.psgc}>
+            <button type="button" onClick={() => onRegion(r.psgc)}
+              title={`Wind ${r.parts.wind} · duration ${r.parts.duration} · past storms ${r.parts.analogs} · vulnerability ${r.parts.vulnerability}`}>
+              <i style={{ background: r.color }} aria-hidden="true" />
+              <span className="sim-regions__name">{regionNames.get(r.psgc) ?? r.psgc}
+                <small>{r.feltWindKph >= 39 ? `wind up to ${r.feltWindKph} km/h` : 'little wind'}{r.galeHours ? ` · ${Math.round(r.galeHours)} h at 89+ km/h` : ''} · {r.pastHits.length} of {analogs.length} similar past storms reached it</small>
+              </span>
+              <span className="sim-level">{r.level}</span>
+              <span className="sim-regions__when"><b>{r.score.toFixed(0)}</b><small>/ 100</small></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="region-card__note">
+        Simulated, calculated in your browser when the storm was played. Hazard = wind felt in the region {RISK_WEIGHTS.wind * 100}% (from the storm’s
+        intensity and size) + hours at storm force (89+ km/h) {RISK_WEIGHTS.duration * 100}% (longer for a slower storm) + what the most similar past
+        storms did there {RISK_WEIGHTS.analogs * 100}% (matched on path, forward speed and intensity; see Past storms). Score = hazard × (0.6 + 0.4 ×
+        the region’s backend exposure and vulnerability, factors B and C). Levels: very high ≥ 60, high ≥ 40, moderate ≥ 20. The backend’s priority
+        scores and classes are not changed.
+      </p>
+      {used}
+    </section>
+  );
+}
+
+/**
+ * The past storms the region risk was built from, most similar first: name, year, similarity and
+ * its three parts, the regions they reached. Map draws one next to the storm; Replay plays it.
+ */
+function PastStormsUsed({ analogs, note, regionNames, compareSid, onCompare, onReplay }: {
+  analogs: SimulationAnalog[]; note: string | null; regionNames: Map<string, string>; compareSid: string | null; onCompare: (sid: string | null) => void; onReplay: (sid: string) => void;
+}) {
+  return (
+    <div className="sim-used">
+      <h3 className="sim-h3">Past storms used in this score <SimTag kind="hist" /></h3>
+      {!analogs.length
+        ? <p className="sim-facts" role={note?.startsWith('Loading') ? 'status' : 'alert'}>{note ?? 'No past storm came close enough to this track to compare: the score uses this storm’s own wind and duration only.'}</p>
+        : (
+          <ol className="sim-used__list">
+            {analogs.map((a) => {
+              const s = a.similarity;
+              const reached = a.regions_within_100km.map((c) => regionNames.get(c) ?? c);
+              return (
+                <li key={a.sid} className={compareSid === a.sid ? 'is-shown' : undefined}>
+                  <div className="sim-used__head">
+                    <strong>{stormTitle({ ...a })} <small>{a.season}</small></strong>
+                    <span className="sim-used__score" title={`Path ${s.path} · speed ${s.speed} · intensity ${s.intensity}`}>{s.score.toFixed(0)}% similar</span>
+                  </div>
+                  <small>Path {s.path.toFixed(0)} · speed {s.speed.toFixed(0)} · intensity {s.intensity.toFixed(0)} · {s.track_distance_km} km apart · near land {a.near_land_wind_kph ?? '—'} km/h · land outcome {a.land_outcome.toFixed(0)}</small>
+                  <small>Reached: {reached.length ? `${reached.slice(0, 6).join(', ')}${reached.length > 6 ? ` +${reached.length - 6}` : ''}` : 'no region within 100 km'}</small>
+                  <span className="sim-used__actions">
+                    <button type="button" aria-pressed={compareSid === a.sid} onClick={() => onCompare(compareSid === a.sid ? null : a.sid)}>{compareSid === a.sid ? 'Hide track' : 'Map'}</button>
+                    <button type="button" onClick={() => onReplay(a.sid)}>Replay →</button>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      <p className="region-card__note">Matched on path (track distance, heading, regions in common), forward speed and intensity, out of every past storm since 1980 that came within 100 km of a region (NOAA IBTrACS v04r01 via the backend). Each counts in the score by its similarity squared.</p>
+    </div>
+  );
+}
+
+/**
+ * Region risk for a replayed PAST storm: the same calculation as a simulated storm (regionRisk.ts),
+ * with its past storms matched in the browser (the storm itself left out).
+ */
+export function PastStormRiskPanel({ storm, risk, analogs, pastNote, regionNames, onRegion, onPlay, compareSid, onCompare, onReplay, onClose }: {
+  storm: AnyStorm; risk: RiskMap | null; analogs: SimulationAnalog[]; pastNote: string | null; regionNames: Map<string, string>;
+  onRegion: (psgc: string) => void; onPlay: () => void; compareSid: string | null; onCompare: (sid: string | null) => void; onReplay: (sid: string) => void; onClose: () => void;
+}) {
+  const title = `${stormTitle(storm)} ${storm.season}`;
+  return (
+    <aside className="region-card sim-panel" role="dialog" aria-modal="false" aria-labelledby="past-risk-title">
+      <header className="region-card__head">
+        <div>
+          <p className="region-card__eyebrow">Past storm replay · <SimTag kind="hist" /></p>
+          <h2 id="past-risk-title">{title}</h2>
+        </div>
+        <button type="button" className="region-card__close" onClick={onClose} aria-label="Hide the region risk panel">
+          <svg width="18" height="18" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+        </button>
+      </header>
+      <p className="sim-facts">The track and winds are recorded observations. The region risk below is calculated in your browser with the same rule as a custom storm: as if this storm were coming again.</p>
+      <RegionRisk risk={risk} regionNames={regionNames} onRegion={onRegion} onPlay={onPlay} name={title} analogs={analogs} pastNote={pastNote}
+        compareSid={compareSid} onCompare={onCompare} onReplay={onReplay} kind="hist" />
     </aside>
   );
 }

@@ -12,7 +12,7 @@
  * model. Each region keeps its backend priority score and class, shown as they are.
  */
 import type { RegionsResponse, SimulationAnalogsResponse, SimulationResponse } from '../api/contract.gen';
-import type { RegionView, SimView } from '../api/model';
+import type { AnyStorm, RegionView, SimView } from '../api/model';
 import { bearing, destination, haversine, rainLevel, rainProfileFromWind, rainRate } from './fields';
 
 export const CUSTOM_ID = 'SIM-CUSTOM';
@@ -55,9 +55,9 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 
 /* ---------------- region outlines, simplified once ---------------- */
 interface Ring { xs: Float64Array; ys: Float64Array }
-interface Region { psgc: string; short: string; name: string; rings: Ring[]; box: [number, number, number, number] }
+export interface Region { psgc: string; short: string; name: string; rings: Ring[]; box: [number, number, number, number] }
 const prepared = new WeakMap<RegionsResponse, Region[]>();
-function regionsOf(geo: RegionsResponse): Region[] {
+export function regionsOf(geo: RegionsResponse): Region[] {
   let out = prepared.get(geo);
   if (out) return out;
   out = geo.features.map((f) => {
@@ -92,12 +92,12 @@ function inside(r: Region, x: number, y: number) {
   return hit;
 }
 
-/** Distance (km) from a point to a region: 0 inside; beyond ~250 km only a lower bound (from the bounding box). */
-function distance(r: Region, x: number, y: number) {
+/** Distance (km) from a point to a region: 0 inside; beyond `exactKm` (default ~250 km) only a lower bound (from the bounding box). */
+export function distance(r: Region, x: number, y: number, exactKm = 250) {
   const kx = 111.32 * Math.cos((y * Math.PI) / 180), ky = 110.57;
   const bx = Math.max(r.box[0] - x, 0, x - r.box[2]) * kx, by = Math.max(r.box[1] - y, 0, y - r.box[3]) * ky;
   const boxD = Math.hypot(bx, by);
-  if (boxD > 250) return boxD;
+  if (boxD > exactKm) return boxD;
   if (inside(r, x, y)) return 0;
   let best = Infinity;
   for (const { xs, ys } of r.rings) {
@@ -279,7 +279,7 @@ export function buildCustomStorm(input: CustomInput, geo: RegionsResponse, model
     disclaimer: 'HYPOTHETICAL SIMULATION. This custom storm was plotted in the app. It is not a PAGASA advisory, not a real tropical cyclone and not a warning. Rainfall is simulated, not observed.',
     id: 'custom', storm_id: CUSTOM_ID, name: 'Custom storm', focus: landfall ? `landfall in ${landfall.region_short}` : 'no landfall', issued: iso(t0Ms),
     t0_index: 0, t0_hour: 0, controls: null, risk: null,
-    analogs: library ? matchPastStorms(library, { t, lon, lat, wind, rows, kph, nearWind, names: new Map(regions.map((r) => [r.psgc, r.short])) }) : [],
+    analogs: library ? matchPastStorms(library, { t, lon, lat, wind, rows, kph, nearWind, names: new Map(regions.map((r) => [r.psgc, r.short])), label: 'custom storm' }) : [],
     summary: {
       category: nearWind ? category(nearWind) : null, current_wind_kph: wind[0], current_gust_kph: Math.round((wind[0] * GUST) / 5) * 5,
       current_category: category(wind[0]), current_pressure_hpa: pressure(wind[0]), current_position: [r2(lon[0]), r2(lat[0])],
@@ -323,7 +323,7 @@ function meanTrackDistance(ax: number[], ay: number[], bx: number[], by: number[
   return (mean(minA) + mean(minB)) / 2;
 }
 
-function matchPastStorms(lib: SimulationAnalogsResponse, f: { t: number[]; lon: number[]; lat: number[]; wind: number[]; rows: Row[]; kph: number; nearWind: number; names: Map<string, string> }): Analog[] {
+function matchPastStorms(lib: SimulationAnalogsResponse, f: { t: number[]; lon: number[]; lat: number[]; wind: number[]; rows: Row[]; kph: number; nearWind: number; names: Map<string, string>; label: string; exclude?: string }): Analog[] {
   const M = lib.method, [x0, x1] = M.comparison_domain.lon, [y0, y1] = M.comparison_domain.lat;
   const { t, lon, lat, wind } = f;
   // the custom track sampled like the library (every track_step_h hours), inside the comparison box
@@ -338,7 +338,7 @@ function matchPastStorms(lib: SimulationAnalogsResponse, f: { t: number[]; lon: 
   const mine = new Set(f.rows.filter((r) => r.first >= 0).map((r) => r.r.psgc));
   const near = f.nearWind || 0;
 
-  const scored = lib.storms.map((h) => {
+  const scored = lib.storms.filter((h) => h.sid !== f.exclude).map((h) => {
     const dist = meanTrackDistance(sx, sy, h.lon, h.lat);
     let track = Math.exp(-dist / M.scales.track_km);
     if (h.heading_deg != null) track *= 0.5 + 0.5 * Math.max(0, Math.cos((Math.abs(((heading - h.heading_deg + 540) % 360) - 180) * Math.PI) / 180));
@@ -363,16 +363,44 @@ function matchPastStorms(lib: SimulationAnalogsResponse, f: { t: number[]; lon: 
       why.push(`Came within 100 km of ${n.length} of the same regions (${n.slice(0, 4).join(', ')}${n.length > 4 ? '…' : ''})`);
     }
     why.push(`Tracks ${s.track_distance_km} km apart on average over the Philippines`);
-    if (h.speed_kph != null) why.push(`Moved at ${Math.round(h.speed_kph)} km/h (custom storm: ${Math.round(f.kph)} km/h)`);
-    if (h.near_wind_kph != null) why.push(`Centre wind near land ${h.near_wind_kph} km/h (custom storm: ${near} km/h)`);
-    if (h.trend_kph != null && trend != null) why.push(`${verb(h.trend_kph)[0].toUpperCase() + verb(h.trend_kph).slice(1)} in the 48 h before reaching land, as the custom storm ${verb(trend)}`);
+    if (h.speed_kph != null) why.push(`Moved at ${Math.round(h.speed_kph)} km/h (${f.label}: ${Math.round(f.kph)} km/h)`);
+    if (h.near_wind_kph != null) why.push(`Centre wind near land ${h.near_wind_kph} km/h (${f.label}: ${near} km/h)`);
+    if (h.trend_kph != null && trend != null) why.push(`${verb(h.trend_kph)[0].toUpperCase() + verb(h.trend_kph).slice(1)} in the 48 h before reaching land, as the ${f.label} ${verb(trend)}`);
     return {
       sid: h.sid, name: h.name, local_name: h.local_name, season: h.season, start: h.start,
       peak_wind_kph: h.peak_wind_kph, peak_category: h.peak_category, near_land_wind_kph: h.near_wind_kph,
       forward_speed_kph: h.speed_kph == null ? null : Math.round(h.speed_kph), intensity_change_48h_kph: h.trend_kph == null ? null : Math.round(h.trend_kph),
       regions_within_100km: h.regions, crossed_regions: h.crossed, similarity: s, land_outcome: h.land_outcome,
-      used_in_score: false, why_similar: why, impacts: h.impacts,
+      used_in_score: true, why_similar: why, impacts: h.impacts,
     };
+  });
+}
+
+/**
+ * Past storms most like any storm the map can play (a replayed past storm included), with the same
+ * rule as a custom storm: the track resampled every FINE_H hours, its distance to every region, then
+ * matchPastStorms(). The storm itself is left out of the comparison.
+ */
+export function matchStormHistory(storm: AnyStorm, geo: RegionsResponse, library: SimulationAnalogsResponse): Analog[] {
+  const regions = regionsOf(geo);
+  const H = storm.hours, h0 = H[0];
+  const t: number[] = [], lon: number[] = [], lat: number[] = [], wind: number[] = [];
+  const known = H.map((_, k) => k).filter((k) => storm.wind_kph[k] != null);
+  for (let h = h0; h <= H[H.length - 1] + 1e-9; h += FINE_H) {
+    t.push(h - h0); lon.push(interp(h, H, storm.lon)); lat.push(interp(h, H, storm.lat));
+    wind.push(known.length ? Math.round(interp(h, known.map((k) => H[k]), known.map((k) => storm.wind_kph[k]!))) : 0);
+  }
+  const rows = regions.map((r) => {
+    const d = t.map((_, i) => distance(r, lon[i], lat[i]));
+    return { r, d, first: d.findIndex((x) => x <= BUFFER_KM) };
+  });
+  const near = rows.flatMap((r) => r.d.map((x, i) => (x <= BUFFER_KM ? wind[i] : 0)));
+  const [x0, x1] = library.method.comparison_domain.lon, [y0, y1] = library.method.comparison_domain.lat;
+  const sp = storm.speed_kph.filter((v, k): v is number => v != null && storm.lon[k] >= x0 && storm.lon[k] <= x1 && storm.lat[k] >= y0 && storm.lat[k] <= y1).sort((a, b) => a - b);
+  const kph = sp.length ? sp[Math.floor(sp.length / 2)] : 20;
+  return matchPastStorms(library, {
+    t, lon, lat, wind, rows, kph, nearWind: Math.max(0, ...near), names: new Map(regions.map((r) => [r.psgc, r.short])),
+    label: 'replayed storm', exclude: storm.sid,
   });
 }
 

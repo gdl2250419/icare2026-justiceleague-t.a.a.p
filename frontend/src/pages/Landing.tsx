@@ -29,15 +29,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { combine, useAnalogLibrary, useDecision, useResource, useScenario, useStorm } from '../api/client';
 import type { Guide } from '../api/decision';
 import { RegionNeeds } from '../components/decision';
-import { CATEGORY_COLOR, CLASS_ORDER, CLASS_STYLE, categoryColor, fmtDate, fmtPhp, fmtScore, stormTitle, useModel, type AnyStorm, type RegionView, type SimView } from '../api/model';
+import { NEUTRAL_COLOR, RISK_LEVELS, scoreRegionRisk } from '../sim/regionRisk';
+import { CATEGORY_COLOR, categoryColor, fmtDate, fmtPhp, fmtScore, stormTitle, useModel, type AnyStorm, type RegionView, type SimView } from '../api/model';
 import type { SimulationIndexResponse, SimulationResponse } from '../api/contract.gen';
 import { href } from '../state/router';
 import { ClassBadge } from '../components/ui';
 import { MapNav } from '../components/MapChrome';
 import { StormSearch, type UpcomingStorm } from '../components/StormSearch';
-import { SimPanel, SimTag } from '../components/SimPanel';
+import { PastStormRiskPanel, SimPanel, SimTag } from '../components/SimPanel';
 import { COMPARE_COLOR, DEFAULT_LAYERS, LEAD_HOURS, frameAt, trendAt, type StormLayers } from '../sim/stormLayer';
-import { CUSTOM_DEFAULT, CUSTOM_ID, CUSTOM_LIMITS, buildCustomStorm, round2, simplifyCourse, type CustomInput } from '../sim/customStorm';
+import { CUSTOM_DEFAULT, CUSTOM_ID, CUSTOM_LIMITS, buildCustomStorm, matchStormHistory, round2, simplifyCourse, type CustomInput } from '../sim/customStorm';
 
 /** How the map takes a custom storm's track: off, a point per click, or a course drawn with the pointer. */
 type PlotMode = false | 'click' | 'draw';
@@ -123,11 +124,12 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
   const scen = useMemo(() => (simKey && shownScen && shownScen.controls.storm === simKey ? anchorScenario(shownScen, t0) : null), [simKey, shownScen, t0]);
   // the custom storm: built in the browser from the plotted points (same rules as the backend's)
   const [custom, setCustom] = useState<CustomInput>(CUSTOM_DEFAULT);
-  const analogLib = useAnalogLibrary(isCustom);
+  // the past-storm library: for a custom storm, and for a replayed past storm (both matched in the browser)
+  const analogLib = useAnalogLibrary(isCustom || (stormOn && !!activeSid && !isSim));
   const customView = useMemo(() => (isCustom && geo.data && m.regions.length ? buildCustomStorm(custom, geo.data, m.regions, t0, analogLib.data ?? null) : null), [isCustom, custom, geo.data, m.regions, t0, analogLib.data]);
   const view = useMemo<SimView | null>(() => (isCustom ? customView : scen ? { ...scen, custom: false } : null), [isCustom, customView, scen]);
-  const compareRes = useStorm(isSim ? compareSid : null);
-  const compare = isSim && compareRes.data && compareRes.data.sid === compareSid ? compareRes.data : null;
+  const compareRes = useStorm(compareSid);
+  const compare = compareRes.data && compareRes.data.sid === compareSid ? compareRes.data : null;
   const upcoming = useMemo<UpcomingStorm[]>(() => {
     const d = simIndex.data;
     const out: UpcomingStorm[] = (d?.storms ?? []).map((x) => {
@@ -233,9 +235,28 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
   // (and can be dragged) while it is picked
   useEffect(() => { mapRef.current?.setPickMode(isCustom ? plotting : false, isCustom); }, [isCustom, plotting, mapReady]);
   useEffect(() => { mapRef.current?.setStormDraft(isCustom ? custom.points : []); }, [isCustom, custom.points, mapReady]);
-  // a newly picked storm starts at its first frame and plays at once (Doherty); a new scenario of
-  // the simulated storm keeps the clock (all scenarios share the same hours), so the change is seen in place
-  useEffect(() => { if (stormKey) { setT(0); setPlaying(true); } }, [stormKey]);
+  // a newly picked storm (simulated or past) waits at its first frame for the user to press play:
+  // that is when its risk is calculated
+  useEffect(() => { if (stormKey) { setT(0); setPlaying(false); } }, [stormKey]);
+
+  /* ---------- storm risk per region: neutral until a simulated storm is played ---------- */
+  const [riskOn, setRiskOn] = useState(false);
+  const playingRef = useRef(playing);
+  playingRef.current = playing;
+  // pressing play calculates the storm's risk; it stays on screen when paused or finished
+  useEffect(() => { if (playing && storm) setRiskOn(true); }, [playing, storm]);
+  // a different or edited storm goes back to neutral until it is played (an update while it plays is scored at once)
+  useEffect(() => { if (!playingRef.current) setRiskOn(false); }, [view, past]);
+  // past storms like the one on the map: the backend's for Amihan and Bagwis, matched in the browser for a custom or replayed storm
+  const pastAnalogs = useMemo(() => (past && geo.data && analogLib.data ? matchStormHistory(past, geo.data, analogLib.data) : null), [past, geo.data, analogLib.data]);
+  const riskAnalogs = isSim ? view?.analogs ?? [] : pastAnalogs ?? [];
+  const regionRisk = useMemo(() => (riskOn && storm && geo.data && m.regions.length ? scoreRegionRisk(storm, riskAnalogs, geo.data, m.regions) : null),
+    // riskAnalogs follows view and pastAnalogs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [riskOn, storm, view, pastAnalogs, geo.data, m.regions]);
+  const pastNote = analogLib.status === 'error' ? `Past storms unavailable: ${analogLib.error?.message ?? 'the backend did not answer'}. Restart the API server (npm run dev) if it predates the simulation files.`
+    : analogLib.status !== 'ready' ? 'Loading past storms from the backend…' : null;
+  useEffect(() => { mapRef.current?.setRisk(regionRisk); }, [regionRisk, mapReady]);
   useEffect(() => {
     if (!playing || !storm) return;
     let raf = 0, last = performance.now();
@@ -294,15 +315,15 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
   const selected = sel ? byId.get(sel) ?? null : null;
   const pickStorm = useCallback((s: string) => {
     setSid(s); setCompareSid(null); setPlotting(false);
-    const sim = s === CUSTOM_ID || s.startsWith('SIM-');
     setBarMin(s !== CUSTOM_ID); // the custom storm keeps its controls open: they are how it is made
-    if (sim) setSimPanel(true);
+    setSimPanel(true); // the forecast panel for a simulated storm, the risk panel for a past one
   }, []);
   const showSim = isSim && view && simPanel && !selected;
-  const counts = CLASS_ORDER.map((c) => [c, m.regions.filter((r) => r.priority.priority_classification === c).length] as const).filter(([, n]) => n);
+  const showPastRisk = !isSim && !!past && simPanel && !selected;
+  const riskCounts = regionRisk ? RISK_LEVELS.map((l) => [l, [...regionRisk.values()].filter((r) => r.level === l.level).length] as const) : [];
 
   return (
-    <div className={`landing${selected ? ' has-card' : ''}${stormOn ? ' has-storm' : ''}${showSim ? ' has-sim' : ''}`}>
+    <div className={`landing${selected ? ' has-card' : ''}${stormOn ? ' has-storm' : ''}${showSim || showPastRisk ? ' has-sim' : ''}`}>
       <div className="landing__map" ref={host} />
       {mapState === 'nowebgl' && <div className="landing__nomap">The 3D map is not available in this browser. Every number is also on the <a href={href({ page: 'priorities' })}>Priorities</a> page.</div>}
       {state.status === 'error' && (
@@ -370,16 +391,19 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
           while nothing is open. Top-left, aligned under the brand: a map is scanned from the top-left,
           so the key is read before the map (F-pattern), and it stays clear of the controls (right),
           the cyclone bar (bottom) and the region card. Ordered High to Unclassified (Serial Position). */}
-      {ready && phase === 'explore' && !stormOn && !selected && (
+      {ready && phase === 'explore' && !selected && !showSim && (
         <section className="map-key" aria-labelledby="map-key-title">
-          <h2 id="map-key-title" className="map-key__title">Typhoon priority</h2>
+          <h2 id="map-key-title" className="map-key__title">Storm risk</h2>
           <ul className="map-key__classes">
-            {counts.map(([c, n]) => (
-              <li key={c}><i style={{ background: CLASS_STYLE[c].color }} aria-hidden="true" />{CLASS_STYLE[c].short}<b>{n}</b></li>
-            ))}
+            {regionRisk
+              ? riskCounts.map(([l, n]) => <li key={l.level}><i style={{ background: l.color }} aria-hidden="true" />{l.level}<b>{n}</b></li>)
+              : <li><i style={{ background: NEUTRAL_COLOR }} aria-hidden="true" />No storm simulated<b>{m.regions.length}</b></li>}
           </ul>
           <p className="map-key__hint">
-            {state.stale ? 'Backend not answering · last data shown' : 'Hover the map to see a region · click it for details'}
+            {state.stale ? 'Backend not answering · last data shown'
+              : regionRisk ? 'Simulated: this storm compared with past storms on path, intensity, size and speed'
+              : isSim ? 'Press play to calculate each region’s risk from this storm'
+              : 'Open the cyclone simulation, pick or plot a storm and press play'}
           </p>
         </section>
       )}
@@ -411,7 +435,7 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
           layers={layers} onLayer={(k) => setLayers((l) => ({ ...l, [k]: !l[k] }))} marks={marks} compact={isCustom && !!plotting} hasRain={!!view} isSim={isSim}
           t={t} end={end} onScrub={(v) => { setPlaying(false); setT(v); }} playing={playing} onPlay={togglePlay}
           speed={speed} onSpeed={setSpeed} now={now} reached={reached.length} onClose={toggleStorm}
-          minimized={barMin} onMinimize={setBarMin}
+          minimized={barMin} onMinimize={setBarMin} riskPanel={!isSim && past && !simPanel ? () => setSimPanel(true) : null}
           sim={simMeta && simIndex.data ? { index: simIndex.data, meta: simMeta, scen, busy: scenRes.status === 'loading', compare: compare ? `${stormTitle(compare)} ${compare.season}` : null, panel: simPanel, onPanel: () => setSimPanel(true) } : null}
           custom={isCustom ? <CustomControls input={custom} onChange={setCustom} plotting={plotting} onPlotting={setPlotting} view={customView} panel={simPanel} onPanel={() => setSimPanel(true)} /> : null}
         />
@@ -420,13 +444,17 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
       {showSim && (
         <SimPanel
           index={simIndex.data ?? null} view={view!} regionNames={regionNames} geo={geo.data} loading={!isCustom && scenRes.status === 'loading'}
-          pastNote={!isCustom ? null : analogLib.status === 'error' ? `Past storms unavailable: ${analogLib.error?.message ?? 'the backend did not answer'}` : analogLib.status !== 'ready' ? 'Loading past storms from the backend…' : null}
+          pastNote={isCustom ? pastNote : null}
           nowHour={t - view!.t0_hour} nowWind={now?.wind ?? null} nowCategory={now?.category ?? null}
           onScrub={(h) => { setPlaying(false); setT(Math.min(end, Math.max(0, h + view!.t0_hour))); }}
           onRegion={openRegion} compareSid={compareSid} onCompare={setCompareSid}
           onReplay={(s) => pickStorm(s)} onClose={() => setSimPanel(false)}
-          guide={guide.data ?? null}
+          guide={guide.data ?? null} regionRisk={regionRisk} onPlay={togglePlay}
         />
+      )}
+      {showPastRisk && (
+        <PastStormRiskPanel storm={past!} risk={regionRisk} analogs={pastAnalogs ?? []} pastNote={pastNote} regionNames={regionNames}
+          onRegion={openRegion} onPlay={togglePlay} compareSid={compareSid} onCompare={setCompareSid} onReplay={(s) => pickStorm(s)} onClose={() => setSimPanel(false)} />
       )}
 
       {selected && <RegionCard key={selected.psgc} r={selected} total={m.regions.filter((x) => x.priority.priority_rank != null).length} storm={storm} t={nowMs} onClose={() => closeRegion()} guide={guide.data ?? null} />}
@@ -586,11 +614,13 @@ interface SimBar {
   compare: string | null; panel: boolean; onPanel: () => void;
 }
 
-function StormBar({ storms, seasons, regionNames, selected, onStorm, upcoming, selectedUpcoming, storm, loading, error, t, end, onScrub, playing, onPlay, speed, onSpeed, now, reached, onClose, minimized, onMinimize, sim, custom, layers, onLayer, marks, hasRain, isSim, compact }: {
+function StormBar({ riskPanel, storms, seasons, regionNames, selected, onStorm, upcoming, selectedUpcoming, storm, loading, error, t, end, onScrub, playing, onPlay, speed, onSpeed, now, reached, onClose, minimized, onMinimize, sim, custom, layers, onLayer, marks, hasRain, isSim, compact }: {
   storms: Parameters<typeof StormSearch>[0]['storms']; seasons: number[]; regionNames: Map<string, string>; selected: Parameters<typeof StormSearch>[0]['selected'];
   upcoming: UpcomingStorm[]; selectedUpcoming: UpcomingStorm | null;
   onStorm: (sid: string) => void; storm: AnyStorm | null; loading: boolean; error: string | null; sim: SimBar | null; custom: React.ReactNode;
   t: number; end: number; onScrub: (t: number) => void; playing: boolean; onPlay: () => void;
+  /** a past storm with its region risk panel closed: reopens it */
+  riskPanel: (() => void) | null;
   speed: (typeof STORM_SPEEDS)[number]; onSpeed: (s: (typeof STORM_SPEEDS)[number]) => void;
   now: ReturnType<typeof frameAt> | null; reached: number; onClose: () => void;
   minimized: boolean; onMinimize: (v: boolean) => void;
@@ -714,6 +744,7 @@ function StormBar({ storms, seasons, regionNames, selected, onStorm, upcoming, s
             </button>
             {now?.pressure != null && <span className="storm-fold__meta">{now.pressure} hPa</span>}
             {sim && !sim.panel && <button type="button" className="storm-bar__link" onClick={sim.onPanel}>Show forecast &amp; risk panel</button>}
+            {riskPanel && <button type="button" className="storm-bar__link" onClick={riskPanel}>Show region risk panel</button>}
           </div>
           {layersOpen && (
             <div id="storm-layers-body" className="storm-fold__body">
@@ -904,7 +935,7 @@ function CustomControls({ input, onChange, plotting, onPlotting, view, panel, on
         ))}
       </div>
       <p className="storm-bar__note">
-        {view ? <>{view.summary.landfall ? `Landfall in ${view.summary.landfall.region_short} at T+${Math.round(view.summary.landfall.hour)} h` : 'No landfall on this track'} · {view.regions.filter((r) => r.within_100km).length} regions within 100 km. Past storms like it are in the panel; a custom storm has no risk score (the backend scores Amihan and Bagwis).</>
+        {view ? <>{view.summary.landfall ? `Landfall in ${view.summary.landfall.region_short} at T+${Math.round(view.summary.landfall.hour)} h` : 'No landfall on this track'} · {view.regions.filter((r) => r.within_100km).length} regions within 100 km. Press play to score each region’s risk against past storms like it (Region risk tab).</>
           : 'Plot at least two points to build the storm.'}
         {view && !panel && <> <button type="button" className="storm-bar__link" onClick={onPanel}>Show forecast &amp; exposure panel</button></>}
       </p>

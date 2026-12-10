@@ -969,3 +969,20 @@
 /* region card: what to do here */
 .region-card__needs { display: grid; gap: 8px; padding: 12px 0 4px; border-top: 1px solid rgba(255, 255, 255, 0.12); margin-top: 4px; }
 .region-card__needs .ds-more { color: #c8d3fb; }
+
+/* ---------- storm risk per region (Region risk tab) ---------- */
+.sim-play { justify-self: start; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #ffb020; color: #2b1a00; font: 750 0.9rem var(--font); cursor: pointer; }
+.sim-play:hover { background: #ffc04d; }
+.sim-regions--risk .sim-level { font-size: 0.76rem; color: #c3cdf2; }
+.sim-regions--risk .sim-regions__when b { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.sim-used { display: grid; gap: 8px; margin-top: 14px; }
+.sim-used__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sim-used__list li { display: grid; gap: 3px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid transparent; }
+.sim-used__list li.is-shown { border-color: #b197fc; }
+.sim-used__list small { color: #c3cdf2; font-size: 0.74rem; line-height: 1.35; }
+.sim-used__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.sim-used__head small { color: #c3cdf2; font-weight: 500; }
+.sim-used__score { font-weight: 800; font-variant-numeric: tabular-nums; color: #b197fc; white-space: nowrap; }
+.sim-used__actions { display: flex; gap: 6px; margin-top: 2px; }
+.sim-used__actions button { min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.25); background: transparent; color: #fff; font: 650 0.78rem var(--font); cursor: pointer; }
+.sim-used__actions button:hover, .sim-used__actions button[aria-pressed='true'] { background: rgba(177, 151, 252, 0.25); }
