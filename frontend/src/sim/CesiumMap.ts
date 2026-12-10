@@ -52,6 +52,8 @@ export class CesiumMap {
   private relief?: ImageryLayer;
   private tip: HTMLDivElement;
   private savedView: { position: Cartesian3; direction: Cartesian3; up: Cartesian3 } | null = null;
+  /** phones: a zoom-out limit raised so a framed storm's whole track fits the narrow screen (0 = none) */
+  private stormZoomLimit = 0;
   private highlights = new Map<string, ImageryLayer>();
   private shownHighlight: ImageryLayer | null = null;
   // smooth hover: the rest of the map dims over FADE_MS, and region highlights cross-fade
@@ -295,8 +297,16 @@ export class CesiumMap {
     // gets the hover pill; the selected region and regions the replayed storm reaches get a full label.
     const small = vw < 720;
     const GAP = small ? 6 : 10; // breathing room between pills
-    const DOT = 12;
-    const full = (id: string) => id !== this.hoverRegion && (id === active || this.stormHits.has(id));
+    // phones: the dots shrink as the camera pulls back (1 at the home view, down to 0.45 when zoomed
+    // out to fit a whole storm track), so they never hide the track; larger screens keep full size
+    const zs = small ? Math.max(0.45, Math.min(1, (HOME_RANGE * Math.sin(CMath.toRadians(HOME_PITCH))) / Math.max(1, this.widget.camera.positionCartographic.height))) : 1;
+    const zsKey = zs.toFixed(2);
+    if (this.labelLayer.dataset.zs !== zsKey) { this.labelLayer.dataset.zs = zsKey; this.labelLayer.style.setProperty('--zs', zsKey); }
+    const DOT = Math.max(6, Math.round(12 * zs));
+    // zoomed far out on a phone, regions the storm reaches stay dots (their colour still shows the
+    // risk); only the selected region keeps its name pill
+    const pills = zs >= 0.75;
+    const full = (id: string) => id !== this.hoverRegion && (id === active || (pills && this.stormHits.has(id)));
     const visible = (l: { pos: Cartesian3 }) => Cartesian3.dot(Cartesian3.subtract(cam, l.pos, new Cartesian3()), l.pos) >= 0;
     const overlaps = (x: number, y: number, w: number, hh: number, gap: number) =>
       placed.some(([px, py, pw, ph]) => x < px + pw + gap && x + w + gap > px && y < py + ph + gap && y + hh + gap > py);
@@ -596,6 +606,7 @@ export class CesiumMap {
    */
   frameStorm(bbox: number[], seconds = 1.6, insets: { left?: number; bottom?: number } = {}) {
     this.savedView = null;
+    if ((this.widget.canvas.clientWidth || 0) <= PHONE_MAX_W) { this.frameStormPhone(bbox, seconds, insets.bottom ?? 0); return; }
     const [w, s, e, n] = bbox;
     const [clon, clat] = HOME_CENTRE;
     const cos = Math.cos(CMath.toRadians(clat));
@@ -616,6 +627,46 @@ export class CesiumMap {
   }
 
   /**
+   * Phones (portrait screens are narrow): the desktop fit above assumes a wide view, so on a phone the
+   * track ran off the sides. Here the camera stays centred on the Philippines (same centre and tilt)
+   * and pulls back until the whole track, both sides of the centre, fits the screen's real field of
+   * view, above the bottom controls. The zoom-out limit is raised to match while the storm is shown.
+   */
+  private frameStormPhone(bbox: number[], seconds: number, bottomInset: number) {
+    const [w, s, e, n] = bbox;
+    const [clon, clat] = HOME_CENTRE;
+    const cos = Math.cos(CMath.toRadians(clat));
+    const { fovx, fovy } = this.fovs();
+    const ch = this.widget.canvas.clientHeight || 1;
+    // the bottom controls can be minimised, so they claim at most a third of the screen
+    const bottom = Math.min(bottomInset, ch * 0.33);
+    const openH = (ch - bottom) / ch;
+    const MARGIN = 1.12;
+    const reachEW = Math.max(Math.abs(w - clon), Math.abs(e - clon)) * cos * DEG_M * MARGIN;
+    const reachNS = Math.max(Math.abs(s - clat), Math.abs(n - clat)) * DEG_M * MARGIN;
+    const sinP = Math.sin(CMath.toRadians(HOME_PITCH));
+    // camera distance along the tilted view: east-west by the horizontal angle; north-south is
+    // stretched on the ground by the tilt and must fit in the part of the screen left open
+    const rangeEW = reachEW / Math.tan(fovx / 2);
+    const rangeNS = (reachNS * sinP) / (Math.tan(fovy / 2) * openH);
+    const range = Math.max(HOME_RANGE, rangeEW, rangeNS);
+    this.stormZoomLimit = (range * sinP) / 0.92;
+    this.fitZoomLimit();
+    // lift the centre so the Philippines sits in the middle of the open area above the controls
+    const visibleH = (2 * range * Math.tan(fovy / 2)) / sinP;
+    const shiftLat = ((bottom / ch / 2) * visibleH) / DEG_M;
+    this.flyToSphere(clon, clat - shiftLat, 0, range, -HOME_PITCH, seconds);
+  }
+
+  private fovs() {
+    const fr = this.widget.camera.frustum;
+    const c = this.widget.canvas, aspect = (c.clientWidth || 1) / (c.clientHeight || 1);
+    const fov = fr instanceof PerspectiveFrustum && fr.fov ? fr.fov : 1;
+    const t = Math.tan(fov / 2);
+    return { fovy: aspect >= 1 ? 2 * Math.atan(t / aspect) : fov, fovx: aspect >= 1 ? fov : 2 * Math.atan(t * aspect) };
+  }
+
+  /**
    * Zoom-out limit: the highest camera that still fills the screen with the Philippines (plus a
    * margin), worked out from the current screen shape and field of view. Further out the country
    * would shrink to a model on a globe; a phone in portrait and a wide monitor get different limits.
@@ -633,11 +684,11 @@ export class CesiumMap {
     const needW = (PH_SPAN_EW_M * MARGIN) / (2 * Math.tan(fovx / 2));
     // the map is viewed tilted (resetView: 50° down), so the camera is further away than it is high:
     // the limit is the height that puts it at the needed distance along that view
-    this.widget.scene.screenSpaceCameraController.maximumZoomDistance = Math.max(needH, needW) * Math.sin(CMath.toRadians(HOME_PITCH));
+    this.widget.scene.screenSpaceCameraController.maximumZoomDistance = Math.max(Math.max(needH, needW) * Math.sin(CMath.toRadians(HOME_PITCH)), this.stormZoomLimit);
   }
 
   /* ---------------- camera ---------------- */
-  resetView(instant = false) { this.flyToSphere(HOME_CENTRE[0], HOME_CENTRE[1], 0, HOME_RANGE, -HOME_PITCH, instant ? 0 : 1.4); }
+  resetView(instant = false) { this.stormZoomLimit = 0; this.fitZoomLimit(); this.flyToSphere(HOME_CENTRE[0], HOME_CENTRE[1], 0, HOME_RANGE, -HOME_PITCH, instant ? 0 : 1.4); }
 
   private flyToSphere(lon: number, lat: number, h: number, range: number, pitchDeg: number, seconds: number) {
     const sphere = new BoundingSphere(Cartesian3.fromDegrees(lon, lat, h), 1);
@@ -719,6 +770,8 @@ export class CesiumMap {
 const HOME_CENTRE = [122, 12.2] as const;
 const HOME_RANGE = 2_500_000;
 const HOME_PITCH = 50;
+/** below this map width the storm framing uses the phone fit (frameStormPhone) */
+const PHONE_MAX_W = 720;
 
 /** The Philippines, from the backend region outlines (about 4.6–21.1° N, 116.9–126.6° E). */
 const PH_SPAN_NS_M = 1_830_000;

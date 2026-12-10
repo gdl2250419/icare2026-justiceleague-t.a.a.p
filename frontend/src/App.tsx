@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { href, useRoute, type Route } from './state/router';
 import { useResource } from './api/client';
 import { fmtDate } from './api/model';
@@ -33,6 +33,16 @@ const TITLES: Record<Route['page'], string> = { home: 'Map', plan: 'Action plan'
 export default function App() {
   const route = useRoute();
   useEffect(() => { document.title = `${TITLES[route.page]} · ${BRAND.short}`; }, [route.page]);
+  // phones: the tabs fold into a menu (the button is hidden on larger screens); it closes when a page is picked
+  const [menu, setMenu] = useState(false);
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false); };
+    const onNav = () => setMenu(false);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('hashchange', onNav);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', onNav); };
+  }, [menu]);
 
   // The landing page is a full-screen map with its own minimal chrome (no dashboard header).
   if (route.page === 'home') return <Landing storm={route.storm} />;
@@ -46,7 +56,12 @@ export default function App() {
             <span className="brand__mark" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}brand/taaap-mark.png`} alt="" width="22" height="22" /></span>
             <span>{BRAND.short}<small>{BRAND.name}</small></span>
           </a>
-          <nav className="nav" aria-label="Main">
+          <button type="button" className="nav-toggle" aria-expanded={menu} aria-controls="main-nav" onClick={() => setMenu((o) => !o)}>
+            <span>{TITLES[route.page]}</span>
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+            <span className="sr-only">: open the page menu</span>
+          </button>
+          <nav id="main-nav" className={`nav${menu ? ' is-open' : ''}`} aria-label="Main" onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setMenu(false); }}>
             {PRIMARY.map((n) => <a key={n.label} href={href(n.route)} aria-current={route.page === n.route.page ? 'page' : undefined}>{n.label}</a>)}
             <span className="nav__sep" aria-hidden="true" />
             {SECONDARY.map((n) => <a key={n.label} href={href(n.route)} aria-current={route.page === n.route.page ? 'page' : undefined}>{n.label}</a>)}

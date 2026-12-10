@@ -65,3 +65,16 @@
 @media print { .sum-decide__meta input { border: 0; padding: 0; } }
 .sum-decide__why { margin-top: 3px; font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
 .sum-decide__table td:nth-child(2) { max-width: 520px; }
+
+/* phones (screen only; print keeps the table): one decision per card, the paper tick boxes hidden */
+@media screen and (max-width: 720px) {
+  .sum-decide__table, .sum-decide__table tbody { display: block; width: 100%; }
+  .sum-decide__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .sum-decide__table tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .sum-decide__table td { display: block; padding: 0; border: 0; }
+  .sum-decide__table td:nth-child(1) { grid-row: span 3; }
+  .sum-decide__table td:nth-child(2) { max-width: none; }
+  .sum-decide__table td:nth-child(3)::before { content: 'Where: '; font-weight: 650; color: var(--muted); }
+  .sum-decide__table .sum-decide__mark { display: none; }
+  .sum-decide__meta input { min-height: 40px; }
+}

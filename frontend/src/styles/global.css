@@ -369,3 +369,73 @@ details > summary { cursor: pointer; color: var(--brand-2); font-weight: 600; mi
 .storm-ctx__map { margin-left: auto; color: #fff; font-weight: 700; font-size: 0.86rem; }
 @media (max-width: 700px) { .storm-ctx { padding: 0 12px; } .storm-ctx__map { margin-left: 0; } .storm-ctx__tag { width: 100%; } }
 .risk-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; color: #1b1b1b; white-space: nowrap; }
+
+/* ---------- phones (≤720 px): the page tabs fold into a menu; larger screens unchanged ---------- */
+.nav-toggle { display: none; }
+@media (max-width: 720px) {
+  .app-header__inner { grid-template-columns: auto minmax(0, 1fr) auto; padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); gap: 8px; }
+  .brand > span:last-child { display: none; } /* the mark alone; the page name sits in the menu button */
+  .nav-toggle {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; justify-self: center; min-height: 44px; max-width: 100%;
+    padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    font: 650 0.9rem var(--font); cursor: pointer; box-shadow: var(--shadow-sm, 0 2px 8px rgba(16, 21, 33, 0.06));
+  }
+  .nav-toggle > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav-toggle svg { flex: none; transition: transform 0.2s; }
+  .nav-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+  .nav {
+    display: none; grid-column: 1 / -1; grid-row: 2; flex-direction: column; align-items: stretch; gap: 2px;
+    padding: 6px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-lg); overflow: visible;
+  }
+  .nav.is-open { display: flex; }
+  .nav a { min-height: 48px; font-size: 0.95rem; padding: 0 16px; }
+  .nav__sep { width: auto; height: 1px; margin: 4px 10px; }
+  .app-header__inner > .btn { min-height: 44px; }
+  main { padding-left: 16px; padding-right: 16px; }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: no-preference) { .nav.is-open { animation: nav-drop 0.16s ease-out; } }
+@keyframes nav-drop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* phones: the storm bar scrolls with the page and takes one compact block */
+@media (max-width: 720px) {
+  .storm-ctx { position: static; padding: 0 16px; }
+  .storm-ctx__inner { gap: 6px 10px; padding: 10px 12px; border-radius: 16px; margin-top: 6px; }
+  .storm-ctx__k { width: 100%; }
+  .storm-ctx__opts { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: calc(100% + 24px); margin: 0 -12px; padding: 0 12px; }
+  .storm-ctx__opts::-webkit-scrollbar { display: none; }
+  .storm-ctx__opt { flex: none; min-height: 40px; }
+  .storm-ctx__tag { width: auto; }
+  .storm-ctx__map { margin-left: auto; font-size: 0.82rem; min-height: 32px; display: inline-flex; align-items: center; }
+}
+
+/* phones: class / level counts as a compact 2 × 2 grid instead of tall stepped cards */
+@media (max-width: 720px) {
+  .kpi-tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+  .kpi-tiers .kpi { grid-column: auto; min-height: 0; padding: 14px 16px; }
+  .kpi-tiers .kpi__value { font-size: 2rem; padding-top: 6px; }
+  .kpi-tiers .kpi__label { font-size: 0.86rem; }
+  .kpi-tiers .dots { display: none; }
+}
+
+/* phones: ranking tables (.rank-cards) read as one card per region instead of a squeezed grid.
+   Rank, name and level on the first line, the score bar under it, then the facts two to a row. */
+@media (max-width: 720px) {
+  .table-wrap:has(> table.rank-cards) { overflow: visible; }
+  table.rank-cards, table.rank-cards tbody { display: block; width: 100%; min-width: 0; }
+  table.rank-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  table.rank-cards tr {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; margin: 0 0 8px;
+    border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
+  }
+  table.rank-cards td { display: block; padding: 0; border: 0; min-width: 0; text-align: left; }
+  table.rank-cards td.rc-rank { flex: none; }
+  table.rank-cards td.rc-name { flex: 1 1 0; min-width: 0; }
+  table.rank-cards td.rc-name strong { white-space: normal; }
+  table.rank-cards td.rc-name .small.muted, table.rank-cards td.rc-name br { display: none; }
+  table.rank-cards td.rc-level { flex: none; }
+  table.rank-cards td.rc-score { flex: 1 1 100%; order: 1; }
+  table.rank-cards td.rc-score .plan-rank__bar { width: calc(100% - 110px); }
+  table.rank-cards td.rc-fact { flex: 1 1 calc(33% - 12px); order: 2; font-size: 0.86rem; }
+  table.rank-cards td.rc-fact::before { content: attr(data-label); display: block; font-size: 0.7rem; font-weight: 650; color: var(--muted); }
+  table.rank-cards td.rc-wide { display: block; flex-basis: 100%; }
+}

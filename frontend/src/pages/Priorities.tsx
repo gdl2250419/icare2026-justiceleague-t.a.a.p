@@ -73,7 +73,7 @@ function Body({ m, s }: { m: ReturnType<typeof useModel>; s: StormRisk }) {
           <button className="btn" onClick={() => exportCsv(s, byId)}>Export CSV</button>
         </div>
         <div className="table-wrap">
-          <table>
+          <table className="rank-cards">
             <caption className="sr-only">Regions ranked by the simulated storm's risk</caption>
             <thead>
               <tr>
@@ -87,23 +87,23 @@ function Body({ m, s }: { m: ReturnType<typeof useModel>; s: StormRisk }) {
                 const v = byId.get(r.psgc);
                 return (
                   <tr key={r.psgc}>
-                    <td><span className="rank" style={{ background: r.color, color: '#1b1b1b' }}>{r.rank}</span></td>
-                    <td>
+                    <td className="rc-rank"><span className="rank" style={{ background: r.color, color: '#1b1b1b' }}>{r.rank}</span></td>
+                    <td className="rc-name">
                       <a href={href({ page: 'area', id: r.psgc })}><strong>{name(r.psgc)}</strong></a>
                       <br /><span className="small muted">{v?.priority.region_name}</span>
                     </td>
-                    <td>
+                    <td className="rc-score">
                       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                         <ScoreBar score={r.score} thresholds={[20, 40, 60]} color={r.color} label={`${name(r.psgc)} storm risk`} />
                         <strong style={{ minWidth: 40, textAlign: 'right' }}>{fmtScore(r.score)}</strong>
                       </div>
                     </td>
-                    <td><span className="risk-badge" style={{ background: r.color }}>{r.level}</span></td>
-                    <td className="num">{r.feltWindKph >= 39 ? `${r.feltWindKph} km/h` : <span className="muted">little</span>}</td>
-                    <td className="num">{r.galeHours ? `${Math.round(r.galeHours)} h` : <span className="muted">0</span>}</td>
-                    <td className="num">{r.pastHits.length} of {nAnalogs}</td>
-                    <td className="num">{r.parts.vulnerability}</td>
-                    <td className="num">{v?.priority.priority_rank ?? '–'}</td>
+                    <td className="rc-level"><span className="risk-badge" style={{ background: r.color }}>{r.level}</span></td>
+                    <td className="num rc-fact" data-label="Wind felt">{r.feltWindKph >= 39 ? `${r.feltWindKph} km/h` : <span className="muted">little</span>}</td>
+                    <td className="num rc-fact" data-label="Storm-force hours">{r.galeHours ? `${Math.round(r.galeHours)} h` : <span className="muted">0</span>}</td>
+                    <td className="num rc-fact" data-label="Past storms hit">{r.pastHits.length} of {nAnalogs}</td>
+                    <td className="num rc-fact" data-label="People at risk">{r.parts.vulnerability}</td>
+                    <td className="num rc-fact" data-label="Long-run rank">{v?.priority.priority_rank ?? '–'}</td>
                   </tr>
                 );
               })}

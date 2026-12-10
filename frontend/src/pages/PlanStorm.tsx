@@ -75,7 +75,7 @@ function Body({ g, view, name, ranked, agency }: { g: Guide; view: SimView; name
           <Legend />
         </div>
         <div className="table-wrap">
-          <table className="plan-rank">
+          <table className="plan-rank rank-cards">
             <thead><tr><th className="num">#</th><th>Region</th><th>Storm risk</th><th>Reached</th><th>Long-run rank</th><th>What drives it</th></tr></thead>
             <tbody>{shown.map((e) => <RankRow key={e.risk.psgc} e={e} />)}</tbody>
           </table>
@@ -120,18 +120,18 @@ function RankRow({ e }: { e: Entry }) {
   const why = [...parts].sort((a, b) => b[1] - a[1]).filter(([, v]) => v >= 40).slice(0, 3).map(([k]) => k);
   return (
     <tr id={`plan-${s.psgc}`}>
-      <td className="num"><span className="plan-rank__n" style={{ background: s.color, color: '#1b1b1b' }}>{s.rank}</span></td>
-      <td>
+      <td className="num rc-rank"><span className="plan-rank__n" style={{ background: s.color, color: '#1b1b1b' }}>{s.rank}</span></td>
+      <td className="rc-name">
         <a href={href({ page: 'area', id: s.psgc })}><strong>{e.name}</strong></a>
         <small className="plan-rank__sub">{row?.crossed ? 'Direct hit' : row?.within_100km ? 'Within 100 km' : row?.in_cone ? 'In the forecast cone' : `${s.minDistanceKm} km from the centre`} · {e.tier.label}</small>
       </td>
-      <td>
+      <td className="rc-score">
         <span className="plan-rank__bar" aria-hidden="true"><b style={{ width: `${s.score}%`, background: s.color }} /></span>
         <span className="plan-rank__score"><strong>{s.score.toFixed(0)}</strong> {s.level}</span>
       </td>
-      <td>{row?.hours_after_t0 != null ? `in ${fmtLead(row.hours_after_t0)}` : <span className="muted">not within 100 km</span>}</td>
-      <td>{base != null ? <>{ordinal(base)}{moved >= 3 && <span className="plan-rank__up" title={`Up ${moved} places for this storm`}>▲ {moved}</span>}</> : <span className="muted">–</span>}</td>
-      <td className="small">{why.length ? cap(why.join(', ')) : <span className="muted">wind up to {s.feltWindKph} km/h</span>}</td>
+      <td className="rc-fact" data-label="Reached">{row?.hours_after_t0 != null ? `in ${fmtLead(row.hours_after_t0)}` : <span className="muted">not within 100 km</span>}</td>
+      <td className="rc-fact" data-label="Long-run rank">{base != null ? <>{ordinal(base)}{moved >= 3 && <span className="plan-rank__up" title={`Up ${moved} places for this storm`}>▲ {moved}</span>}</> : <span className="muted">–</span>}</td>
+      <td className="small rc-fact rc-wide" data-label="What drives it">{why.length ? cap(why.join(', ')) : <span className="muted">wind up to {s.feltWindKph} km/h</span>}</td>
     </tr>
   );
 }

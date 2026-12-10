@@ -143,3 +143,8 @@
 .rp-storm__parts li { display: grid; grid-template-columns: 170px minmax(80px, 1fr) 36px minmax(0, 1.4fr); gap: 10px; align-items: center; font-size: 0.9rem; }
 .rp-section-h { margin: var(--s6, 32px) 0 0; font-size: 1.05rem; color: var(--ink-2, #3d4454); }
 @media (max-width: 700px) { .rp-storm__parts li { grid-template-columns: 1fr 40px; } .rp-storm__parts .plan-rank__bar, .rp-storm__parts small { grid-column: 1 / -1; } }
+@media (max-width: 700px) {
+  .rp-storm__parts li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; }
+  .rp-storm__parts li > strong { grid-row: 1; grid-column: 2; }
+  .rp-storm__parts .plan-rank__bar { width: 100%; margin: 0; }
+}

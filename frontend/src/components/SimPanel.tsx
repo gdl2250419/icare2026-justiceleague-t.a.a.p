@@ -29,6 +29,8 @@ import { fmtCount, fmtLead, stormPlan, type Guide, type RegionPlan } from '../ap
 import { href } from '../state/router';
 import { CUSTOM_ID } from '../sim/customStorm';
 import { AgencyTags } from './decision';
+import { SheetHandle } from './Sheet';
+import { useSheet } from './useSheet';
 
 type Tab = 'regions' | 'act' | 'forecast' | 'exposure' | 'risk' | 'past';
 const RAIN_LABEL: Record<string, string> = { light: 'Light', moderate: 'Moderate', heavy: 'Heavy', extreme: 'Extreme' };
@@ -59,6 +61,7 @@ export function SimPanel({ index, view: scen, regionNames, geo, nowHour, nowWind
 }) {
   // the Region risk tab opens first: it holds the play prompt, then the scores
   const [want, setTab] = useState<Tab>('regions');
+  const sheet = useSheet('peek'); // phones only: a bottom sheet that starts small so the map stays visible
   const s = scen.summary;
   const lf = s.landfall;
   const risk = scen.risk;
@@ -70,7 +73,8 @@ export function SimPanel({ index, view: scen, regionNames, geo, nowHour, nowWind
   if (scen.analogs.length || scen.custom) tabs.push(['past', 'Past storms']);
   const tab = tabs.some(([id]) => id === want) ? want : tabs[0][0];
   return (
-    <aside className="region-card sim-panel" role="dialog" aria-modal="false" aria-labelledby="sim-title" aria-busy={loading}>
+    <aside className={`region-card sim-panel ${sheet.className}`} role="dialog" aria-modal="false" aria-labelledby="sim-title" aria-busy={loading}>
+      <SheetHandle state={sheet.state} setState={sheet.setState} label="the storm panel" hint="Pull up for region risk, actions, forecast and more" />
       <header className="region-card__head">
         <div>
           <p className="region-card__eyebrow">{scen.custom ? 'Custom storm' : `Upcoming storm · towards ${scen.focus}`} · <SimTag /></p>
@@ -84,7 +88,7 @@ export function SimPanel({ index, view: scen, regionNames, geo, nowHour, nowWind
 
       <div className="sim-tabs" role="tablist" aria-label="Simulated storm">
         {tabs.map(([id, label]) => (
-          <button key={id} type="button" role="tab" id={`sim-tab-${id}`} aria-selected={tab === id} aria-controls={`sim-pane-${id}`} onClick={() => setTab(id)}>{label}</button>
+          <button key={id} type="button" role="tab" id={`sim-tab-${id}`} aria-selected={tab === id} aria-controls={`sim-pane-${id}`} onClick={() => { setTab(id); if (sheet.state === 'peek') sheet.setState('half'); }}>{label}</button>
         ))}
       </div>
 

@@ -994,3 +994,88 @@
 /* six tabs (Region risk, Act, Forecast, Exposure, Risk, Past storms): two rows of three, never clipped */
 .sim-tabs { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-columns: auto; border-radius: 18px; }
 .sim-tabs button { border-radius: 14px; min-height: 36px; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- phones: the map's panels as bottom sheets (Sheet.tsx) ----------
+   Larger screens are untouched: the handle is hidden and the state classes have no styles there. */
+.sheet__handle { display: none; }
+@media (max-width: 720px) {
+  .sheet { top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); padding-top: 0; transition: max-height 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .sheet__handle {
+    display: flex; justify-content: center; align-items: center; position: sticky; top: 0; z-index: 2;
+    width: calc(100% + 32px); height: 28px; margin: 0 -16px 4px; padding: 0; border: 0; border-radius: 20px 20px 0 0;
+    background: transparent; cursor: grab; touch-action: none;
+  }
+  .sheet__grip { width: 40px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.45); }
+  .sheet__handle:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+  /* peek: name, classification and the headline numbers; the rest fades out under the fold */
+  .sheet--peek { max-height: 196px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+  .sheet--half { max-height: 52%; overflow-y: auto; }
+  .sheet--full { max-height: calc(100% - 84px - env(safe-area-inset-bottom)); overflow-y: auto; }
+  .sheet .region-card__head { margin-bottom: 10px; }
+  /* the storm panel sits above the minimised playback bar, not over the top of the map */
+  .landing.has-sim .sim-panel.sheet { top: auto; bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .landing.has-sim .sim-panel.sheet--full { max-height: calc(100% - 84px - 78px - env(safe-area-inset-bottom)); }
+  .sim-panel.sheet--peek { max-height: 168px; }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
+
+/* ---------- phones: storm search as a full-width bottom sheet ---------- */
+@media (max-width: 720px) {
+  .storm-palette { place-items: end stretch; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
+  .storm-palette .storm-search__pop { width: 100%; max-height: calc(100% - 48px); border-radius: 22px; animation-name: region-up; }
+  /* the search field stays put at the top; filter chips on one swipeable row */
+  .storm-search__tags { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px 8px; scroll-padding-inline: 12px; }
+  .storm-search__tags::-webkit-scrollbar { display: none; }
+  .storm-search__tags button { flex: none; min-height: 40px; }
+  .storm-search__sort button { min-height: 40px; }
+  /* one line of detail per result, bigger rows for thumbs */
+  .storm-search__list li[role='option'] { min-height: 56px; }
+  .storm-search__source { font-size: 0.66rem; }
+}
+
+/* ---------- map layers: Storm / Weather / Impact groups (phones only) ----------
+   Larger screens: the groups dissolve (display: contents), so the toggles sit in one row as before. */
+.storm-layers__grp { display: contents; }
+.storm-layers__h { display: none; }
+@media (max-width: 720px) {
+  .storm-layers { display: grid; gap: 10px; }
+  .storm-layers__grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .storm-layers__h { display: block; width: 100%; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #9fb0e6; }
+  .storm-layers button { min-height: 40px; font-size: 0.76rem; padding: 0 12px 0 8px; }
+  /* the open layer list scrolls inside the bar, so the storm stays in view above it */
+  .storm-fold__body { max-height: 38vh; overflow-y: auto; overscroll-behavior: contain; }
+}
+
+/* ---------- phones: the storm panel's peek says what's inside and how to open it ----------
+   Order in the sheet: handle (with "Pull up for…"), storm name, the tabs, then the rest. The tabs sit
+   in the peek as one swipeable row, so Region risk, Act, Forecast… are visible before opening;
+   tapping one opens the sheet to half height on that tab (SimPanel). */
+@media (max-width: 720px) {
+  .sim-panel.sheet { display: flex; flex-direction: column; }
+  .sim-panel.sheet > * { flex: none; order: 3; }
+  .sim-panel.sheet > .sheet__handle { order: 0; }
+  .sim-panel.sheet > .region-card__head { order: 1; margin-bottom: 8px; }
+  .sim-panel.sheet > .sim-tabs { order: 2; }
+  .sim-panel.sheet .region-card__eyebrow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.1em; }
+  .sim-panel.sheet .region-card__head h2 { font-size: 1.2rem; }
+  .sim-panel.sheet .region-card__head > div { min-width: 0; }
+  .sim-panel.sheet .sim-tabs {
+    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 0 0 2px; border: 0; background: none; border-radius: 0;
+    margin: 0 -16px 12px; padding-inline: 16px; scroll-padding-inline: 16px;
+  }
+  .sim-panel.sheet .sim-tabs::-webkit-scrollbar { display: none; }
+  .sim-panel.sheet .sim-tabs button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.08); overflow: visible; }
+  .sim-panel.sheet .sim-tabs button[aria-selected='true'] { background: #fff; border-color: #fff; }
+  .sim-panel.sheet--peek { max-height: 162px; -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent); }
+  .sim-panel.sheet--peek .sim-tabs button[aria-selected='true'] { background: rgba(255, 255, 255, 0.08); color: #d5ddfa; border-color: rgba(255, 255, 255, 0.2); } /* closed: no tab looks open */
+
+  .sheet__handle { flex-direction: column; gap: 4px; height: auto; min-height: 28px; padding: 8px 0 2px; }
+  .sheet__hint { display: inline-flex; align-items: center; gap: 6px; font: 650 0.74rem var(--font); color: #ffd166; }
+  .sheet--peek .sheet__grip { background: #ffd166; animation: sheet-nudge 1.6s ease-in-out 0.6s 2; }
+  @keyframes sheet-nudge { 0%, 100% { transform: none; } 50% { transform: translateY(-4px); } }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) { .sheet--peek .sheet__grip { animation: none; } }
+
+/* phones: region dots scale with zoom (--zs, set by CesiumMap.placeLabels; always 1 on larger screens) */
+.globe-label.is-dot i { width: calc(12px * var(--zs, 1)); height: calc(12px * var(--zs, 1)); min-width: 6px; min-height: 6px; box-shadow: 0 0 0 calc(2px * var(--zs, 1) + 0.5px) rgba(255, 255, 255, 0.95), 0 2px 6px rgba(4, 10, 40, 0.5); }
+.landing .globe-label.is-dot.is-storm { box-shadow: none; }

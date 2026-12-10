@@ -46,6 +46,8 @@ type PlotMode = false | 'click' | 'draw';
 import { RAIN_COLORS, WIND_BANDS } from '../sim/fields';
 import type { CesiumMap } from '../sim/CesiumMap';
 import { BRAND } from '../brand';
+import { SheetHandle } from '../components/Sheet';
+import { useSheet } from '../components/useSheet';
 import './landing.css';
 
 /** At 1×, storms play at about this many hours per second; long tracks are sped up to fit MAX_PLAY_SECONDS. */
@@ -503,8 +505,10 @@ function RegionCard({ r, total, storm, t, onClose, guide }: { r: RegionView; tot
   useEffect(() => { closeRef.current?.focus({ preventScroll: true }); }, []);
   const fund = r.funding.at(-1);
   const near = storm?.regions.find((x) => x.region_psgc === r.psgc) ?? null;
+  const sheet = useSheet('peek');
   return (
-    <aside className="region-card" role="dialog" aria-modal="false" aria-labelledby="region-card-title">
+    <aside className={`region-card ${sheet.className}`} role="dialog" aria-modal="false" aria-labelledby="region-card-title">
+      <SheetHandle state={sheet.state} setState={sheet.setState} label="the region card" hint="Pull up for what to do here and more" />
       <header className="region-card__head">
         <div>
           <p className="region-card__eyebrow">{p.region_short}</p>
@@ -789,6 +793,12 @@ function mapInsets() {
   return { left, bottom };
 }
 
+const LAYER_GROUPS: [string, (keyof StormLayers)[]][] = [
+  ['Storm', ['trajectory', 'projected', 'intensity', 'rings']],
+  ['Weather', ['windSpeed', 'windDir', 'rain']],
+  ['Impact', ['regions']],
+];
+
 /**
  * Map layer switches, which double as the legend (each shows its own swatch). aria-pressed toggles,
  * 44 px tall on touch. Rainfall is only available for simulated storms: past storm files have no rain.
@@ -810,10 +820,16 @@ function LayerToggles({ layers, onLayer, color, hasRain, isSim, reached, storm, 
   return (
     <>
       <div className="storm-layers" role="group" aria-label="Map layers">
-        {items.map(([k, sw, label, off]) => (
-          <button key={k} type="button" aria-pressed={layers[k] && !off} disabled={!!off} title={off} onClick={() => onLayer(k)}>
-            <span aria-hidden="true">{sw}</span>{label}
-          </button>
+        {/* grouped for phones (Storm / Weather / Impact); on larger screens the groups are display: contents, one row as before */}
+        {LAYER_GROUPS.map(([name, keys]) => (
+          <div key={name} className="storm-layers__grp" role="group" aria-label={name}>
+            <span className="storm-layers__h" aria-hidden="true">{name}</span>
+            {items.filter(([k]) => keys.includes(k)).map(([k, sw, label, off]) => (
+              <button key={k} type="button" aria-pressed={layers[k] && !off} disabled={!!off} title={off} onClick={() => onLayer(k)}>
+                <span aria-hidden="true">{sw}</span>{label}
+              </button>
+            ))}
+          </div>
         ))}
         {compare && <span className="storm-layers__note"><i className="lg lg--ahead" style={{ borderTopColor: COMPARE_COLOR }} aria-hidden="true" />{compare} (past)</span>}
       </div>
