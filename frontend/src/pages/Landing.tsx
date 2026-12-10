@@ -84,6 +84,7 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
   const index = useResource('/api/storms');
   const state = combine({ ...m, stale: m.stale }, geo);
   const [phase, setPhase] = useState<Phase>(stormRoute != null ? 'explore' : 'intro');
+  const [openDecision, setOpenDecision] = useState<string | null>(null); // phones: which decision header is open
   const [about, setAbout] = useState(false);
   const [contours, setContours] = useState(true);
   const credit = useRef<HTMLDivElement>(null);
@@ -372,13 +373,27 @@ export default function Landing({ storm: stormRoute }: { storm?: string }) {
           {guide.data && (
             <nav className="landing__decide" aria-label="What do you need to decide?">
               <div className="landing__decide-row">
-                {guide.data.decisions.map((d) => (
-                  <a key={d.id} className="landing__decision" href={d.id === 'respond' ? href({ page: 'home', storm: '' }) : href({ page: d.id === 'prepare' ? 'plan' : 'funding' })}>
-                    <span className="landing__decision-tag">{d.id === 'prepare' ? 'Storm forecast' : d.id === 'respond' ? 'Storm approaching' : 'Budget season'}</span>
-                    <strong>{d.question}</strong>
-                    <span className="sr-only">{d.use}</span>
-                  </a>
-                ))}
+                {guide.data.decisions.map((d) => {
+                  const tag = d.id === 'prepare' ? 'Storm forecast' : d.id === 'respond' ? 'Storm approaching' : 'Budget season';
+                  const open = openDecision === d.id;
+                  return (
+                    // phones: an accordion, only the headers show and a tap opens one (the toggle is
+                    // hidden on larger screens, where the wrapper is display: contents and the link is the card)
+                    <div key={d.id} className={`landing__decision-wrap${open ? ' is-open' : ''}`}>
+                      <button type="button" className="landing__decision-toggle" aria-expanded={open} aria-controls={`decision-${d.id}`}
+                        onClick={() => setOpenDecision(open ? null : d.id)}>
+                        <span>{tag}</span>
+                        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+                      </button>
+                      <a id={`decision-${d.id}`} className="landing__decision" href={d.id === 'respond' ? href({ page: 'home', storm: '' }) : href({ page: d.id === 'prepare' ? 'plan' : 'funding' })}>
+                        <span className="landing__decision-tag">{tag}</span>
+                        <strong>{d.question}</strong>
+                        <span className="sr-only">{d.use}</span>
+                        <span className="landing__decision-go" aria-hidden="true">Open →</span>
+                      </a>
+                    </div>
+                  );
+                })}
               </div>
             </nav>
           )}

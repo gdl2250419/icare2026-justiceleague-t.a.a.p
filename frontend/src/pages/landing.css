@@ -953,19 +953,47 @@
   display: grid; gap: 8px; align-content: start; text-align: left; padding: 14px 22px; border-radius: 16px; color: #fff; text-decoration: none;
   position: relative; transition: background-color 0.15s;
 }
-.landing__decision + .landing__decision::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 1px; background: rgba(255, 255, 255, 0.22); }
+.landing__decision-wrap + .landing__decision-wrap .landing__decision::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 1px; background: rgba(255, 255, 255, 0.22); }
 .landing__decision:hover, .landing__decision:focus-visible { background: rgba(255, 255, 255, 0.1); }
-.landing__decision:hover::before, .landing__decision:hover + .landing__decision::before { opacity: 0; }
+.landing__decision:hover::before, .landing__decision-wrap:has(.landing__decision:hover) + .landing__decision-wrap .landing__decision::before { opacity: 0; }
 .landing__decision strong { font-size: 1.05rem; line-height: 1.3; font-weight: 650; }
 .landing__decision strong::after { content: ' →'; opacity: 0; transition: opacity 0.15s; }
 .landing__decision:hover strong::after, .landing__decision:focus-visible strong::after { opacity: 1; }
 .landing__decision-tag { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #7fd3c8; }
+/* larger screens: the wrapper dissolves and the phone toggle is hidden, so the row is as before */
+.landing__decision-wrap { display: contents; }
+.landing__decision-toggle, .landing__decision-go { display: none; }
+
+/* phones: an accordion. Only the three headers show (one line each); a tap opens one to its
+   question and an "Open" link; opening another closes the first. */
 @media (max-width: 760px) {
-  .landing__decide { margin-bottom: 24px; }
+  .landing__decide { margin-bottom: 24px; width: min(420px, 100%); }
   .landing__decide-row { grid-template-columns: 1fr; }
-  .landing__decision { padding: 10px 14px; text-align: center; }
-  .landing__decision + .landing__decision::before { left: 30%; right: 30%; top: 0; bottom: auto; width: auto; height: 1px; }
+  .landing__decision-wrap { display: block; border-top: 1px solid rgba(255, 255, 255, 0.18); }
+  .landing__decision-wrap:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.18); }
+  .landing__decision-toggle {
+    display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 6px;
+    border: 0; background: none; color: #7fd3c8; cursor: pointer;
+    font: 800 0.76rem var(--font); letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .landing__decision-toggle svg { flex: none; color: #fff; transition: transform 0.2s; }
+  .landing__decision-wrap.is-open .landing__decision-toggle svg { transform: rotate(180deg); }
+  .landing__decision { display: none; padding: 0 6px 14px; text-align: left; border-radius: 0; }
+  .landing__decision:hover, .landing__decision:focus-visible { background: none; }
+  .landing__decision-wrap.is-open .landing__decision { display: grid; gap: 10px; }
+  .landing__decision-wrap .landing__decision::before { display: none; }
+  .landing__decision-tag { display: none; }
+  .landing__decision strong { font-size: 1rem; }
+  .landing__decision strong::after { display: none; }
+  .landing__decision-go {
+    display: inline-flex; justify-self: start; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px;
+    background: #fff; color: #1f3594; font: 700 0.86rem var(--font);
+  }
 }
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .landing__decision-wrap.is-open .landing__decision { animation: decide-open 0.18s ease-out; }
+}
+@keyframes decide-open { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @media (max-height: 820px) and (min-width: 761px) {
   .landing__intro .landing__logo { display: none; }
 }
@@ -1079,3 +1107,11 @@
 /* phones: region dots scale with zoom (--zs, set by CesiumMap.placeLabels; always 1 on larger screens) */
 .globe-label.is-dot i { width: calc(12px * var(--zs, 1)); height: calc(12px * var(--zs, 1)); min-width: 6px; min-height: 6px; box-shadow: 0 0 0 calc(2px * var(--zs, 1) + 0.5px) rgba(255, 255, 255, 0.95), 0 2px 6px rgba(4, 10, 40, 0.5); }
 .landing .globe-label.is-dot.is-storm { box-shadow: none; }
+/* phones: an open decision must not squash the play button when the intro runs out of height */
+@media (max-width: 760px) { .landing__play, .landing__logo { flex-shrink: 0; } }
+/* phones: dropdown headers centred, the arrow right after the label; the opened question and Open button follow */
+@media (max-width: 760px) {
+  .landing__decision-toggle { justify-content: center; gap: 8px; }
+  .landing__decision { text-align: center; justify-items: center; }
+  .landing__decision-go { justify-self: center; }
+}
