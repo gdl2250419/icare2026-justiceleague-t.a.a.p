@@ -2,13 +2,20 @@
 
 *Tap to Check. Tap to Protect.*
 
-**An early-warning tool for planning. It shows which Philippine regions are most at risk from typhoons, and why, before the next one arrives.**
+**A pre-emptive decision-support tool. For a chosen or drawn storm, it ranks the Philippine regions in reach by that storm's risk to them, and turns the ranking into an action plan for 72, 48, 24 and 12 hours before impact.**
+
+**Policy note:** *TAAAP SMART: Forecast-Triggered, Risk-Informed Targeting of Typhoon Preparedness Funds* ([PDF](docs/TAAAP_SMART_Policy_Note.pdf)). The figures below match it. The source material behind it is in [PAPER_BRIEF.md](PAPER_BRIEF.md).
 
 ## 1. Project Title and Overview
 
-Typhoon response often starts after the damage is done, and national disaster funds go mostly to recovery. Outside Quick Response Fund top-ups, we could identify only 2.6% of releases from 2020 to 2025 as preparedness. The information that could guide earlier action, such as storm history, poverty, housing quality and past damage, is public, but it sits in separate files from separate agencies.
+Philippine disaster funds are under-used and mostly spent after storms hit, and no tool tells planners where, and on what, to spend before a typhoon arrives. Local governments reported spending **49%** of their ₱166.6 billion disaster budgets in 2023–2025. Outside Quick Response Fund top-ups, only **2.6%** of identifiable national releases from 2020 to 2025 went to preparedness. The information that could guide earlier action, such as storm history, poverty, housing quality and past damage, is public, but it sits in separate files from separate agencies.
 
-**TAAAP** brings that information together and gives each region a **risk score from 0 to 100**. The score works as an early warning for planning: it points to the regions that need attention first. The parts behind the score help explain what each region may need.
+**TAAAP** brings that information together in two layers:
+
+1. **Storm risk, for the storm in front of you.** For a chosen or user-drawn storm, TAAAP shows the regions in reach, when the storm arrives, the simulated wind and rain, and the most similar of 501 past storms. It then ranks the regions by that storm's risk and triages each one as *Act now*, *Prepare* or *Monitor*.
+2. **Long-run risk, as background.** Each region also has a **risk score from 0 to 100** for 2006–2025. The factors behind it show what each region may need, and they set the actions in the action plan.
+
+**What it can and cannot do yet.** So far, TAAAP has been demonstrated only on **fictional storms** (Typhoon Amihan and Typhoon Bagwis) and on storms users draw. It has **no live PAGASA or JTWC forecast feed**. Its storm scores have **not been back-tested** against recorded damage. It **does not yet estimate service needs** such as evacuees, food, water or hospital capacity. It can say where and when to act, but not how much each service needs.
 
 | If a region scores high in | It means | Needs to look at first |
 |---|---|---|
@@ -44,20 +51,22 @@ A 4-minute walkthrough of every page is in [`demo/TAAAP-demo.mp4`](demo/TAAAP-de
 |---|---|
 | **Action plan** (`#/plan`) | For the storm in the *Planning for* bar: 1. who is at most risk (regions ranked by storm risk, with when the storm reaches them and how far it moves each region from its long-run rank); 2. what to do, by when (each action listed once, with its regions and deadlines); 3. what each region at risk needs (its driver-based actions). Filter by agency, download the tasks as CSV, or print. |
 | **3D priority map** (`#/`) | The 18 regions in their priority-class colours on a 3D map of the Philippines. A small key in the corner shows how many regions are in each class. Hover a region for its score, or click it for a card with its rank, class, what to do there (tier, confidence and first two actions), the four factors and its local disaster funds, plus how close the storm came if one is playing. You can zoom in and out, reset the view and turn the terrain contours on or off. |
-| **Cyclone replay** (`#/storm/<id>`) | Search for any of the 945 storms and replay its track, with the 34-, 50- and 64-knot wind rings. The regions within 100 km light up as the storm moves. The controls shrink to a small bar at the bottom so the map stays clear. Pick play or pause, a speed of 1×, 2× or 4×, or drag the timeline. |
+| **Cyclone replay and simulation** (`#/storm/<id>`) | Play a simulated storm (Typhoon Amihan or Typhoon Bagwis, both marked HYPOTHETICAL), draw your own *Custom storm*, or search for any of the 945 past storms. A simulated or custom storm shows its forecast track and cone, simulated rain, storm risk, an *Act* tab with the 72/48/24/12 h windows, and a *Past storms* tab with the most similar past storms. Every storm shows its track with the 34-, 50- and 64-knot wind rings. The regions within 100 km light up as the storm moves. The controls shrink to a small bar at the bottom so the map stays clear. Pick play or pause, a speed of 1×, 2× or 4×, or drag the timeline. |
 | **Priorities** (`#/priorities`) | Regions ranked by the selected storm's risk, with the wind felt, hours at storm force, similar past storms that hit each region and the people at risk. The model's long-run (2006–2025) priority ranking, with its factor scores and checks, is folded underneath as background. Both export as CSV. |
 | **Region profiles** (`#/area/<code>`) | First, what the selected storm means for the region: its risk level, rank and the four parts behind it, then what to prepare. Below, as background: a gauge of the region's risk score with the class bands, and its place among all regions. A stacked bar shows how much each factor adds to the score, and the eight indicators are compared with the median region. There is also a chart of local disaster funds per family by year, and the storms that crossed the region, by year and strength, with the six strongest listed. |
 | **Disaster funds** (`#/funding`) | Local disaster funds per family next to priority, for each fiscal year from 2018 to 2025, with the backend's flags. |
 | **Executive summary** (`#/summary`) | A one-page brief for the selected storm to print or save as a PDF: the regions at high risk, decisions requested, the ranking by storm risk with funds per family, and a map coloured by storm risk. |
 | **Method & limits** (`#/method`) | The method shown as diagrams: the four steps, the factor and indicator weights, the class bands, and how much each region's rank changes across the 42 tested versions of the model. There is also a chart of how strongly the indicators are related, the result of the recalculation check, and what was left out and why. |
 
-Every number on screen comes from the backend. If the backend doesn't respond, the page says so and leaves the space empty, rather than showing made-up figures. The interface uses frosted-glass cards and applies common UI/UX principles (such as Hick's, Fitts's and Jakob's laws), noted in the code comments.
+Every number on screen comes from the backend, or is calculated in the browser from backend files. If the backend doesn't respond, the page says so and leaves the space empty, rather than showing made-up figures. The interface uses frosted-glass cards and applies common UI/UX principles (such as Hick's, Fitts's and Jakob's laws), noted in the code comments.
+
+**On phones** (720 px wide and below), the storm panel and region card become bottom sheets you pull up. Picking a storm zooms out to fit its whole track. The page tabs fold into a menu, tables become cards, and nothing scrolls sideways at 360 px. On the landing page, the three decision cards fold into a dropdown.
 
 The app does not yet show spending rates, trust fund balances, national releases, city and municipal scores, or live forecasts. The spending and national release figures in this README come from our separate analysis (`python -m risk.policy_figures`).
 
-> **What the score is not.** It is not a weather forecast or a probability. It compares regions using past and current data, to support planning between storms. During a storm, follow PAGASA and your local disaster office.
+> **What the scores are not.** They are not weather forecasts or probabilities. The long-run score compares regions using past and current data. The storm scores show what the app would do with a forecast, on simulated storms. During a real storm, follow PAGASA and your local disaster office.
 
-**Where we want to take it.** We hope to make the app predictive, so it can show risk scores for an upcoming tropical cyclone before it arrives. We can't do that yet because we don't have a live PAGASA forecast feed. See [Our goal: risk scores for upcoming cyclones](#our-goal-risk-scores-for-upcoming-cyclones).
+**Where we want to take it.** The next steps are a live forecast input, service-need estimates, municipal-level data and back-testing. See [Next steps: from simulation to real forecasts](#next-steps-from-simulation-to-real-forecasts).
 
 ## 2. Team Members
 
@@ -68,10 +77,18 @@ The app does not yet show spending rates, trust fund balances, national releases
 
 ## 3. Policy Overview
 
-**Context.** Typhoons don't affect every region equally. Some face more and stronger storms, while others have more poor families or weaker housing. The data that shows this is scattered across agencies, and local disaster budgets are tied to each local government's revenue, not its risk. We ask two questions:
+**Context.** The problem is how disaster funds are used, not only how much exists.
 
-1. Which regions face the greatest typhoon risk, and why?
-2. Is disaster money used for preparedness and early action, or mostly for response and recovery?
+- **Funds go unspent, and the spending that happens is reactive.** The Commission on Audit has long reported that disaster funds are under-used, which it links to reactive spending and to officials' fear of disallowance (Oxfam Pilipinas, 2023).
+- **Local governments wait for a disaster.** In Virac (Catanduanes) and Dolores (Eastern Samar), they tended to spend the 30% Quick Response Fund once disaster struck, rather than the 70% preparedness part, which needs no state-of-calamity declaration. Their DRRM programmes also diverged from the needs communities expressed.
+- **Use of local disaster funds has stayed low.** BLGF data show LDRRMF use of 41% in 2018 to 66% in 2020 (BLGF, n.d.).
+- **Plans don't turn into spending.** A study of 12 barangays found incomplete records, unclear reporting guidance, and plans that did not turn into spending, though its results describe those sites only (Oxfam Pilipinas & UP Resilience Institute, n.d.).
+
+Typhoons also don't affect every region equally, and local disaster budgets are tied to each local government's revenue, not its risk. The legal tools to act earlier exist (see below). What is missing is a way to turn a forecast into a decision about **which regions, which services, and by when**. We ask three questions:
+
+1. Which regions face the greatest risk from a specific approaching storm?
+2. Are disaster funds reaching preparedness?
+3. Can a decision-support tool direct funds to the right regions and services before landfall?
 
 **Legal basis**
 
@@ -209,13 +226,53 @@ $$
 - A region needs all four factors to get a score. **NIR has no score or class** because its housing and damage data cover only Siquijor. Its score could be anywhere from about 27 to 66.
 - Storm surge doesn't apply to the landlocked Cordillera region (CAR), so its hazard score uses the other three indicators.
 
+### Storm risk: scoring a specific storm
+
+The long-run score above describes 2006–2025. For a specific storm, TAAAP adds **two storm scores**. Neither one changes the long-run score.
+
+**1. Storm-level risk (0–100)**, the sum of five parts ([`risk/simulation.py`](risk/simulation.py), `WEIGHTS`):
+
+| Part | Points | Measure |
+|---|---:|---|
+| Forecast intensity near land | 30 | Peak centre wind within 100 km of land (62 km/h scores 0, 280 km/h scores 100) |
+| Similar past storms | 25 | What the 10 most similar past storms did over land, weighted by similarity² |
+| Exposure and vulnerability | 25 | Factors B and C of the regions in reach, weighted by how close the centre passes |
+| Regions in reach | 10 | Regions within 100 km of the track, weighted by closeness (6 or more scores 100) |
+| Hours of exposure | 10 | Hours with land within 100 km of the centre (36 h or more scores 100) |
+
+Levels: Very high 75+, High 50–75, Moderate 25–50, Low below 25.
+
+**2. Per-region storm risk (0–100)**, computed in the browser when a storm plays ([`frontend/src/sim/regionRisk.ts`](frontend/src/sim/regionRisk.ts)):
+
+$$
+\text{hazard} = 0.5 \times \text{felt wind} + 0.2 \times \text{hours at storm force} + 0.3 \times \text{similar past storms}
+$$
+
+$$
+\text{score} = \text{hazard} \times \left(0.6 + 0.4 \times \frac{25B + 20C}{45 \times 100}\right)
+$$
+
+The vulnerability adjustment runs from 0.6 to 1.0, so a region the storm does not reach scores 0, however vulnerable it is. Levels: Very high 60+, High 40–60, Moderate 20–40, Low below 20. Regions are triaged as **Act now** (Very high or High), **Prepare** (Moderate) or **Monitor** (Low) (`STORM_TIERS` in [`risk/decision.py`](risk/decision.py)).
+
+**Similar past storms.** Each storm is compared with the 501 past storms (1980–2025) that came within 100 km of a region. Storms are matched on path (50%), forward speed (20%) and intensity (30%).
+
+**The forecast is generated by stated rules, not a weather model:**
+
+- a smooth track through set waypoints, at a constant forward speed;
+- a set intensity history, with wind decay over land (Kaplan & DeMaria, 1995);
+- pressure from wind (Atkinson & Holliday, 1977);
+- a forecast cone that grows from 30 km to 400 km over 5 days;
+- a simple rainfall profile from the wind (R-CLIPER; Tuleya et al., 2007). The rainfall is simulated, not observed.
+
+**What has and has not been tested.** The storm scores have only internal-logic tests, for example that a stronger storm never scores lower and that a faster storm reaches land sooner ([`tests/test_simulation.py`](tests/test_simulation.py)). They have **not been back-tested** against recorded damage. Their weights are judgement calls without a sensitivity analysis, and the simulated storms are fictional.
+
 ### How we checked it
 
 - **Recalculation:** a separate script recalculates every score from the published indicator values, and the results match.
 - **Sensitivity:** we tested 42 other versions of the model, changing weights, scaling and definitions, and removing indicators and whole factors. Bicol and Eastern Visayas were the top two in all 42. Classes are less stable: 14 of the 17 scored regions changed class in at least one version.
 - **Source checks:** we compared the Red Cross 510 data with other sources where we could, and rejected the columns that failed. We had no second source for its rainfall data.
 
-These checks test the calculation and how stable the ranking is. They do not show that the score predicts future damage.
+These checks test the long-run score's calculation and how stable its ranking is. They do not show that the score predicts future damage. The storm scores have not had these checks (see above).
 
 ### How we analyzed disaster funds
 
@@ -228,9 +285,54 @@ Full details of the model are in [docs/TYPHOON_RISK_MODEL.md](docs/TYPHOON_RISK_
 
 ## 6. Insights and Analyses
 
-This section has our main findings and policy recommendations. The full analysis is in our [policy brief](POLICY_BRIEF.md).
+This section has our main findings and policy recommendations, as in our policy note, [*TAAAP SMART*](docs/TAAAP_SMART_Policy_Note.pdf). Findings 1 and 2 are historical evidence. Findings 3 to 5 come from running TAAAP on two fictional storms. They show what the tool produces, not predictions of a real storm. The earlier [policy brief](POLICY_BRIEF.md) covers the long-run risk score and funds in more detail.
 
-### Results
+### What we found
+
+#### A. Historical evidence: funds are under-used and reactive
+
+1. **Local governments spent under half of their disaster budgets.** Of ₱166.6 billion budgeted in 2023–2025, ₱81.6 billion was reported spent (Table 1). Of 1,723 local governments, 396 (23%) spent less than half of their 70% part. Unspent funds can be carried over through trust funds and are not necessarily misused, but they raise questions about readiness to carry out preparedness.
+2. **National releases are mostly for recovery.** DBM recorded ₱105.1 billion in releases for 2020–2025. Excluding ₱61.3 billion in Quick Response Fund top-ups, only 2.6% of the remaining ₱43.8 billion was classified as preparedness.
+
+**Table 1. Disaster fund use and classification**
+
+| Item | Amount | Share |
+|---|---:|---:|
+| LDRRMF 70% part, 2023–2025: spent of budget | ₱64.9B of ₱117.4B | 55% |
+| LDRRMF 30% Quick Response Fund: spent of budget | ₱16.7B of ₱49.2B | 34% |
+| All LDRRMF: spent of budget | ₱81.6B of ₱166.6B | 49% |
+| National releases 2020–2025 (excluding QRF top-ups): recovery | ₱30.8B | 70% |
+| Response | ₱7.0B | 16% |
+| Response and recovery | ₱1.9B | 4% |
+| **Preparedness** | **₱1.2B** | **2.6%** |
+| Not stated | ₱3.0B | 7% |
+
+*Sources: BLGF LDRRMF data and DBM NDRRMF status reports, with the release purposes tagged by us. 2025 local figures are preliminary. The 2020, 2022 and 2025 DBM reports end in November. Shares may not add up to 100% because of rounding.*
+
+#### B. Pre-emptive demonstration: ranking regions for a specific storm
+
+We ran TAAAP on two fictional storms, Amihan and Bagwis, each at three forward speeds and three intensities. That gives 18 scenarios, each compared with 501 past storms ([`data/ui/simulation/index.json`](data/ui/simulation/index.json)).
+
+3. **Storm-level risk responds sensibly to intensity and speed.** Scenario scores range from 36.7 to 75.7. A super typhoon Amihan scores 71.1 when fast and 75.7 when slow, because a slower storm keeps land within reach longer.
+4. **A storm-specific ranking shows where to act first.** In the Amihan scenario at moderate speed and super typhoon strength, the storm risk is 75.3 (Very high). Landfall is in Eastern Visayas about 40 hours after the advisory, at 231 km/h, and land is within 100 km for 41.2 hours (Table 2). The most similar past storms are Betty 1987 (similarity 93.6), Durian–Reming 2006 (81.5) and Nock-Ten–Nina 2016 (81.2). By contrast, Bagwis at typhoon strength scores 47.0 (Moderate). It directly hits Cagayan Valley, Central Luzon, CAR and Ilocos, while CALABARZON is only inside the forecast cone. Priorities therefore follow where each storm actually goes, not a fixed list of regions.
+5. **Service needs are not yet estimated.** The app gives planning figures only. For example, Bicol has 1.38 million families (PSA 2023), 279,220 of them poor and 384,056 living near typhoon centres in an average year. These figures size preparation, but they do not forecast how many people a storm will affect. Needs for evacuation space, food, water and hospitals are not yet computed, so the tool can say where and when to act, but not how much each service needs.
+
+**Table 2. Amihan, moderate speed, super typhoon (simulated)**
+
+| Region | Exposure | Hours after T0 | Max centre wind (km/h) | Simulated rain (mm) |
+|---|---|---:|---:|---:|
+| Eastern Visayas | Direct hit | 33.5 | 235 | 290 |
+| Bicol | Direct hit | 41.2 | 210 | 268 |
+| CALABARZON | Within 100 km | 49.8 | 168 | 286 |
+| MIMAROPA | Direct hit | 50.2 | 168 | 305 |
+| NCR | Within 100 km | 63.0 | 152 | 111 |
+| Central Luzon | Within 100 km | 65.0 | 152 | 130 |
+
+*Hypothetical simulation ([`amihan-moderate-sty.json`](data/ui/simulation/amihan-moderate-sty.json)). Rainfall is simulated from wind, not observed.*
+
+### Background: long-run regional risk, 2006–2025
+
+The long-run score sets each region's background actions and the exposure and vulnerability used in the storm scores.
 
 | Rank | Region | Risk score | Class | Hazard | Exposure | Vulnerability | Past damage |
 |---:|---|---:|---|---:|---:|---:|---:|
@@ -253,84 +355,62 @@ This section has our main findings and policy recommendations. The full analysis
 | 17 | Region XII (SOCCSKSARGEN) | **19.0** | Lower | 8.4 | 0.0 | 73.0 | 0.0 |
 | – | NIR (Negros Island) | – | Unclassified | 51.1 | 35.3 | – | – |
 
-A 0 means the lowest among the regions compared, not zero risk.
+A 0 means the lowest among the regions compared, not zero risk. The scores combine storm history for 2006–2025 (the 206 tropical cyclones that passed within 100 km of a region), rainfall and housing damage from selected storms, and conditions on the ground (surge zones, poverty and housing quality). They do not predict where the next cyclone will go.
 
-**How to read these results.** The scores show each region's overall typhoon risk, not the risk from one storm. They are not an average of every cyclone in history. They combine:
-
-- **Storm history, 2006–2025:** how often storms came near, how strong the strongest one was, and how many families were near a typhoon's path in an average year. This covers the 206 recorded tropical cyclones that passed within 100 km of a region.
-- **Rainfall and housing damage** from selected storms, not all of them (rainfall 2006–2020, damage 2006–2024).
-- **Conditions on the ground:** storm surge zones, poverty and housing quality.
-
-Together, these support the view that higher-scoring regions, led by Bicol and Eastern Visayas, are more prone to typhoon risk than the others. They do not predict where the next cyclone will go.
-
-**The results can grow with new data.** Future cyclones can be added as their tracks and damage reports are published, and the scores recalculated. If a live forecast feed becomes available, we also hope to analyze cyclones before they arrive. See [Our goal: risk scores for upcoming cyclones](#our-goal-risk-scores-for-upcoming-cyclones).
-
-### What we found
-
-1. **Bicol (76.0) and Eastern Visayas (75.1) have the highest risk scores.** They were the top two in all 42 versions we tested. Strong storms, poverty and heavy past damage overlap there: about 1 in 5 families is poor in both regions.
-2. **Regions with similar scores can need different things.** CALABARZON (58.4) and Western Visayas (56.3) are close. CALABARZON has the most families near typhoon paths, while Western Visayas stands out for past housing damage.
-3. **A lower typhoon score can hide high vulnerability.** BARMM (97.1) and Zamboanga Peninsula (96.9) have the highest vulnerability scores. Fewer and weaker storms reach them, but families there may struggle to recover if a strong one does.
-4. **Local disaster funds do not follow typhoon risk.** In 2025, the rank correlation between funds per family and risk score was 0.05, or almost no relationship. CALABARZON and Central Luzon, the two most exposed regions, were in the lowest third for funds per family every year from 2018 to 2025. In 2025, they had about ₱1,800 per family, against ₱3,371 in CAR. This does not show whether the funds are enough.
-5. **Local governments reported spending 49% of their disaster fund budgets** from 2023 to 2025. Of 1,723 local governments, 396 (23%) spent less than half of the 70% part over the three years.
-
-   | LDRRMF, 2023–2025 | Budget | Reported spending | Share spent |
-   |---|---:|---:|---:|
-   | 70% part (prevention, preparedness, response, recovery) | ₱117.4 billion | ₱64.9 billion | 55% |
-   | 30% part (Quick Response Fund) | ₱49.2 billion | ₱16.7 billion | 34% |
-   | **Total** | **₱166.6 billion** | **₱81.6 billion** | **49%** |
-
-   *Source: BLGF LDRRMF data. 2025 is preliminary.*
-
-6. **National releases go mostly to recovery.** From 2020 to 2025, DBM reports show ₱105.1 billion in releases, of which ₱61.3 billion topped up agencies' Quick Response Funds. The other ₱43.8 billion was for:
-
-   | Stated purpose | Amount | Share |
-   |---|---:|---:|
-   | Recovery | ₱30.8 billion | 70% |
-   | Response | ₱7.0 billion | 16% |
-   | Response and recovery | ₱1.9 billion | 4% |
-   | **Preparedness** | **₱1.2 billion** | **2.6%** |
-   | Not stated | ₱3.0 billion | 7% |
-
-   *Source: DBM NDRRMF status reports, tagged by us. The 2020, 2022 and 2025 reports end in November. Shares may not add up to 100% because of rounding.*
+- **Bicol (76.0) and Eastern Visayas (75.1) are the two highest.** They were the top two in all 42 versions of the model we tested.
+- **Regions with similar scores can need different things.** CALABARZON (58.4) has the most families near typhoon paths, while Western Visayas (56.3) stands out for past housing damage.
+- **A low score can hide high vulnerability.** BARMM (97.1) and Zamboanga Peninsula (96.9) have the highest vulnerability scores.
+- **Local disaster funds do not follow risk.** In 2025, the rank correlation between funds per family and risk score was 0.05. CALABARZON and Central Luzon were in the lowest third for funds per family every year from 2018 to 2025.
 
 ### Policy recommendations
 
+The six actions below aim at one goal: deciding before landfall which regions get funds, and which services those funds buy.
+
 | # | Recommendation | Lead agencies | Based on |
 |---:|---|---|---|
-| | **Pillar 1. Strategic risk mapping and data integration** | | |
-| 1 | **Use regional risk profiles in pre-disaster risk assessments** under RA 12287. Pilot in Bicol and Eastern Visayas, and test on past typhoons before expanding | NDRRMC, OCD, regional councils | Findings 1–3 |
-| 2 | **Expand access to risk and early warning data:** machine-readable forecasts, and municipal data on evacuation capacity, housing damage and vulnerability | PAGASA, OCD, DSWD, PSA | Data gaps |
-| | **Pillar 2. Risk-informed resources and preparedness** | | |
-| 3 | **Turn unspent local funds into ready-to-use early action plans**, covering what to buy, who receives it, costs, suppliers and the forecast that triggers it. Help high-risk local governments with low spending first | Local governments, DILG, OCD | Findings 1, 5 |
-| 4 | **Match support to the factor behind the risk**, such as housing support in Bicol and Eastern Visayas, evacuation space and relief logistics in highly exposed regions, and social protection in BARMM | NDRRMC, DPWH, DHSUD, DSWD | Findings 2–4 |
-| | **Pillar 3. Transparency, accountability and governance** | | |
-| 5 | **Publish local disaster fund balances, spending, reasons for unspent money and planned use** in one standard format. Offer technical help before penalties | BLGF, DILG, COA | Finding 5 |
-| 6 | **Make national releases traceable** by hazard, place, date, purpose and phase, and report preparedness separately | DBM, NDRRMC | Finding 6 |
-
-The [policy brief](POLICY_BRIEF.md#4-policy-recommendations) explains the reason and first step for each one. Its numbering is different.
+| | **Pillar 1. Forecast-triggered risk assessment** | | |
+| 1 | **Pilot TAAAP risk profiles in pre-disaster assessments** under RA 12287, starting in Bicol and Eastern Visayas. Connect official forecasts so the storm ranking runs on real advisories, and test it on past storms first | NDRRMC, OCD, PAGASA | Findings 3–4 |
+| 2 | **Build the service-need data the score lacks:** municipal data on evacuation capacity, health access, food and water, so need can be estimated for each service and region, not only ranked | OCD, DSWD, DOH, PSA | Finding 5 |
+| | **Pillar 2. Risk-informed allocation** | | |
+| 3 | **Convert unspent LDRRMF balances into ready-to-activate early action plans**, with interventions, beneficiaries, costs, prequalified suppliers and forecast triggers. Issue guidance that addresses fear of disallowance, which Oxfam and COA identify as a driver of reactive spending. Give technical help first to high-risk local governments with low use of the 70% part | LGUs, DILG, OCD | Finding 1 |
+| 4 | **Direct funds by risk driver and service:** for example, evacuation and relief logistics where exposure is high, housing support where weak housing drives risk, and anticipatory cash where poverty does | NDRRMC, DPWH, DHSUD, DSWD | Findings 4–5 |
+| | **Pillar 3. Validation and transparency** | | |
+| 5 | **Validate before relying on the scores:** back-test storm risk against recorded damage for past typhoons, run sensitivity tests on the storm weights, and add uncertainty ranges. Until then, outputs are decision aids, never allocation formulas | Academic partners, PAGASA, OCD | Methodology |
+| 6 | **Standardize fund reporting:** publish LDRRMF balances, spending, reasons for unspent funds, and release classification by hazard, location, date, purpose and phase, in machine-readable form, with technical help before penalties | BLGF, DILG, COA, DBM | Findings 1–2 |
 
 **Proposed roadmap**
 
 | Phase | Activities | Agencies |
 |---|---|---|
-| **Short term** (0–6 months) | Pilot risk profiles in Bicol and Eastern Visayas; identify local governments with low spending; prepare early action plan templates | NDRRMC, OCD, DILG, local governments |
-| **Medium term** (6–12 months) | Use risk profiles in pre-disaster assessments; improve trust fund reporting; set standard categories for national releases | NDRRMC, BLGF, DBM, COA |
-| **Long term** (12–24 months) | Expand risk profiles to all regions; add municipal data; strengthen forecast-based early action | NDRRMC, PAGASA, OCD, PSA, local governments |
+| **0–6 months** | Validate the risk-score math; back-test storm scores on past typhoons; add a live forecast input; pilot in Bicol and Eastern Visayas; identify local governments with low fund use; draft early action plan templates | NDRRMC, OCD, PAGASA, DILG, LGUs |
+| **6–12 months** | Add public-service factors (evacuation capacity, health access, food, water) to the score to determine need; add uncertainty ranges; integrate into pre-disaster assessments; standardize fund reporting and release classification | NDRRMC, DOH, DSWD, BLGF, DBM, COA |
+| **12–24 months** | Expand to all regions and to municipal level; link forecast triggers to pre-approved funds and services | NDRRMC, PAGASA, OCD, PSA, LGUs |
 
-**How to know it is working**
+**Monitoring indicators**
 
 | Measure | Today | Desired direction |
 |---|---|---|
-| Share of the 70% part spent by local governments | 55% (2023–2025) | Up, with reasons given for unspent funds |
-| Local governments that spent less than half of the 70% part | 396 of 1,723 | Down |
-| Preparedness share of national releases, excluding Quick Response Fund top-ups | 2.6% (2020–2025) | Up |
-| Regions with enough data for a risk score | 17 of 18 | 18 of 18 |
+| Use of the 70% part of the LDRRMF, with reasons for unspent balances | 55% (2023–2025), reasons not reported | Up, with reasons given |
+| Local governments spending under half of the 70% part | 396 of 1,723 | Down |
+| Share of national releases classified as preparedness (excluding QRF top-ups) | 2.6% (2020–2025) | Up |
+| Storms back-tested, and the validation error | None | Up, with the error reported |
+| Coverage of service-need data | Not in TAAAP yet | Up |
+| Risk profiles adopted in assessments and local plans | Not yet tracked | Up |
 
 **Sustainable Development Goals supported:** SDG 11 (Sustainable Cities and Communities), SDG 13 (Climate Action), SDG 16 (Peace, Justice and Strong Institutions) and SDG 17 (Partnerships for the Goals).
 
 ### Limits to keep in mind
 
-- **Past damage is the weakest factor.** Many municipality records in the 2006–2020 data have no damage reported, and these add nothing to the total, so damage may be understated. Reporting is especially thin in Zamboanga Peninsula, SOCCSKSARGEN and NCR.
+**Storm scores**
+
+- **The demonstration storms are fictional.** Amihan and Bagwis do not exist, and the app has no live PAGASA or JTWC feed, so it has not forecast a real storm.
+- **The forecast and rainfall are simulated** by stated rules, not by a weather model.
+- **The storm scores are untested against past events.** They have not been back-tested, their weights and thresholds are judgement calls without sensitivity analysis, and they have no uncertainty ranges.
+- **Service needs are not sized.** The planning figures are not forecasts of people affected.
+
+**Long-run score and funds**
+
+- **Past damage is the weakest factor.** Many municipality records in the 2006–2020 data have no damage reported, so damage may be understated. Reporting is especially thin in Zamboanga Peninsula, SOCCSKSARGEN and NCR.
 - **Some major storms are missing from past damage:** Odette (2021), Egay (2023), Kristine (2024) and all 2025 storms. They still count in storm frequency, strength and exposure.
 - **Preparedness is not measured.** The score does not show how ready a region is.
 - **Classes can change with the method.** With a different scaling method, both High Priority regions became Moderate, though they stayed in the top two.
@@ -339,23 +419,18 @@ The [policy brief](POLICY_BRIEF.md#4-policy-recommendations) explains the reason
 - **Most 2025 storm tracks are provisional** and may be revised by the source.
 - **Regional scores hide local differences.** A low-scoring region can still have high-risk towns.
 
-### Our goal: risk scores for upcoming cyclones
+### Next steps: from simulation to real forecasts
 
-Today, the score shows which regions are most at risk **in general**, based on past storms and current conditions. Our next goal is to show which regions are most at risk **from a specific cyclone that is on its way**.
+TAAAP already shows what it would do with a forecast: the regions in reach, arrival times, similar past storms, a storm risk ranking and a timed action plan. To use it on a real storm, it needs four things:
 
-**What is stopping us.** A predictive score needs live forecasts of a cyclone's path, strength, size and rainfall. The publicly available PAGASA data we could access did not include a live forecast feed that our app can read, and the hackathon rules don't allow intrusive scraping. We chose not to simulate forecasts and present them as real.
-
-**How it would work.** With a forecast feed, we would:
-
-1. Replace the past-storm hazard figures with the cyclone's forecast path, wind and rainfall.
-2. Estimate how many families are near the forecast path.
-3. Combine this with the poverty, housing and past damage data we already have.
-4. Update the scores with every new forecast, and show how uncertain they are.
-5. Test the method on past storms, comparing predicted risk with recorded damage, before anyone relies on it.
+1. **A live forecast input.** Connect official PAGASA advisories (track, intensity, size and rainfall), so the ranking runs on real forecasts. The publicly available PAGASA data we could access had no machine-readable live feed, and the hackathon rules don't allow intrusive scraping. We chose not to present simulated forecasts as real.
+2. **Service-need estimates.** Add data on evacuation capacity, health access, food and water, so TAAAP can estimate how much each service needs, not only where.
+3. **Municipal-level data,** so that high-risk towns in low-scoring regions show up.
+4. **Back-testing.** Compare storm risk with recorded damage for past typhoons, test the storm weights, and show uncertainty ranges before anyone relies on the scores.
 
 **How it could help governments and policymakers prepare a region:**
 
-| Area | How a predictive score could help |
+| Area | How a forecast-driven score could help |
 |---|---|
 | **Budget** | Show where to ready Quick Response Funds and plan emergency purchases before landfall |
 | **Relief goods** | Guide where to place food, water, medicine and shelter kits while roads and ports are still open |
@@ -469,7 +544,7 @@ Rebuilding the cleaned data from the original sources takes about 5.3 GB of down
 | `outputs/` | Final results, as JSON and CSV |
 | `api/` | Serves the results to the app ([endpoints](frontend/API_CONTRACT.md)) |
 | `frontend/` | The web app ([details](frontend/README.md)) |
-| `docs/` | Method notes and data dictionaries |
+| `docs/` | Method notes, data dictionaries and the policy note ([PDF](docs/TAAAP_SMART_Policy_Note.pdf)) |
 | `demo/` | The recorded walkthrough of the app |
 | `tests/` | Automated tests |
 
@@ -536,10 +611,22 @@ All were accessed on December 7, 2026. Links, licences and checksums for the sou
 - Wannewitz, S., Hagenlocher, M., & Garschagen, M. (2016). Development and validation of a sub-national multi-hazard risk index for the Philippines. *GI_Forum, 1*, 133–140. https://doi.org/10.1553/giscience2016_01_s133
 - Yonson, R., Noy, I., & Gaillard, J. C. (2018). The measurement of disaster risk: An example from tropical cyclones in the Philippines. *Review of Development Economics, 22*(2), 736–765. https://doi.org/10.1111/rode.12365 (related Philippine study)
 
+**Storm simulation**
+
+- Atkinson, G. D., & Holliday, C. R. (1977). Tropical cyclone minimum sea level pressure/maximum sustained wind relationship for the western North Pacific. *Monthly Weather Review, 105*(4), 421–427.
+- Kaplan, J., & DeMaria, M. (1995). A simple empirical model for predicting the decay of tropical cyclone winds after landfall. *Journal of Applied Meteorology, 34*, 2499–2512.
+- Tuleya, R. E., DeMaria, M., & Kuligowski, R. J. (2007). Evaluation of GFDL and simple statistical model rainfall forecasts for U.S. landfalling tropical storms. *Weather and Forecasting, 22*, 56–70.
+
 **Storm strength**
 
 - ESCAP/WMO Typhoon Committee. (2011). *Report on amendments to the Typhoon Committee Operational Manual* (WRD/TC.43/5.1 Add. 1). https://www.typhooncommittee.org/43rd/docs/item5/item%205.1_Add.1_TOM_Amendments.pdf
 - Philippine Atmospheric, Geophysical and Astronomical Services Administration. (n.d.). *About tropical cyclones*. https://www.pagasa.dost.gov.ph/information/about-tropical-cyclone (storm categories)
+
+### Research on disaster fund use
+
+- Bureau of Local Government Finance. (n.d.). *LDRRMF FY2018 to FY2022* [Presentation, PIDS Webinar on the Philippines' bottom-up approach to DRRM]. Department of Finance.
+- Oxfam Pilipinas. (2023). *Local Disaster Risk Reduction and Management Fund utilization patterns and opportunities for improvement: The cases of Virac and Dolores, Philippines*. https://oxfam.org.ph/download/ldrrmf-utilization-patterns-and-opportunities-for-improvement/
+- Oxfam Pilipinas & UP Resilience Institute. (n.d.). *Patterns and changes in the utilization of barangay disaster funds: Evidence from selected communities in Eastern Samar and Catanduanes*. https://oxfam.org.ph/barangay-disaster-funds-study/
 
 ### License
 
