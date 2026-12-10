@@ -31,6 +31,7 @@ export default defineConfig(({ mode }) => {
       rollupOptions: { output: { manualChunks: { cesium: ['cesium'] } } },
     },
     server: { port: 5173, proxy: { '/api': api } },
-    preview: { port: 4173, proxy: { '/api': api } },
+    // allowedHosts: true lets a public tunnel (cloudflared, for live demos) reach the preview server.
+    preview: { port: 4173, proxy: { '/api': api }, allowedHosts: true },
   };
 });
